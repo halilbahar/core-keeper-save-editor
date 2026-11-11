@@ -1,16 +1,14 @@
 import { ComponentType, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Injectable, Injector } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DialogService {
-  constructor(
-    private overlay: Overlay,
-    private injector: Injector
-  ) {}
+  private overlay = inject(Overlay);
+  private injector = inject(Injector);
 
   open<T>(component: ComponentType<T>) {
     // Globally centered position strategy

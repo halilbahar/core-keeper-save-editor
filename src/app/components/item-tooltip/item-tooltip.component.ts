@@ -1,5 +1,12 @@
 import { NgStyle } from '@angular/common';
-import { Component, HostBinding, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  Input,
+  OnInit,
+  ChangeDetectionStrategy,
+  inject
+} from '@angular/core';
 
 import { ItemDetail, SetBonusDetail } from '~models';
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
@@ -13,6 +20,9 @@ import { ItemDataService, ItemSetService } from '~services';
   imports: [NgStyle, InventoryComponent]
 })
 export class ItemTooltipComponent implements OnInit {
+  private itemDataService = inject(ItemDataService);
+  private itemSetService = inject(ItemSetService);
+
   itemDetail: ItemDetail;
   isInvalidItem: boolean;
   setBonusDetail: SetBonusDetail;
@@ -20,11 +30,6 @@ export class ItemTooltipComponent implements OnInit {
   @Input() displayReinforcementBonus: boolean;
 
   @HostBinding('class.tooltip') tooltip = true;
-
-  constructor(
-    private itemDataService: ItemDataService,
-    private itemSetService: ItemSetService
-  ) {}
 
   ngOnInit(): void {
     this.itemDetail = this.itemDataService.getItemDetail(this.objectId);

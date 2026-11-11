@@ -1,5 +1,5 @@
 import { AsyncPipe, JsonPipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { CardComponent } from '~components/card/card.component';
 import { CharacterService } from '~services';
@@ -12,5 +12,5 @@ import { CharacterService } from '~services';
   imports: [CardComponent, AsyncPipe, JsonPipe]
 })
 export class DebugComponent {
-  constructor(public characterService: CharacterService) {}
+  characterService = inject(CharacterService);
 }

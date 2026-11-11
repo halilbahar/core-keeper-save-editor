@@ -25,7 +25,7 @@ describe('TalentTreeComponent', () => {
     localStorage.clear();
     characterService = TestBed.inject(CharacterService);
     skillTalentService = TestBed.inject(SkillTalentService);
-    component = new TalentTreeComponent(characterService, skillTalentService);
+    component = TestBed.runInInjectionContext(() => new TalentTreeComponent());
     component.ngOnInit();
     skillTalentService.setSelectedSkill(SKILL);
   });

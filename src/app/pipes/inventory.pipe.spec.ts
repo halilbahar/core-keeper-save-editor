@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 
 import { Bag } from '~enums';
 import { InventorySlot } from '~models';
-import { CharacterService } from '~services';
 
 import { InventoryPipe } from './inventory.pipe';
 
@@ -12,7 +11,7 @@ describe('InventoryPipe', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    pipe = new InventoryPipe(TestBed.inject(CharacterService));
+    pipe = TestBed.runInInjectionContext(() => new InventoryPipe());
   });
 
   it('shows 20 slots without a bag', () => {

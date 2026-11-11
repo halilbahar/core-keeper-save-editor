@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { FirstVisitDisclaimerComponent } from '~components/dialog/first-visit-disclaimer/first-visit-disclaimer.component';
 import { environment } from '~env';
@@ -32,9 +32,9 @@ import { DialogService } from './services/dialog.service';
   ]
 })
 export class AppComponent implements OnInit {
-  prod = environment.production;
+  private dialogService = inject(DialogService);
 
-  constructor(private dialogService: DialogService) {}
+  prod = environment.production;
 
   ngOnInit(): void {
     const key = 'core-keeper-save-editor.disclaimer';

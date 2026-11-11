@@ -1,16 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TalentDataService } from '~services';
-
 import { TalentComponent } from './talent.component';
 
 describe('TalentComponent', () => {
   let component: TalentComponent;
 
   beforeEach(() => {
-    component = TestBed.runInInjectionContext(
-      () => new TalentComponent(TestBed.inject(TalentDataService))
-    );
+    component = TestBed.runInInjectionContext(() => new TalentComponent());
   });
 
   it('loads the talent data for the options', () => {

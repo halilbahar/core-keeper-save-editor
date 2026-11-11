@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { combineLatest } from 'rxjs';
 
@@ -59,6 +59,10 @@ interface PetListEntry {
   imports: [CardComponent, ItemComponent, LevelStepperComponent, TalentTooltipDirective]
 })
 export class PetsPageComponent implements OnInit {
+  private characterService = inject(CharacterService);
+  private selectedItemService = inject(SelectedItemService);
+  private conditionDataService = inject(ConditionDataService);
+
   readonly maxLevel = PetLevelData.maxLevel;
   private readonly pets = PetData as unknown as PetTable;
   private readonly talentTable = PetTalentData as unknown as TalentTable;
@@ -80,12 +84,6 @@ export class PetsPageComponent implements OnInit {
   pool: TalentView[] = [];
 
   private aux: PetAux;
-
-  constructor(
-    private characterService: CharacterService,
-    private selectedItemService: SelectedItemService,
-    private conditionDataService: ConditionDataService
-  ) {}
 
   ngOnInit(): void {
     combineLatest([this.characterService.$character, this.selectedItemService.$selectedItem])

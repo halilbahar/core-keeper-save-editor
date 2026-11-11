@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { CardComponent } from '~components/card/card.component';
 import { DialogRef } from '~services';
@@ -11,7 +11,7 @@ import { DialogRef } from '~services';
   imports: [CardComponent]
 })
 export class InaccessibleItemsComponent {
-  constructor(private dialogRef: DialogRef) {}
+  private dialogRef = inject(DialogRef);
 
   /**
    * Cancel this dialog by sending false back.

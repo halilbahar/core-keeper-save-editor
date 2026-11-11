@@ -1,5 +1,5 @@
 import { NgStyle } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { CardComponent } from '~components/card/card.component';
@@ -17,19 +17,17 @@ import { CharacterService, ItemDataService, ItemSetService, SelectedItemService 
   imports: [CardComponent, ItemComponent, NgStyle]
 })
 export class ItemDetailComponent implements OnInit {
+  protected characterService = inject(CharacterService);
+  private itemDataService = inject(ItemDataService);
+  private selectedItemService = inject(SelectedItemService);
+  private itemSetService = inject(ItemSetService);
+
   itemDetail: ItemDetail;
   inventorySlot: InventorySlot;
   setBonusDetail: SetBonusDetail;
   itemIndex: number;
   rarityLabel: string;
   isReinforced: boolean;
-
-  constructor(
-    protected characterService: CharacterService,
-    private itemDataService: ItemDataService,
-    private selectedItemService: SelectedItemService,
-    private itemSetService: ItemSetService
-  ) {}
 
   ngOnInit(): void {
     this.selectedItemService.$selectedItem.pipe(untilDestroyed(this)).subscribe(index => {

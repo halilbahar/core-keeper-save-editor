@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { combineLatest } from 'rxjs';
 
@@ -17,18 +17,16 @@ import { CharacterService, SelectedItemService, TabService } from '~services';
   imports: [CardComponent]
 })
 export class PetInfoComponent implements OnInit {
+  private characterService = inject(CharacterService);
+  private selectedItemService = inject(SelectedItemService);
+  private tabService = inject(TabService);
+
   private readonly pets = PetData as unknown as PetTable;
 
   slotIndex: number | null = null;
   species = '';
   name = '';
   level = 0;
-
-  constructor(
-    private characterService: CharacterService,
-    private selectedItemService: SelectedItemService,
-    private tabService: TabService
-  ) {}
 
   ngOnInit(): void {
     combineLatest([this.characterService.$character, this.selectedItemService.$selectedItem])

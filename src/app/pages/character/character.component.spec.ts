@@ -22,7 +22,7 @@ describe('CharacterComponent', () => {
   beforeEach(() => {
     localStorage.clear();
     service = TestBed.inject(CharacterService);
-    component = new CharacterComponent(service);
+    component = TestBed.runInInjectionContext(() => new CharacterComponent());
     component.ngOnInit();
   });
 

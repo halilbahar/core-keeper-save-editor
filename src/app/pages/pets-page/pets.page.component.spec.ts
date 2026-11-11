@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { PetLevelData } from '~data';
 import { PET_SLOT, getPetName, getPetSkin, getPetTalents, parseAux, xpForLevel } from '~pets';
-import { CharacterService, ConditionDataService, SelectedItemService } from '~services';
+import { CharacterService, SelectedItemService } from '~services';
 
 import { PetsPageComponent } from './pets.page.component';
 
@@ -22,11 +22,7 @@ describe('PetsPageComponent', () => {
   }
 
   function create(): PetsPageComponent {
-    component = new PetsPageComponent(
-      characterService,
-      selected,
-      TestBed.inject(ConditionDataService)
-    );
+    component = TestBed.runInInjectionContext(() => new PetsPageComponent());
     component.ngOnInit();
     return component;
   }

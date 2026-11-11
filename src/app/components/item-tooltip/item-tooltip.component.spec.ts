@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ItemDataService, ItemSetService } from '~services';
+import { ItemDataService } from '~services';
 
 import { ItemTooltipComponent } from './item-tooltip.component';
 
@@ -11,7 +11,7 @@ describe('ItemTooltipComponent', () => {
   beforeEach(() => {
     localStorage.clear();
     items = TestBed.inject(ItemDataService);
-    tooltip = new ItemTooltipComponent(items, TestBed.inject(ItemSetService));
+    tooltip = TestBed.runInInjectionContext(() => new ItemTooltipComponent());
   });
 
   it('loads the item detail and set bonus for a known item', () => {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -16,6 +16,8 @@ import { CharacterService } from '~services';
   imports: [CardComponent, FormsModule]
 })
 export class CharacterComponent implements OnInit {
+  private characterService = inject(CharacterService);
+
   character: Character;
   currentName: string;
   isHardcore: boolean;
@@ -24,8 +26,6 @@ export class CharacterComponent implements OnInit {
   hasAzeosUnlocked: boolean;
   hasOmorothUnlocked: boolean;
   hasScarabUnlocked: boolean;
-
-  constructor(private characterService: CharacterService) {}
 
   ngOnInit(): void {
     this.characterService.$character.pipe(untilDestroyed(this)).subscribe(character => {

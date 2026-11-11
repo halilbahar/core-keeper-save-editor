@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { SetBonusDetail } from '~models';
 
@@ -10,11 +10,9 @@ import { ItemDataService } from './item-data.service';
   providedIn: 'root'
 })
 export class ItemSetService {
-  constructor(
-    private itemDataService: ItemDataService,
-    private characterService: CharacterService,
-    private conditionDataService: ConditionDataService
-  ) {}
+  private itemDataService = inject(ItemDataService);
+  private characterService = inject(CharacterService);
+  private conditionDataService = inject(ConditionDataService);
 
   getSetBonusDetail(objectId: number): SetBonusDetail {
     const result: SetBonusDetail = { pieces: [], conditions: [] };

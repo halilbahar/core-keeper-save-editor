@@ -1,5 +1,12 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
-import { Component, HostBinding, Input, ChangeDetectionStrategy, input } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  Input,
+  ChangeDetectionStrategy,
+  input,
+  inject
+} from '@angular/core';
 
 import { ItemTooltipDirective } from '~directives/item-tooltip.directive';
 import { ItemData } from '~models';
@@ -14,6 +21,9 @@ import { ItemDataService, SelectedItemService } from '~services';
   imports: [CdkDrag, ItemTooltipDirective, InventoryComponent]
 })
 export class ItemComponent {
+  private itemDataService = inject(ItemDataService);
+  selectedItemService = inject(SelectedItemService);
+
   private _objectID: number;
   private _scale: number = 1;
   private _amount: number;
@@ -32,11 +42,6 @@ export class ItemComponent {
   durabilityBarColor?: string;
   isItemInvalid: boolean;
   isReinforced: boolean;
-
-  constructor(
-    private itemDataService: ItemDataService,
-    public selectedItemService: SelectedItemService
-  ) {}
 
   @Input() set options({
     scale = 1,

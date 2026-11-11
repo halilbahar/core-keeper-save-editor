@@ -1,6 +1,6 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { CardComponent } from '~components/card/card.component';
@@ -19,17 +19,15 @@ import { CharacterService, DragNDropService, SelectedItemService } from '~servic
   imports: [CardComponent, NgTemplateOutlet, ItemComponent, CdkDropList, InventoryPipe]
 })
 export class InventoryComponent implements OnInit {
+  protected characterService = inject(CharacterService);
+  private selectedItemService = inject(SelectedItemService);
+  dragNDropService = inject(DragNDropService);
+
   inventory: InventorySlot[];
   inventoryToolbar: InventorySlot[];
   bag: Bag;
   indexToHide: number = -1;
   indexToSelect: number = -1;
-
-  constructor(
-    protected characterService: CharacterService,
-    private selectedItemService: SelectedItemService,
-    public dragNDropService: DragNDropService
-  ) {}
 
   ngOnInit(): void {
     document.addEventListener('keydown', (event: KeyboardEvent) => {

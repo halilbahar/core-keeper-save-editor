@@ -1,12 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 
-import { SkillTalentService } from '~services';
-
 import { SkillComponent } from './skill.component';
 
 describe('SkillComponent', () => {
   it('stores its inputs', () => {
-    const component = new SkillComponent(TestBed.inject(SkillTalentService));
+    const component = TestBed.runInInjectionContext(() => new SkillComponent());
     component.skillID = 5;
     component.value = 1234;
     expect(component.skillID).toBe(5);

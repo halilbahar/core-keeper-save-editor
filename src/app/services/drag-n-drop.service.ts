@@ -5,7 +5,7 @@ import {
   CdkDragExit,
   CdkDropList
 } from '@angular/cdk/drag-drop';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { ItemCategories } from '~enums';
@@ -18,6 +18,9 @@ import { ItemDataService } from './item-data.service';
   providedIn: 'root'
 })
 export class DragNDropService {
+  private itemDataService = inject(ItemDataService);
+  private characterService = inject(CharacterService);
+
   private readonly regex = /inventory-(\d+)/;
   private readonly indexAllowedObjectTypes = {
     51: ItemCategories.Helm,
@@ -32,10 +35,6 @@ export class DragNDropService {
   };
 
   $indexToHide: BehaviorSubject<number> = new BehaviorSubject(-1);
-  constructor(
-    private itemDataService: ItemDataService,
-    private characterService: CharacterService
-  ) {}
 
   /**
    * Event handler for the drop event on all item-slots.

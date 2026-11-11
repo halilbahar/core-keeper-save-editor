@@ -1,5 +1,5 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { CardComponent } from '~components/card/card.component';
@@ -16,18 +16,16 @@ import { CharacterService, DragNDropService, SelectedItemService } from '~servic
   imports: [CardComponent, ItemComponent, CdkDropList]
 })
 export class EquipmentComponent implements OnInit {
+  protected characterService = inject(CharacterService);
+  private selectedItemService = inject(SelectedItemService);
+  dragNDropService = inject(DragNDropService);
+
   equipmentSlots: InventorySlot[];
   petSlot: InventorySlot;
   readonly petSlotIndex = 83;
   indexToHide: number = -1;
   indexToSelect: number = -1;
   placeholder = [0, 1, 2, 3, 4, 4, 5, 6];
-
-  constructor(
-    protected characterService: CharacterService,
-    private selectedItemService: SelectedItemService,
-    public dragNDropService: DragNDropService
-  ) {}
 
   ngOnInit(): void {
     this.characterService.$character.pipe(untilDestroyed(this)).subscribe(character => {

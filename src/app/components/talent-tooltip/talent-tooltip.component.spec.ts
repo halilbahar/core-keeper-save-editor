@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TalentData } from '~data';
-import { ConditionDataService, TalentDataService } from '~services';
 
 import { TalentTooltipComponent } from './talent-tooltip.component';
 
@@ -9,12 +8,8 @@ describe('TalentTooltipComponent', () => {
   let tooltip: TalentTooltipComponent;
 
   beforeEach(() => {
-    tooltip = TestBed.runInInjectionContext(
-      () =>
-        new TalentTooltipComponent(
-          TestBed.inject(TalentDataService),
-          TestBed.inject(ConditionDataService)
-        )
+    tooltip = TestBed.runInInjectionContext(() =>
+      TestBed.runInInjectionContext(() => new TalentTooltipComponent())
     );
   });
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { ItemData as ItemDataJson } from '~data';
 import { ItemRarity } from '~enums';
@@ -10,10 +10,12 @@ import { ConditionDataService } from './condition-data.service';
   providedIn: 'root'
 })
 export class ItemDataService {
+  private conditionDataService = inject(ConditionDataService);
+
   readonly setBonus: { [key: string]: SetBonus };
   readonly items: { [key: number]: ItemData };
 
-  constructor(private conditionDataService: ConditionDataService) {
+  constructor() {
     this.setBonus = ItemDataJson.setBonuses as unknown as { [key: string]: SetBonus };
     this.items = ItemDataJson.items as unknown as { [key: number]: ItemData };
   }

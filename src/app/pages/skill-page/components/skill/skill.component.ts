@@ -1,4 +1,11 @@
-import { Component, HostBinding, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  Input,
+  OnInit,
+  ChangeDetectionStrategy,
+  inject
+} from '@angular/core';
 
 import { SkillTalentService } from 'src/app/services/skill-talent.service';
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
@@ -11,6 +18,8 @@ import { InventoryComponent } from '~pages/items/components/inventory/inventory.
   imports: [InventoryComponent]
 })
 export class SkillComponent {
+  private skillTalentService = inject(SkillTalentService);
+
   private _skillID: number;
   private _value: number;
 
@@ -21,8 +30,6 @@ export class SkillComponent {
   @HostBinding('class.maxed')
   @Input()
   maxed: boolean = false;
-
-  constructor(private skillTalentService: SkillTalentService) {}
 
   @Input() set skillID(value) {
     this._skillID = value;

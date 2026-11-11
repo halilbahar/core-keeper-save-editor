@@ -4,7 +4,8 @@ import {
   HostListener,
   Input,
   ChangeDetectionStrategy,
-  output
+  output,
+  inject
 } from '@angular/core';
 
 import {
@@ -25,6 +26,8 @@ type TalentOptions = { skillId: number; points: number; index: number; blocked: 
   imports: [TalentTooltipDirective_1, InventoryComponent]
 })
 export class TalentComponent {
+  talentDataService = inject(TalentDataService);
+
   private _options: TalentOptions;
 
   talent: TalentData;
@@ -32,8 +35,6 @@ export class TalentComponent {
   readonly talentIncreased = output<{
     index: number;
   }>();
-
-  constructor(public talentDataService: TalentDataService) {}
 
   @Input() set options(options: TalentOptions) {
     this._options = options;

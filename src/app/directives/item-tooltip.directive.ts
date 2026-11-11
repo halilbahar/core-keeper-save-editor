@@ -1,7 +1,7 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Directive, ElementRef, HostListener, OnDestroy, input } from '@angular/core';
+import { Directive, ElementRef, HostListener, OnDestroy, input, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { ItemTooltipComponent } from '~components/item-tooltip/item-tooltip.component';
@@ -14,15 +14,16 @@ interface ItemTooltipOptions {
 @UntilDestroy()
 @Directive({ selector: '[appItemTooltip]' })
 export class ItemTooltipDirective implements OnDestroy {
+  private overlay = inject(Overlay);
+  private elementRef = inject(ElementRef);
+
   readonly appItemTooltip = input<ItemTooltipOptions>();
 
   private overlayRef: OverlayRef;
 
-  constructor(
-    private overlay: Overlay,
-    private elementRef: ElementRef,
-    cdkDrag: CdkDrag
-  ) {
+  constructor() {
+    const cdkDrag = inject(CdkDrag);
+
     // Listen to the on start event. When dragging starts, dispose this tooltip
     cdkDrag.started.pipe(untilDestroyed(this)).subscribe(_ => this.destory());
   }

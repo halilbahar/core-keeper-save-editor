@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostBinding, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { TalentData } from '~models';
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
@@ -23,15 +23,13 @@ export interface PetTalentTooltipOptions {
   imports: [InventoryComponent]
 })
 export class TalentTooltipComponent {
+  private talentDataService = inject(TalentDataService);
+  private conditionDataService = inject(ConditionDataService);
+
   talent: TalentData;
   description: string;
 
   @HostBinding('class.tooltip') tooltip = true;
-
-  constructor(
-    private talentDataService: TalentDataService,
-    private conditionDataService: ConditionDataService
-  ) {}
 
   @Input() set options(options: TalenTooltipOptions | PetTalentTooltipOptions) {
     if ('description' in options) {

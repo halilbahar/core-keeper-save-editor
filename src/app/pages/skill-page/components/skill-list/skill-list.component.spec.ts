@@ -13,7 +13,7 @@ describe('SkillListComponent', () => {
     localStorage.clear();
     characterService = TestBed.inject(CharacterService);
     skillTalentService = TestBed.inject(SkillTalentService);
-    component = new SkillListComponent(characterService, skillTalentService);
+    component = TestBed.runInInjectionContext(() => new SkillListComponent());
     component.ngOnInit();
   });
 

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { CardComponent } from '~components/card/card.component';
 import { DialogRef } from '~services';
@@ -11,5 +11,5 @@ import { DialogRef } from '~services';
   imports: [CardComponent]
 })
 export class FirstVisitDisclaimerComponent {
-  constructor(public dialogRef: DialogRef) {}
+  dialogRef = inject(DialogRef);
 }

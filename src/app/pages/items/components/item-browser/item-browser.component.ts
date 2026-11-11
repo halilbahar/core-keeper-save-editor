@@ -1,5 +1,5 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { debounceTime, filter, Subject } from 'rxjs';
@@ -19,6 +19,8 @@ import { ItemDataService } from '~services';
   imports: [CardComponent, FormsModule, ItemComponent, CdkDropList]
 })
 export class ItemBrowserComponent implements OnInit {
+  private itemDataService = inject(ItemDataService);
+
   private $modelChanged: Subject<string> = new Subject();
 
   itemData: { itemData: ItemData; hide: boolean }[] = [];
@@ -28,8 +30,6 @@ export class ItemBrowserComponent implements OnInit {
   selectedCategory: number = -1;
 
   inventory_ids: string[] = [];
-
-  constructor(private itemDataService: ItemDataService) {}
 
   /**
    * Initialize the items and a subscription which uses a debounce method.

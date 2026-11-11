@@ -1,3 +1,5 @@
+import { Injector, runInInjectionContext } from '@angular/core';
+
 import { DialogRef } from '~services';
 
 import { InaccessibleItemsComponent } from './inaccessible-items.component';
@@ -8,7 +10,14 @@ describe('InaccessibleItemsComponent', () => {
     const ref = new DialogRef(overlayRef as any);
     const results: unknown[] = [];
     ref.afterClosed().subscribe(r => results.push(r));
-    return { component: new InaccessibleItemsComponent(ref), results, overlayRef };
+    return {
+      component: runInInjectionContext(
+        Injector.create({ providers: [{ provide: DialogRef, useValue: ref }] }),
+        () => new InaccessibleItemsComponent()
+      ),
+      results,
+      overlayRef
+    };
   };
 
   it('ok closes the dialog with true', () => {

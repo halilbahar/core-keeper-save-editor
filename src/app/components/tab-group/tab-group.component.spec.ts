@@ -20,7 +20,7 @@ describe('TabGroupComponent', () => {
     character = TestBed.inject(CharacterService);
     dialog = TestBed.inject(DialogService);
     tabService = TestBed.inject(TabService);
-    group = new TabGroupComponent(character, dialog, tabService);
+    group = TestBed.runInInjectionContext(() => new TabGroupComponent());
   });
 
   describe('tabs', () => {

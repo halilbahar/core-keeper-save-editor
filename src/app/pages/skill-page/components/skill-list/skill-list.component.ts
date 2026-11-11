@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { SkillTalentService } from 'src/app/services/skill-talent.service';
@@ -17,14 +17,12 @@ import { CharacterService } from '~services';
   imports: [CardComponent, SkillComponent, LevelStepperComponent]
 })
 export class SkillListComponent implements OnInit {
+  private characterService = inject(CharacterService);
+  private skillTalentService = inject(SkillTalentService);
+
   skills: Skill[];
   character: Character;
   selectedSkillID: number;
-
-  constructor(
-    private characterService: CharacterService,
-    private skillTalentService: SkillTalentService
-  ) {}
 
   ngOnInit(): void {
     this.characterService.$character.pipe(untilDestroyed(this)).subscribe(value => {

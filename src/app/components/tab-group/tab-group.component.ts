@@ -1,4 +1,10 @@
-import { Component, ContentChildren, QueryList, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ContentChildren,
+  QueryList,
+  ChangeDetectionStrategy,
+  inject
+} from '@angular/core';
 
 import { InaccessibleItemsComponent } from '~components/dialog/inaccessible-items/inaccessible-items.component';
 import { CharacterService, DialogService, TabService } from '~services';
@@ -12,13 +18,14 @@ import { TabComponent } from './tab/tab.component';
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class TabGroupComponent {
+  private characterService = inject(CharacterService);
+  private dialogService = inject(DialogService);
+
   @ContentChildren(TabComponent) tabs: QueryList<TabComponent>;
 
-  constructor(
-    private characterService: CharacterService,
-    private dialogService: DialogService,
-    tabService: TabService
-  ) {
+  constructor() {
+    const tabService = inject(TabService);
+
     tabService.$open.subscribe(title => {
       const tab = this.tabs?.find(t => t.navItemTitle() === title);
       if (tab) {

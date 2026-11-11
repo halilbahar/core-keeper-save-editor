@@ -1,11 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, inject as inject_1 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { DialogRef, DialogService } from './dialog.service';
 
 @Component({ selector: 'app-test-dialog', template: 'dialog body', standalone: true })
 class TestDialogComponent {
-  constructor(public ref: DialogRef) {}
+  ref = inject_1(DialogRef);
 }
 
 describe('DialogService', () => {
