@@ -16,7 +16,7 @@
   --factor: calc(var(--individual-scale) * var(--spritesheet-scale-factor));
   height: var(--size);
   width: var(--size);
-  background-image: url('~src/assets/item-spritesheet.png');
+  background-image: url('../../../../../assets/item-spritesheet.png');
   background-position: calc(var(--index) * var(--size) * -1) 0px;
   background-size: calc(
       var(--spritesheet-width) * var(--spritesheet-scale-factor) * var(--individual-scale)

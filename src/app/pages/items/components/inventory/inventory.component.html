@@ -3,7 +3,7 @@
     @for (inventorySlot of this.inventoryToolbar; track inventorySlot; let i = $index) {
     <ng-container
       [ngTemplateOutlet]="item"
-      [ngTemplateOutletContext]="{ $implicit: { i: this.i, inventorySlot: this.inventorySlot } }">
+      [ngTemplateOutletContext]="{ $implicit: { i: i, inventorySlot: inventorySlot } }">
     </ng-container>
     }
   </div>
