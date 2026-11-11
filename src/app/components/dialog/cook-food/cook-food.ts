@@ -2,13 +2,13 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { FormsModule } from '@angular/forms';
 
 import { Card } from '~components/card/card';
-import { FlipMove } from '~directives/flip-move';
 import { ItemIcon } from '~pages/items/components/item/item-icon';
 import {
   CharacterStore,
   ConditionCatalog,
   DialogRef,
   filterRecipes,
+  recipeFor,
   FoodCatalog,
   FoodData,
   FoodIcons,
@@ -24,6 +24,8 @@ import { DishIcon } from './dish-icon';
 const INVENTORY_SLOTS = 50;
 /** Best matches shown at first and added by each "Show more". */
 const PAGE_SIZE = 12;
+/** The second bar every dish fills; it is no effect worth filtering by. */
+const FOOD_CONDITION = 8;
 const INGREDIENT_TYPES = [
   { id: 1, name: 'Plant' },
   { id: 2, name: 'Fish' },
@@ -61,31 +63,23 @@ export const effectName = (description: string): string =>
       line-height: 1.1;
     }
     .tile-enter {
-      animation: tile-in 200ms ease-out;
-    }
-    .tile-leave {
-      animation: tile-out 150ms ease-in forwards;
+      animation: tile-in 120ms ease-out;
     }
     @keyframes tile-in {
       from {
         opacity: 0;
-        transform: scale(0.85);
       }
     }
-    @keyframes tile-out {
-      to {
-        opacity: 0;
-        transform: scale(0.85);
-      }
+    button:disabled {
+      opacity: 0.35;
     }
     @media (prefers-reduced-motion: reduce) {
-      .tile-enter,
-      .tile-leave {
+      .tile-enter {
         animation: none;
       }
     }
   `,
-  imports: [Card, FormsModule, ItemIcon, DishIcon, FlipMove]
+  imports: [Card, FormsModule, ItemIcon, DishIcon]
 })
 export class CookFood {
   private dialogRef = inject(DialogRef);
@@ -108,30 +102,19 @@ export class CookFood {
   /** Chosen effects by label; one label can be several condition ids. */
   readonly chosenEffects = signal<string[]>([]);
   readonly ingredientSearch = signal('');
-  /** At most two chosen ingredients; a third one replaces the oldest. */
-  readonly chosenIngredients = signal<number[]>([]);
   readonly chosenTypes = signal<number[]>([]);
   readonly tier = signal<FoodTier>(0);
   readonly sort = signal<FoodSort>('value');
-  /** Wizard step: 1 choose effects or ingredients, 2 dishes. */
-  readonly step = signal<1 | 2>(1);
-  readonly steps = ['Choose', 'Dish'];
-  /** How the dish is found: by the effects wanted, or by the ingredients at hand. */
-  readonly mode = signal<'effects' | 'ingredients'>('effects');
+  /** The two ingredients of the dish; choosing a dish fills both, choosing both selects the dish. */
+  readonly slots = signal<[number | undefined, number | undefined]>([undefined, undefined]);
+  /** The slot whose ingredient is being chosen. */
+  readonly picking = signal<0 | 1 | undefined>(undefined);
 
   // Result and selection
   readonly amount = signal(1);
   readonly message = signal('');
-  private readonly selectedVariation = signal<number | undefined>(undefined);
   private readonly limit = linkedSignal<unknown, number>({
-    source: () => [
-      this.text(),
-      this.chosenEffects(),
-      this.chosenIngredients(),
-      this.mode(),
-      this.tier(),
-      this.sort()
-    ],
+    source: () => [this.text(), this.chosenEffects(), this.tier(), this.sort()],
     computation: () => PAGE_SIZE
   });
 
@@ -141,6 +124,9 @@ export class CookFood {
     for (const recipe of this.data()?.recipes ?? []) {
       for (const version of recipe.versions) {
         for (const { id } of version.conditions) {
+          if (id === FOOD_CONDITION) {
+            continue;
+          }
           const name = this.effectName(id);
           ids.set(name, (ids.get(name) ?? new Set()).add(id));
         }
@@ -153,10 +139,14 @@ export class CookFood {
     this.chosenEffects().map(name => [...(this.effectIds().get(name) ?? [])])
   );
 
-  /** The names of `effectOptions`. */
-  readonly effectNames = computed(() => this.effectOptions().map(e => e.name));
+  /** The names of the effects that can still be chosen. */
+  readonly effectNames = computed(() =>
+    this.effectOptions()
+      .filter(e => e.possible)
+      .map(e => e.name)
+  );
 
-  /** Effects that can still be added: every one that some matching dish gives, plus the chosen ones. */
+  /** Every effect in a fixed order; the ones no matching dish has (and that are not chosen) are not possible. */
   readonly effectOptions = computed(() => {
     const search = this.effectSearch().trim().toLowerCase();
     const possible = new Set(this.chosenEffects());
@@ -165,16 +155,32 @@ export class CookFood {
         possible.add(this.effectName(id));
       }
     }
-    return [...possible]
+    return [...this.effectIds().keys()]
       .filter(name => name.toLowerCase().includes(search))
       .sort((a, b) => a.localeCompare(b))
-      .map(name => ({ name, icon: this.effectIcon(name) }));
+      .map(name => ({ name, icon: this.effectIcon(name), possible: possible.has(name) }));
+  });
+
+  /** Ingredients that lead to a dish matching the filters, together with the ingredient in the other slot. */
+  private readonly reachable = computed(() => {
+    const picking = this.picking();
+    const other = picking === undefined ? undefined : this.slots()[1 - picking];
+    const ids = new Set<number>();
+    for (const { primary, secondary } of this.results()) {
+      if (other === undefined) {
+        ids.add(primary).add(secondary);
+      } else if (primary === other || secondary === other) {
+        ids.add(primary === other ? secondary : primary);
+      }
+    }
+    return ids;
   });
 
   readonly ingredientOptions = computed(() => {
     const search = this.ingredientSearch().trim().toLowerCase();
+    const reachable = this.reachable();
     return Object.entries(this.data()?.ingredients ?? {})
-      .map(([id, ingredient]) => ({ id: +id, ...ingredient }))
+      .map(([id, ingredient]) => ({ id: +id, ...ingredient, possible: reachable.has(+id) }))
       .filter(i => i.name.toLowerCase().includes(search))
       .filter(i => !this.chosenTypes().length || this.chosenTypes().includes(i.type))
       .sort((a, b) => a.type - b.type || a.name.localeCompare(b.name));
@@ -182,37 +188,22 @@ export class CookFood {
 
   readonly results = computed(() => {
     const data = this.data();
-    if (!data || !this.mode()) {
+    if (!data) {
       return [];
     }
     const tier = this.tier();
-    const byIngredients = this.mode() === 'ingredients';
-    const filtered = filterRecipes(
-      data,
-      {
-        text: this.text(),
-        ingredients: byIngredients ? this.chosenIngredients() : [],
-        conditions: byIngredients ? [] : this.effectGroups()
-      },
-      tier
-    );
-    return sortRecipes(
-      filtered,
-      this.sort(),
-      tier,
-      byIngredients ? [] : this.effectGroups().flat()
-    );
+    const conditions = this.effectGroups();
+    const filtered = filterRecipes(data, { text: this.text(), ingredients: [], conditions }, tier);
+    return sortRecipes(filtered, this.sort(), tier, conditions.flat());
   });
 
   readonly shown = computed(() => this.results().slice(0, this.limit()));
 
-  /** The selected dish; with two chosen ingredients the single matching dish selects itself. */
+  /** The dish of the two ingredients, whether or not it matches the filters. */
   readonly recipe = computed<FoodRecipe | undefined>(() => {
-    const results = this.results();
-    return (
-      results.find(r => r.variation === this.selectedVariation()) ??
-      (this.chosenIngredients().length === 2 && results.length === 1 ? results[0] : undefined)
-    );
+    const data = this.data();
+    const [a, b] = this.slots();
+    return data && a !== undefined && b !== undefined ? recipeFor(data, a, b) : undefined;
   });
 
   readonly version = computed(() => this.recipe()?.versions[this.tier()]);
@@ -252,30 +243,23 @@ export class CookFood {
     );
   }
 
-  toggleIngredient(id: number): void {
-    this.chosenIngredients.update(list =>
-      list.includes(id) ? list.filter(i => i !== id) : [...list, id].slice(-2)
-    );
+  /** Opens the ingredient list of a slot; a second click closes it. */
+  startPicking(slot: 0 | 1): void {
+    this.picking.update(current => (current === slot ? undefined : slot));
+    this.ingredientSearch.set('');
   }
 
-  /** True when the choices so far give at least one dish. */
-  readonly canContinue = computed(() => {
-    const chosen = this.mode() === 'effects' ? this.chosenEffects() : this.chosenIngredients();
-    return chosen.length > 0 && this.results().length > 0;
-  });
-
-  setMode(mode: 'effects' | 'ingredients'): void {
-    this.mode.set(mode);
-  }
-
-  goTo(step: number): void {
-    if (step === 2 && !this.canContinue()) {
+  /** Puts an ingredient into the slot being picked, then moves on to the other slot if it is empty. */
+  pick(id: number): void {
+    const slot = this.picking();
+    if (slot === undefined) {
       return;
     }
-    this.step.set(step === 2 ? 2 : 1);
-    if (step === 1) {
-      this.text.set('');
-    }
+    const slots: [number | undefined, number | undefined] = [...this.slots()];
+    slots[slot] = id;
+    this.slots.set(slots);
+    this.picking.set(slots[1 - slot] === undefined ? ((1 - slot) as 0 | 1) : undefined);
+    this.ingredientSearch.set('');
     this.message.set('');
   }
 
@@ -284,7 +268,8 @@ export class CookFood {
   }
 
   select(recipe: FoodRecipe): void {
-    this.selectedVariation.set(recipe.variation);
+    this.slots.set([recipe.primary, recipe.secondary]);
+    this.picking.set(undefined);
     this.message.set('');
   }
 
@@ -295,14 +280,16 @@ export class CookFood {
   clearFilters(): void {
     this.text.set('');
     this.chosenEffects.set([]);
-    this.chosenIngredients.set([]);
+    this.slots.set([undefined, undefined]);
+    this.picking.set(undefined);
     this.chosenTypes.set([]);
     this.effectSearch.set('');
     this.ingredientSearch.set('');
   }
 
   /** Puts the selected dish into the first empty inventory slot. */
-  add(recipe = this.recipe()): void {
+  add(): void {
+    const recipe = this.recipe();
     const version = recipe?.versions[this.tier()];
     if (!recipe || !version) {
       return;

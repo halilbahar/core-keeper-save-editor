@@ -5,7 +5,11 @@ import { FoodData, FoodIcons, FoodRecipe, FoodTier } from '~services';
 /** A dish icon recolored for its recipe; 16x16 pixels scaled up by `scale`. */
 @Component({
   selector: 'app-dish-icon',
-  host: { '[style.width.px]': 'size()', '[style.height.px]': 'size()', class: 'inline-block' },
+  host: {
+    '[style.width.px]': 'size()',
+    '[style.height.px]': 'size()',
+    class: 'inline-block shrink-0'
+  },
   template: `
     @if (this.icon.value(); as url) {
       <img
@@ -16,7 +20,7 @@ import { FoodData, FoodIcons, FoodRecipe, FoodTier } from '~services';
         [style.height.px]="size()" />
     }
   `,
-  styles: '.pixelated { image-rendering: pixelated; }'
+  styles: '.pixelated { image-rendering: pixelated; object-fit: contain; }'
 })
 export class DishIcon {
   private icons = inject(FoodIcons);

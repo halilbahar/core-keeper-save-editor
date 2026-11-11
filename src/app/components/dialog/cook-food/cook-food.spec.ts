@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { CharacterStore, DialogRef, FoodCatalog } from '~services';
+import { CharacterStore, DialogRef, FoodCatalog, FoodRecipe } from '~services';
 
 import { CookFood, effectName } from './cook-food';
 
@@ -14,6 +14,22 @@ describe('effectName', () => {
 
 describe('CookFood', () => {
   let component: CookFood;
+
+  /** The effects of a dish that can be filtered by (not the food bar every dish has). */
+  const effectsOf = (dish: FoodRecipe): string[] =>
+    dish.versions[0].conditions
+      .map(c => component.effectName(c.id))
+      .filter(name => component.effectOptions().some(e => e.name === name));
+
+  /** Chooses all effects of the dish that has the most, which few other dishes share. */
+  const narrowFilter = (): void => {
+    const dish = component
+      .results()
+      .reduce((best, r) =>
+        r.versions[0].conditions.length > best.versions[0].conditions.length ? r : best
+      );
+    component.chosenEffects.set(effectsOf(dish));
+  };
   let store: CharacterStore;
 
   beforeEach(async () => {
@@ -26,7 +42,6 @@ describe('CookFood', () => {
     component = TestBed.runInInjectionContext(() => new CookFood());
     await TestBed.inject(FoodCatalog).load();
     await Promise.resolve();
-    component.mode.set('effects');
   }, 30_000);
 
   it('counts every dish but shows only the best few', () => {
@@ -42,17 +57,17 @@ describe('CookFood', () => {
     expect(component.shown().length).toBeLessThanOrEqual(12);
   });
 
-  it('starts at the effects choice and only moves on with something chosen', () => {
-    expect(component.step()).toBe(1);
-    expect(component.mode()).toBe('effects');
-    component.goTo(2);
-    expect(component.step()).toBe(1);
-    component.toggleEffect(component.effectNames()[0]);
-    expect(component.canContinue()).toBe(true);
-    component.goTo(2);
-    expect(component.step()).toBe(2);
-    component.goTo(1);
-    expect(component.step()).toBe(1);
+  it('starts with every dish possible and no dish selected', () => {
+    expect(component.results().length).toBe(3160);
+    expect(component.recipe()).toBeUndefined();
+  });
+
+  it('narrows the dishes live as effects are chosen', () => {
+    const before = component.results().length;
+    const dish = component.results()[0];
+    component.chosenEffects.set(effectsOf(dish));
+    expect(component.results().length).toBeLessThan(before);
+    expect(component.results()).toContain(dish);
   });
 
   it('lists only effects that some matching dish still has', () => {
@@ -63,7 +78,7 @@ describe('CookFood', () => {
       .reduce((best, r) =>
         r.versions[0].conditions.length > best.versions[0].conditions.length ? r : best
       );
-    const chosen = dish.versions[0].conditions.map(c => component.effectName(c.id));
+    const chosen = effectsOf(dish);
     component.chosenEffects.set(chosen);
     const possible = component.effectNames();
     chosen.forEach(name => expect(possible).toContain(name));
@@ -79,6 +94,11 @@ describe('CookFood', () => {
     ).toBe(true);
   });
 
+  it('does not offer the food bar as an effect, since every dish has it', () => {
+    expect(component.effectOptions().map(e => e.name)).not.toContain('food');
+    expect(component.effectOptions().length).toBeGreaterThan(0);
+  });
+
   it('lists every effect label once', () => {
     const labels = component.effectNames();
     expect(new Set(labels).size).toBe(labels.length);
@@ -91,14 +111,6 @@ describe('CookFood', () => {
     component.toggleEffect(component.effectNames().find(e => e !== first)!);
     expect(component.results().length).toBeLessThan(withOne);
     expect(component.results().length).toBeGreaterThan(0);
-  });
-
-  it('ignores chosen effects while finding by ingredients', () => {
-    component.toggleEffect(component.effectNames()[0]);
-    component.setMode('ingredients');
-    expect(component.results().length).toBe(3160);
-    component.toggleIngredient(component.ingredientOptions()[0].id);
-    expect(component.results().length).toBeLessThan(3160);
   });
 
   it('lists only ingredients of the chosen types', () => {
@@ -119,20 +131,60 @@ describe('CookFood', () => {
     expect(component.recipe()).toBeUndefined();
   });
 
-  it('selects the single dish of two chosen ingredients', () => {
-    component.mode.set('ingredients');
+  it('selects the dish of two chosen ingredients, in either slot order', () => {
     const [a, b] = component.ingredientOptions();
-    component.toggleIngredient(a.id);
+    component.startPicking(0);
+    component.pick(a.id);
+    expect(component.picking()).toBe(1);
     expect(component.recipe()).toBeUndefined();
-    component.toggleIngredient(b.id);
-    expect(component.results().length).toBe(1);
-    expect(component.recipe()).toBe(component.results()[0]);
+    component.pick(b.id);
+    expect(component.picking()).toBeUndefined();
+    const recipe = component.recipe()!;
+    expect([recipe.primary, recipe.secondary].sort()).toEqual([a.id, b.id].sort());
   });
 
-  it('keeps at most two chosen ingredients, replacing the oldest', () => {
-    const [a, b, c] = component.ingredientOptions();
-    [a, b, c].forEach(i => component.toggleIngredient(i.id));
-    expect(component.chosenIngredients()).toEqual([b.id, c.id]);
+  it('fills both ingredient slots when a dish is selected', () => {
+    const recipe = component.results()[0];
+    component.select(recipe);
+    expect(component.slots()).toEqual([recipe.primary, recipe.secondary]);
+    expect(component.recipe()).toBe(recipe);
+  });
+
+  it('keeps the dish when an ingredient is swapped, even if it does not match the filters', () => {
+    const [first] = component.effectNames();
+    component.toggleEffect(first);
+    component.select(component.results()[0]);
+    const other = component.ingredientOptions().find(i => !i.possible);
+    if (other) {
+      component.startPicking(1);
+      component.pick(other.id);
+      expect(component.recipe()).toBeDefined();
+    }
+  });
+
+  it('dims ingredients that no matching dish uses', () => {
+    narrowFilter();
+    component.startPicking(0);
+    const options = component.ingredientOptions();
+    expect(options.some(i => i.possible)).toBe(true);
+    expect(options.some(i => !i.possible)).toBe(true);
+  });
+
+  it('offers only partners that make a matching dish with the other slot', () => {
+    narrowFilter();
+    const recipe = component.results()[0];
+    component.slots.set([recipe.primary, undefined]);
+    component.startPicking(1);
+    const partners = component.ingredientOptions().filter(i => i.possible);
+    expect(partners.map(i => i.id)).toContain(recipe.secondary);
+    expect(partners.length).toBeLessThan(component.ingredientOptions().length);
+  });
+
+  it('keeps every effect listed in a fixed order, marking impossible ones', () => {
+    const all = component.effectOptions().map(e => e.name);
+    narrowFilter();
+    expect(component.effectOptions().map(e => e.name)).toEqual(all);
+    expect(component.effectOptions().some(e => !e.possible)).toBe(true);
   });
 
   it('filters by effect and shows the dish on the chosen rarity', () => {

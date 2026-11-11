@@ -1,31 +1,18 @@
-<app-card class="cook-food" style="width: 92vw; max-width: 1500px; height: 86vh">
+<app-card class="cook-food" style="width: 94vw; max-width: 1600px; height: 86vh">
   <div class="flex flex-col h-full gap-3">
     <header class="flex items-center gap-4">
       <h2>Cook food</h2>
-      @if (this.step() === 1) {
-      <div class="flex gap-2" role="group" aria-label="Find a dish">
-        <button
-          [class.selected]="this.mode() === 'effects'"
-          [attr.aria-pressed]="this.mode() === 'effects'"
-          (click)="this.setMode('effects')">
-          By effects
-        </button>
-        <button
-          [class.selected]="this.mode() === 'ingredients'"
-          [attr.aria-pressed]="this.mode() === 'ingredients'"
-          (click)="this.setMode('ingredients')">
-          By ingredients
-        </button>
-      </div>
-      }
-      <span class="ml-auto" role="status">{{ this.results().length }} dishes</span>
+      <button class="ml-auto" (click)="this.clearFilters()">Clear</button>
       <button (click)="this.close()">Close</button>
     </header>
 
     @if (this.data(); as data) {
-    <div class="flex flex-col min-h-0 flex-1">
-      @switch (this.step()) { @case (1) { @if (this.mode() === 'effects') {
-      <section class="flex flex-col gap-3 min-h-0 flex-1" aria-label="Effects">
+    <div class="flex gap-4 min-h-0 flex-1">
+      <!-- Effects -->
+      <section
+        class="flex flex-col gap-3 min-h-0 shrink-0"
+        style="width: 26rem"
+        aria-label="Effects">
         <input
           type="text"
           placeholder="Find an effect…"
@@ -35,17 +22,15 @@
         <div
           class="grid gap-3 overflow-y-auto content-start flex-1 relative p-2"
           style="
-            grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
             grid-auto-rows: 3.5rem;
           ">
           @for (effect of this.effectOptions(); track effect.name) {
           <button
-            appFlipMove
-            animate.enter="tile-enter"
-            animate.leave="tile-leave"
             class="justify-start gap-3 text-left"
             [class.selected]="this.chosenEffects().includes(effect.name)"
             [attr.aria-pressed]="this.chosenEffects().includes(effect.name)"
+            [disabled]="!effect.possible"
             [title]="effect.name"
             (click)="this.toggleEffect(effect.name)">
             <span class="icon-slot">
@@ -58,149 +43,150 @@
           }
         </div>
       </section>
-      } @else {
-      <section class="flex gap-6 min-h-0 flex-1" aria-label="Ingredients">
-        <div class="flex flex-col gap-2 shrink-0" style="width: 14rem">
+
+      <!-- Dishes -->
+      <section class="flex flex-col min-w-0 flex-1" aria-label="Dishes">
+        <div class="flex gap-2 items-end mb-2">
           <input
+            class="flex-1"
             type="text"
-            placeholder="Find an ingredient…"
-            aria-label="Find an ingredient"
-            [ngModel]="this.ingredientSearch()"
-            (ngModelChange)="this.ingredientSearch.set($event)" />
+            placeholder="Search dish or ingredient…"
+            aria-label="Search dish or ingredient"
+            [ngModel]="this.text()"
+            (ngModelChange)="this.text.set($event)" />
+        </div>
+        <div class="flex gap-4 mb-2">
+          <div class="flex items-center gap-2" role="group" aria-label="Rarity">
+            <span>Rarity</span>
+            @for (name of this.tiers; track name; let i = $index) {
+            <button
+              [class.selected]="this.tier() === i"
+              [attr.aria-pressed]="this.tier() === i"
+              (click)="this.setTier(i)">
+              {{ name }}
+            </button>
+            }
+          </div>
+          <div class="flex items-center gap-2" role="group" aria-label="Sort by">
+            <span>Sort by</span>
+            @for (sort of this.sorts; track sort.id) {
+            <button
+              [class.selected]="this.sort() === sort.id"
+              [attr.aria-pressed]="this.sort() === sort.id"
+              (click)="this.sort.set(sort.id)">
+              {{ sort.name }}
+            </button>
+            }
+          </div>
+        </div>
+        <p class="mb-2" role="status">
+          {{ this.results().length }} dishes@if (this.results().length > this.shown().length) {,
+          best {{ this.shown().length }}}
+        </p>
+        <div class="overflow-y-auto flex-1 relative p-2">
+          <div
+            class="grid gap-3"
+            style="grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr))">
+            @for (recipe of this.shown(); track recipe.variation) {
+            <button
+              animate.enter="tile-enter"
+              class="flex flex-col items-center gap-1 p-2 text-center"
+              [class.selected]="this.recipe()?.variation === recipe.variation"
+              [attr.aria-pressed]="this.recipe()?.variation === recipe.variation"
+              (click)="this.select(recipe)">
+              <app-dish-icon [data]="data" [recipe]="recipe" [tier]="this.tier()" />
+              <span class="font-bold">{{ recipe.versions[this.tier()].name }}</span>
+              <span class="text-sm">{{ this.summary(recipe) }}</span>
+            </button>
+            } @empty {
+            <p>No dish matches.</p>
+            }
+          </div>
+          @if (this.results().length > this.shown().length) {
+          <button class="w-full mt-3" (click)="this.showMore()">Show more</button>
+          }
+        </div>
+      </section>
+
+      <!-- The dish -->
+      <section
+        class="flex flex-col gap-3 overflow-y-auto shrink-0 p-2"
+        style="width: 22rem"
+        aria-label="Dish">
+        <div class="flex gap-3 items-stretch" role="group" aria-label="Ingredients">
+          @for (slot of [0, 1]; track slot) {
+          <button
+            class="flex-1 flex flex-col items-center gap-1 p-2"
+            [class.selected]="this.picking() === slot"
+            [attr.aria-pressed]="this.picking() === slot"
+            (click)="this.startPicking(slot === 0 ? 0 : 1)">
+            <span class="text-sm">Ingredient {{ slot + 1 }}</span>
+            @if (this.slots()[slot]; as id) {
+            <app-item [options]="{ objectID: id, scale: 1.5 }" [drag]="false" />
+            <span>{{ this.ingredientName(id) }}</span>
+            } @else {
+            <span>Choose…</span>
+            }
+          </button>
+          }
+        </div>
+
+        @if (this.picking() !== undefined) {
+        <input
+          type="text"
+          placeholder="Find an ingredient…"
+          aria-label="Find an ingredient"
+          [ngModel]="this.ingredientSearch()"
+          (ngModelChange)="this.ingredientSearch.set($event)" />
+        <div class="flex gap-2">
           @for (type of this.types; track type.id) {
           <button
+            class="flex-1"
             [class.selected]="this.chosenTypes().includes(type.id)"
             [attr.aria-pressed]="this.chosenTypes().includes(type.id)"
             (click)="this.toggleType(type.id)">
             {{ type.name }}
           </button>
           }
-          <ul class="mt-2">
-            @for (id of this.chosenIngredients(); track id) {
-            <li>{{ this.ingredientName(id) }}</li>
-            }
-          </ul>
         </div>
-        <div class="flex flex-wrap gap-3 overflow-y-auto flex-1 content-start p-2">
+        <div class="flex flex-wrap gap-3 content-start p-2">
           @for (ingredient of this.ingredientOptions(); track ingredient.id) {
           <button
             class="p-0"
             [title]="ingredient.name"
             [attr.aria-label]="ingredient.name"
-            [attr.aria-pressed]="this.chosenIngredients().includes(ingredient.id)"
-            [class.selected]="this.chosenIngredients().includes(ingredient.id)"
-            (click)="this.toggleIngredient(ingredient.id)">
+            [disabled]="!ingredient.possible"
+            (click)="this.pick(ingredient.id)">
             <app-item [options]="{ objectID: ingredient.id, scale: 1.5 }" [drag]="false" />
           </button>
           }
         </div>
-      </section>
-      } } @case (2) {
-      <div class="flex gap-4 min-h-0 flex-1">
-        <section class="flex flex-col min-w-0 flex-1" aria-label="Dishes">
-          <div class="flex gap-2 items-end mb-2">
-            <label class="flex flex-col gap-1">
-              Rarity
-              <select [ngModel]="this.tier()" (ngModelChange)="this.setTier(+$event)">
-                @for (name of this.tiers; track name; let i = $index) {
-                <option [value]="i">{{ name }}</option>
-                }
-              </select>
-            </label>
-            <label class="flex flex-col gap-1">
-              Best by
-              <select [ngModel]="this.sort()" (ngModelChange)="this.sort.set($event)">
-                @for (sort of this.sorts; track sort.id) {
-                <option [value]="sort.id">{{ sort.name }}</option>
-                }
-              </select>
-            </label>
-            <input
-              class="flex-1"
-              type="text"
-              placeholder="Search dish or ingredient…"
-              aria-label="Search dish or ingredient"
-              [ngModel]="this.text()"
-              (ngModelChange)="this.text.set($event)" />
-          </div>
-          <p class="mb-2" role="status">
-            Best {{ this.shown().length }} of {{ this.results().length }}
-          </p>
-          <div class="overflow-y-auto flex-1 p-2">
-            <div
-              class="grid gap-2"
-              style="grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr))">
-              @for (recipe of this.shown(); track recipe.variation) {
-              <button
-                class="flex flex-col items-center gap-1 p-2 text-center"
-                [class.selected]="this.recipe()?.variation === recipe.variation"
-                [attr.aria-pressed]="this.recipe()?.variation === recipe.variation"
-                (click)="this.select(recipe)"
-                (dblclick)="this.add(recipe)">
-                <app-dish-icon [data]="data" [recipe]="recipe" [tier]="this.tier()" />
-                <span class="font-bold">{{ recipe.versions[this.tier()].name }}</span>
-                <span class="text-sm">{{ this.summary(recipe) }}</span>
-              </button>
-              } @empty {
-              <p>No dish matches. Go back and loosen the effects or ingredients.</p>
-              }
-            </div>
-            @if (this.results().length > this.shown().length) {
-            <button class="w-full mt-3" (click)="this.showMore()">Show more</button>
-            }
-          </div>
-        </section>
-
-        <section
-          class="flex flex-col gap-3 overflow-y-auto"
-          style="width: 20rem"
-          aria-label="Selected dish">
-          @if (this.recipe(); as recipe) {
-          <div class="flex items-center gap-3">
-            <app-dish-icon [data]="data" [recipe]="recipe" [tier]="this.tier()" [scale]="6" />
-            <h3>{{ this.version()!.name }}</h3>
-          </div>
-          <ul>
-            @for (line of this.details(); track $index) {
-            <li>{{ line }}</li>
-            }
-          </ul>
-          <div>
-            <p>Ingredients</p>
-            <div class="flex gap-3">
-              @for (id of [recipe.primary, recipe.secondary]; track $index) {
-              <div class="flex items-center gap-1">
-                <app-item [options]="{ objectID: id }" [drag]="false" />
-                <span>{{ this.ingredientName(id) }}</span>
-              </div>
-              }
-            </div>
-          </div>
-          <label class="flex flex-col gap-1">
-            Amount
-            <input
-              type="number"
-              min="1"
-              [ngModel]="this.amount()"
-              (ngModelChange)="this.amount.set(+$event)" />
-          </label>
-          <button (click)="this.add()">Add to inventory</button>
-          } @else {
-          <p>Pick a dish. Double-click one to add it right away.</p>
-          } @if (this.message()) {
-          <p role="status">{{ this.message() }}</p>
+        } @else if (this.recipe(); as recipe) {
+        <div class="flex items-center gap-3">
+          <app-dish-icon [data]="data" [recipe]="recipe" [tier]="this.tier()" [scale]="6" />
+          <h3>{{ this.version()!.name }}</h3>
+        </div>
+        <ul>
+          @for (line of this.details(); track $index) {
+          <li>{{ line }}</li>
           }
-        </section>
-      </div>
-      } }
+        </ul>
+        <label class="flex flex-col gap-1">
+          Amount
+          <input
+            type="number"
+            min="1"
+            [ngModel]="this.amount()"
+            (ngModelChange)="this.amount.set(+$event)" />
+        </label>
+        <button (click)="this.add()">Add to inventory</button>
+        } @else {
+        <p>Pick a dish, or choose both ingredients.</p>
+        } @if (this.message()) {
+        <p role="status">{{ this.message() }}</p>
+        }
+      </section>
     </div>
-    <footer class="flex justify-between">
-      <button [disabled]="this.step() === 1" (click)="this.goTo(1)">Back</button>
-      <button (click)="this.clearFilters()">Clear</button>
-      <button [disabled]="this.step() === 2 || !this.canContinue()" (click)="this.goTo(2)">
-        Show dishes
-      </button>
-    </footer>
     } @else {
     <p>Loading…</p>
     }
