@@ -5,24 +5,22 @@
     <input
       class="w-1/2"
       type="text"
-      [ngModel]="this.filterTerm"
+      [ngModel]="this.filterTerm()"
       (input)="this.onFilterInput($event)"
       placeholder="Search..." />
     <select
       class="w-1/2"
-      [ngModel]="this.selectedCategory"
+      [ngModel]="this.selectedCategory()"
       (ngModelChange)="this.onCategorySelect($event)">
       <option value="-1">all</option>
       @for (category of this.categories; track category) {
-        <option value="{{ category.id }}">
-          {{ category.name }}
-        </option>
+        <option value="{{ category.id }}">{{ category.name }}</option>
       }
     </select>
   </div>
 
   <div class="item-grid">
-    @for (item of this.itemData; track item) {
+    @for (item of this.itemData(); track item) {
       <app-item
         cdkDropList
         [cdkDropListConnectedTo]="this.inventory_ids"

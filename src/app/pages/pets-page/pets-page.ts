@@ -1,6 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { combineLatest, tap } from 'rxjs';
+import { Component, computed, effect, inject, linkedSignal, untracked } from '@angular/core';
 
 import { Card } from '~components/card/card';
 import { LevelStepper } from '~components/level-stepper/level-stepper';
@@ -50,15 +48,13 @@ interface PetListEntry {
   skin?: number;
 }
 
-@UntilDestroy()
 @Component({
   selector: 'app-pets-page',
   templateUrl: './pets-page.html',
   styleUrls: ['./pets-page.scss'],
   imports: [Card, ItemIcon, LevelStepper, TalentTooltipTrigger]
 })
-export class PetsPage implements OnInit {
-  private cdr = inject(ChangeDetectorRef);
+export class PetsPage {
   private characterService = inject(CharacterStore);
   private selectedItemService = inject(SelectedItem);
   private conditionDataService = inject(ConditionCatalog);
@@ -67,134 +63,13 @@ export class PetsPage implements OnInit {
   private readonly pets = PetData as unknown as PetTable;
   private readonly talentTable = PetTalentData as unknown as TalentTable;
 
-  list: PetListEntry[] = [];
-  slotIndex: number | null = null;
-  petId: number;
-  petType: PetType;
-  species = '';
-  skins: number[] = [];
-  name = '';
-  level = 0;
-  skin = 0;
-  points = 0;
-  entries: PetTalentEntry[] = [];
-  slots: TalentView[] = [];
-  /** Talent slot being replaced, null while the grid only toggles points. */
-  editing: number | null = null;
-  pool: TalentView[] = [];
-
-  private aux: PetAux;
-
-  ngOnInit(): void {
-    combineLatest([this.characterService.$character, this.selectedItemService.$selectedItem])
-      .pipe(
-        untilDestroyed(this),
-        tap(() => this.cdr.markForCheck())
-      )
-      .subscribe(() => this.load());
-  }
-
-  get hasSpent(): boolean {
-    return this.entries.some(entry => entry.Points > 0);
-  }
-
-  onSelect(slot: number): void {
-    this.selectedItemService.setSelectedItem(slot);
-  }
-
-  onNameChange(event: Event): void {
-    this.name = (event.target as HTMLInputElement).value;
-    setPetName(this.aux, this.name);
-    this.save();
-    this.refreshList();
-  }
-
-  onLevelChange(level: number): void {
-    this.characterService.$character.value.inventory[this.slotIndex].amount = xpForLevel(
-      level,
-      PetLevelData
-    );
-    this.characterService.store();
-    this.refresh();
-    this.refreshList();
-  }
-
-  onSkinSelect(skin: number): void {
-    this.skin = skin;
-    setPetSkin(this.aux, skin);
-    this.save();
-    this.refreshList();
-  }
-
-  onSlotClick(index: number): void {
-    if (this.editing != null) {
-      this.editing = this.editing === index ? null : index;
-      this.refresh();
-      return;
-    }
-    this.entries = toggleTalent(this.entries, index, this.points);
-    this.commitTalents();
-  }
-
-  onToggleEdit(): void {
-    this.editing = this.editing == null ? 0 : null;
-    this.refresh();
-  }
-
-  onPick(talentId: number): void {
-    this.entries = setTalent(this.entries, this.editing, talentId);
-    this.commitTalents();
-  }
-
-  onReset(): void {
-    this.entries = resetTalents(this.entries);
-    this.commitTalents();
-  }
-
-  private commitTalents(): void {
-    setPetTalents(this.aux, this.entries);
-    this.save();
-    this.refresh();
-  }
-
-  private load(): void {
-    this.slotIndex = null;
-    this.editing = null;
-    const character = this.characterService.$character.value;
-    if (!character) {
-      this.list = [];
-      return;
-    }
-    this.refreshList();
-    const selected = this.selectedItemService.$selectedItem.value;
-    const slot = [selected, PET_SLOT, this.list[0]?.slot].find(
-      index => index != null && this.list.some(pet => pet.slot === index)
-    );
-    if (slot == null) {
-      return;
-    }
-
-    this.slotIndex = slot;
-    this.petId = character.inventory[slot].objectID;
-    const pet = this.pets[this.petId];
-    this.petType = pet.petType;
-    this.species = pet.text;
-    this.skins = Array.from({ length: pet.skinCount }, (_, i) => i);
-    this.aux = parseAux(character.inventoryAuxData?.[slot]?.data);
-    // Pets added from the item list have no (or empty) aux data. Store it right away so the rolled talents stay stable.
-    if (getPetTalents(this.aux).length === 0) {
-      this.aux = createDefaultAux(pet.talentPool, pet.skinCount);
-      this.save();
-    }
-    this.name = getPetName(this.aux);
-    this.skin = getPetSkin(this.aux);
-    this.entries = getPetTalents(this.aux);
-    this.refresh();
-  }
-
-  private refreshList(): void {
-    const { inventory, inventoryAuxData } = this.characterService.$character.value;
-    this.list = inventory.flatMap((item, slot) =>
+  /** Every pet in the inventory, in slot order. */
+  readonly list = computed<PetListEntry[]>(() => {
+    const { inventory, inventoryAuxData } = this.characterService.character() ?? {
+      inventory: [],
+      inventoryAuxData: []
+    };
+    return inventory.flatMap((item, slot) =>
       item?.objectID in this.pets
         ? [
             {
@@ -209,28 +84,146 @@ export class PetsPage implements OnInit {
           ]
         : []
     );
-  }
+  });
 
-  private refresh(): void {
-    const xp = this.characterService.$character.value.inventory[this.slotIndex].amount;
-    this.level = levelFromXp(xp, PetLevelData);
-    this.points = availablePoints(xp, this.entries, PetLevelData);
-    this.slots = this.entries.map((entry, i) => ({
+  /** Edited pet: the selected one, else the pet slot, else the first pet. */
+  readonly slotIndex = computed<number | null>(() => {
+    const selected = this.selectedItemService.selectedItem();
+    const list = this.list();
+    return (
+      [selected, PET_SLOT, list[0]?.slot].find(
+        index => index != null && list.some(pet => pet.slot === index)
+      ) ?? null
+    );
+  });
+
+  /** Talent slot being replaced, null while the grid only toggles points. Resets when another pet is edited. */
+  readonly editing = linkedSignal<number | null, number | null>({
+    source: this.slotIndex,
+    computation: () => null
+  });
+
+  private readonly pet = computed(() => {
+    const slot = this.slotIndex();
+    return slot == null
+      ? null
+      : this.pets[this.characterService.character().inventory[slot].objectID];
+  });
+  readonly petId = computed(() => {
+    const slot = this.slotIndex();
+    return slot == null ? undefined : this.characterService.character().inventory[slot].objectID;
+  });
+  readonly petType = computed<PetType | undefined>(() => this.pet()?.petType);
+  readonly species = computed(() => this.pet()?.text ?? '');
+  readonly skins = computed(() => Array.from({ length: this.pet()?.skinCount ?? 0 }, (_, i) => i));
+
+  /** Parsed aux data of the edited pet. Parsed again after every change of the character. */
+  private readonly aux = computed(() => {
+    const slot = this.slotIndex();
+    return parseAux(
+      slot == null ? null : this.characterService.character().inventoryAuxData?.[slot]?.data
+    );
+  });
+  readonly name = computed(() => getPetName(this.aux()));
+  readonly skin = computed(() => getPetSkin(this.aux()));
+  readonly entries = computed(() => getPetTalents(this.aux()));
+
+  readonly level = computed(() => levelFromXp(this.xp(), PetLevelData));
+  readonly points = computed(() => availablePoints(this.xp(), this.entries(), PetLevelData));
+  readonly hasSpent = computed(() => this.entries().some(entry => entry.Points > 0));
+
+  readonly slots = computed<TalentView[]>(() => {
+    const entries = this.entries();
+    const editing = this.editing();
+    return entries.map((entry, i) => ({
       ...this.talentView(entry.Talent),
       active: entry.Points > 0,
       // Row still locked: not clickable even with points left
-      locked: this.editing == null && entry.Points === 0 && !canToggleTalent(this.entries, i, 1)
+      locked: editing == null && entry.Points === 0 && !canToggleTalent(entries, i, 1)
     }));
-    this.pool =
-      this.editing == null ? [] : this.pets[this.petId].talentPool.map(id => this.talentView(id));
+  });
+  readonly pool = computed<TalentView[]>(() =>
+    this.editing() == null ? [] : this.pet().talentPool.map(id => this.talentView(id))
+  );
+
+  private readonly xp = computed(() => {
+    const slot = this.slotIndex();
+    return slot == null ? 0 : this.characterService.character().inventory[slot].amount;
+  });
+
+  constructor() {
+    // Pets added from the item list have no (or empty) aux data. Store it right away so the rolled talents stay stable.
+    effect(() => {
+      const slot = this.slotIndex();
+      if (slot == null || this.entries().length > 0) {
+        return;
+      }
+      untracked(() => {
+        const pet = this.pet();
+        this.save(createDefaultAux(pet.talentPool, pet.skinCount));
+      });
+    });
+  }
+
+  onSelect(slot: number): void {
+    this.selectedItemService.setSelectedItem(slot);
+  }
+
+  onNameChange(event: Event): void {
+    const aux = this.aux();
+    setPetName(aux, (event.target as HTMLInputElement).value);
+    this.save(aux);
+  }
+
+  onLevelChange(level: number): void {
+    this.characterService.character().inventory[this.slotIndex()].amount = xpForLevel(
+      level,
+      PetLevelData
+    );
+    this.characterService.store();
+    this.characterService.notifyChanged();
+  }
+
+  onSkinSelect(skin: number): void {
+    const aux = this.aux();
+    setPetSkin(aux, skin);
+    this.save(aux);
+  }
+
+  onSlotClick(index: number): void {
+    if (this.editing() != null) {
+      this.editing.set(this.editing() === index ? null : index);
+      return;
+    }
+    this.commitTalents(toggleTalent(this.entries(), index, this.points()));
+  }
+
+  onToggleEdit(): void {
+    this.editing.set(this.editing() == null ? 0 : null);
+  }
+
+  onPick(talentId: number): void {
+    this.commitTalents(setTalent(this.entries(), this.editing(), talentId));
+  }
+
+  onReset(): void {
+    this.commitTalents(resetTalents(this.entries()));
+  }
+
+  private commitTalents(entries: PetTalentEntry[]): void {
+    const aux = this.aux();
+    setPetTalents(aux, entries);
+    this.save(aux);
   }
 
   private talentView(id: number): TalentView {
+    const petType = this.petType();
+    const petId = this.petId();
     const talent = this.talentTable[id];
     if (!talent) {
       return { id, icon: null, active: false, tooltip: { name: '?', description: '' } };
     }
-    const value = talentEffectValue(talent, this.petType, this.petId);
+    const value = talentEffectValue(talent, petType, petId);
     const description = talent.conditionId
       ? this.conditionDataService.transformConditionIdsToLabel(
           [{ id: talent.conditionId, value }],
@@ -239,20 +232,23 @@ export class PetsPage implements OnInit {
       : '';
     return {
       id,
-      icon: 'assets/pets/' + talent.icons[this.petType],
+      icon: 'assets/pets/' + talent.icons[petType],
       active: false,
-      tooltip: { name: talent.text[this.petType] ?? talent.name, description }
+      tooltip: { name: talent.text[petType] ?? talent.name, description }
     };
   }
 
-  private save(): void {
-    const character = this.characterService.$character.value;
+  /** Writes the aux data into the edited slot and tells every view that the character changed. */
+  private save(aux: PetAux): void {
+    const slot = this.slotIndex();
+    const character = this.characterService.character();
     const auxData = (character.inventoryAuxData ??= []);
     // inventoryAuxData is positional, fill the gaps up to this slot
-    while (auxData.length <= this.slotIndex) {
+    while (auxData.length <= slot) {
       auxData.push({ index: 0, data: '' });
     }
-    auxData[this.slotIndex].data = serializeAux(this.aux);
+    auxData[slot].data = serializeAux(aux);
     this.characterService.store();
+    this.characterService.notifyChanged();
   }
 }

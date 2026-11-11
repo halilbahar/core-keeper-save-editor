@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CharacterStore, SkillTalents } from '~services';
@@ -11,27 +10,23 @@ describe('SkillList', () => {
   let component: SkillList;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }]
-    });
     localStorage.clear();
     characterService = TestBed.inject(CharacterStore);
     skillTalentService = TestBed.inject(SkillTalents);
     component = TestBed.runInInjectionContext(() => new SkillList());
-    component.ngOnInit();
   });
 
   it('takes skills from the current character', () => {
-    expect(component.skills).toBe(characterService.$character.value.skills);
-    expect(component.skills.length).toBe(12);
+    expect(component.skills()).toBe(characterService.$character.value.skills);
+    expect(component.skills().length).toBe(12);
   });
 
   it('tracks the selected skill and toggles it off on a second click', () => {
     component.onSKillClick(3);
-    expect(component.selectedSkillID).toBe(3);
-    expect(component.getSelectedSkillName()).toBe('Vitality');
+    expect(component.selectedSkillID()).toBe(3);
+    expect(component.selectedSkillName()).toBe('Vitality');
     component.onSKillClick(3);
-    expect(component.selectedSkillID).toBeNull();
+    expect(component.selectedSkillID()).toBeNull();
   });
 
   it('writes the xp of the chosen level into the character and storage', () => {
@@ -62,7 +57,7 @@ describe('SkillList', () => {
   it('keeps the character emitted to subscribers in sync', () => {
     component.onSKillClick(4);
     component.setSelectedSkillLevel(100);
-    expect(component.character.skills[4].value).toBe(skillTalentService.getXpForLevel(4, 100));
+    expect(component.character().skills[4].value).toBe(skillTalentService.getXpForLevel(4, 100));
     expect(component.getSkillLevel(4)).toBe(100);
   });
 });

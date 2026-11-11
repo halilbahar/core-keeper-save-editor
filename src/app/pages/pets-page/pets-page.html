@@ -1,14 +1,14 @@
-@if (this.list.length === 0) {
+@if (this.list().length === 0) {
   <app-card>
     <p class="text-xl">No pets in the inventory. Add a pet egg or pet on the Items page.</p>
   </app-card>
 } @else {
   <div class="page">
     <app-card class="pet-list">
-      @for (pet of this.list; track pet.slot) {
+      @for (pet of this.list(); track pet.slot) {
         <div
           class="pet"
-          [class.selected]="pet.slot === this.slotIndex"
+          [class.selected]="pet.slot === this.slotIndex()"
           (click)="this.onSelect(pet.slot)">
           <app-item
             class="pointer-events-none"
@@ -19,22 +19,22 @@
         </div>
       }
     </app-card>
-    @if (this.slotIndex != null) {
+    @if (this.slotIndex() != null) {
       <app-card class="editor">
-        <h2 class="text-2xl mb-2">{{ this.species }}</h2>
+        <h2 class="text-2xl mb-2">{{ this.species() }}</h2>
         <label class="field">
           Name
           <input
             type="text"
             maxlength="20"
             placeholder="Name..."
-            [value]="this.name"
+            [value]="this.name()"
             (change)="this.onNameChange($event)" />
         </label>
         <div class="field">
-          Level ({{ this.points }} talent points available)
+          Level ({{ this.points() }} talent points available)
           <app-level-stepper
-            [value]="this.level"
+            [value]="this.level()"
             [min]="1"
             [max]="this.maxLevel"
             (valueChange)="this.onLevelChange($event)" />
@@ -42,12 +42,12 @@
         <div class="field">
           Skin
           <div class="skins">
-            @for (skin of this.skins; track skin) {
+            @for (skin of this.skins(); track skin) {
               <div
                 class="skin"
-                [class.selected]="skin === this.skin"
+                [class.selected]="skin === this.skin()"
                 (click)="this.onSkinSelect(skin)">
-                <img [src]="'assets/pets/skins/' + this.petId + '_' + skin + '.png'" />
+                <img [src]="'assets/pets/skins/' + this.petId() + '_' + skin + '.png'" />
               </div>
             }
           </div>
@@ -55,12 +55,12 @@
 
         @for (row of [0, 3, 6]; track row; let last = $last) {
           <div class="talent-row">
-            @for (slot of this.slots.slice(row, row + 3); track $index; let i = $index) {
+            @for (slot of this.slots().slice(row, row + 3); track $index; let i = $index) {
               <div
                 class="talent"
                 [class.active]="slot.active"
                 [class.locked]="slot.locked"
-                [class.editing]="this.editing === row + i"
+                [class.editing]="this.editing() === row + i"
                 [appTalentTooltip]="slot.tooltip"
                 (click)="this.onSlotClick(row + i)">
                 @if (slot.icon) {
@@ -75,16 +75,16 @@
         }
 
         <div class="actions">
-          <button [disabled]="!this.hasSpent" (click)="this.onReset()">Reset talents</button>
+          <button [disabled]="!this.hasSpent()" (click)="this.onReset()">Reset talents</button>
           <button (click)="this.onToggleEdit()">
-            {{ this.editing == null ? 'Change talents' : 'Done' }}
+            {{ this.editing() == null ? 'Change talents' : 'Done' }}
           </button>
         </div>
 
-        @if (this.editing != null) {
+        @if (this.editing() != null) {
           <p class="hint">Select a slot, then pick a talent from this pet's pool.</p>
           <div class="pool">
-            @for (talent of this.pool; track talent.id) {
+            @for (talent of this.pool(); track talent.id) {
               <div
                 class="talent"
                 [appTalentTooltip]="talent.tooltip"

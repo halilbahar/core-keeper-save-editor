@@ -1,13 +1,13 @@
 <app-card class="!grid gap-2" style="grid-template-columns: 1fr 1fr">
-  @for (item of this.equipmentSlots; track item; let i = $index) {
+  @for (item of this.equipmentSlots(); track item; let i = $index) {
     <app-item
       [options]="{
         objectID: item.objectID,
         amount: item.amount,
-        isSelected: this.indexToSelect === 51 + i,
+        isSelected: this.indexToSelect() === 51 + i,
         placeholder: this.placeholder[i]
       }"
-      [hide]="this.indexToHide === 51 + i"
+      [hide]="this.indexToHide() === 51 + i"
       cdkDropList
       [cdkDropListData]="item"
       [cdkDropListEnterPredicate]="this.dragNDropService.equipmentEnterPredicate()"
@@ -19,14 +19,14 @@
   }
   <app-item
     [options]="{
-      objectID: this.petSlot.objectID,
-      amount: this.petSlot.amount,
-      skin: this.characterService.getPetSkin(this.petSlotIndex),
-      isSelected: this.indexToSelect === this.petSlotIndex
+      objectID: this.petSlot().objectID,
+      amount: this.petSlot().amount,
+      skin: this.petSkin(),
+      isSelected: this.indexToSelect() === this.petSlotIndex
     }"
-    [hide]="this.indexToHide === this.petSlotIndex"
+    [hide]="this.indexToHide() === this.petSlotIndex"
     cdkDropList
-    [cdkDropListData]="this.petSlot"
+    [cdkDropListData]="this.petSlot()"
     [cdkDropListEnterPredicate]="this.dragNDropService.equipmentEnterPredicate()"
     (cdkDropListDropped)="this.dragNDropService.onDrop($event)"
     (cdkDropListEntered)="this.dragNDropService.onEnter($event)"

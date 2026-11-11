@@ -1,6 +1,6 @@
 <app-card class="!p-0">
   <div class="item-grid">
-    @for (inventorySlot of this.inventoryToolbar; track inventorySlot; let i = $index) {
+    @for (inventorySlot of this.inventoryToolbar(); track inventorySlot; let i = $index) {
       <ng-container
         [ngTemplateOutlet]="item"
         [ngTemplateOutletContext]="{ $implicit: { i: i, inventorySlot: inventorySlot } }" />
@@ -9,7 +9,7 @@
 </app-card>
 <div class="item-grid p-0" style="padding: 9px">
   @for (
-    inventorySlot of this.inventory | inventory: this.bag;
+    inventorySlot of this.inventory() | inventory: this.bag();
     track inventorySlot;
     let i = $index
   ) {
@@ -28,10 +28,10 @@
     [options]="{
       objectID: options.inventorySlot.objectID,
       amount: options.inventorySlot.amount,
-      skin: this.characterService.getPetSkin(options.i),
-      isSelected: this.indexToSelect === options.i
+      skin: this.skins()[options.i],
+      isSelected: this.indexToSelect() === options.i
     }"
-    [hide]="this.indexToHide === options.i"
+    [hide]="this.indexToHide() === options.i"
     cdkDropList
     [cdkDropListData]="options.inventorySlot"
     [cdkDropListEnterPredicate]="this.dragNDropService.InventoryEnterPredicate()"

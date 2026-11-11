@@ -6,6 +6,7 @@ import {
   CdkDropList
 } from '@angular/cdk/drag-drop';
 import { inject, Service } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject } from 'rxjs';
 
 import { ItemCategories } from '~enums';
@@ -33,6 +34,7 @@ export class DragAndDrop {
   };
 
   $indexToHide: BehaviorSubject<number> = new BehaviorSubject(-1);
+  readonly indexToHide = toSignal(this.$indexToHide, { requireSync: true });
 
   /**
    * Event handler for the drop event on all item-slots.

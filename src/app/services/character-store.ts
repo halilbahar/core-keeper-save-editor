@@ -1,4 +1,5 @@
 import { Service } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject } from 'rxjs';
 
 import { PetData } from '~data';
@@ -16,6 +17,11 @@ export class CharacterStore {
   $character: BehaviorSubject<Character> = new BehaviorSubject(null);
   $index: BehaviorSubject<number> = new BehaviorSubject(null);
   $bag: BehaviorSubject<Bag> = new BehaviorSubject(null);
+
+  /** Signal views of the subjects. `character` also fires when the character was changed in place (`notifyChanged`). */
+  readonly character = toSignal(this.$character, { requireSync: true, equal: () => false });
+  readonly index = toSignal(this.$index, { requireSync: true });
+  readonly bag = toSignal(this.$bag, { requireSync: true });
 
   constructor() {
     const characerJsonInStorage = localStorage.getItem('core-keeper-save-editor.character');

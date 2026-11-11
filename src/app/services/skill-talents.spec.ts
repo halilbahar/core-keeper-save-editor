@@ -1,7 +1,9 @@
+import { TestBed } from '@angular/core/testing';
+
 import { SkillTalents } from './skill-talents';
 
 describe('SkillTalents', () => {
-  const service = new SkillTalents();
+  const service = TestBed.runInInjectionContext(() => new SkillTalents());
 
   it('names all 12 skills', () => {
     for (let id = 0; id < 12; id++) {

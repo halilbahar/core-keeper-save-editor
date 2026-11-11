@@ -1,4 +1,5 @@
 import { Service } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable, Subject } from 'rxjs';
 
 @Service()
@@ -32,6 +33,7 @@ export class SkillTalents {
 
   private _$selectedSkill: Subject<number> = new Subject();
   readonly $selectedSkill: Observable<number> = this._$selectedSkill.asObservable();
+  readonly selectedSkill = toSignal(this.$selectedSkill, { initialValue: null });
   private _lastSelectedSkillID: number;
 
   setSelectedSkill(skillID: number) {

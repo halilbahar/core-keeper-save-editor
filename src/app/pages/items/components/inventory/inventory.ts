@@ -1,73 +1,45 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { tap } from 'rxjs';
+import { Component, computed, inject } from '@angular/core';
 
 import { Card } from '~components/card/card';
-import { Bag } from '~enums';
-import { InventorySlot } from '~models';
 import { ItemIcon } from '~pages/items/components/item/item-icon';
 import { InventoryView } from '~pipes/inventory-view';
 import { CharacterStore, DragAndDrop, SelectedItem } from '~services';
 
-@UntilDestroy()
 @Component({
   selector: 'app-inventory',
   templateUrl: './inventory.html',
   styleUrls: ['./inventory.scss'],
+  host: { '(document:keydown)': 'onKeydown($event)' },
   imports: [Card, NgTemplateOutlet, ItemIcon, CdkDropList, InventoryView]
 })
-export class Inventory implements OnInit {
-  private cdr = inject(ChangeDetectorRef);
+export class Inventory {
   protected characterService = inject(CharacterStore);
   private selectedItemService = inject(SelectedItem);
   dragNDropService = inject(DragAndDrop);
 
-  inventory: InventorySlot[];
-  inventoryToolbar: InventorySlot[];
-  bag: Bag;
-  indexToHide: number = -1;
-  indexToSelect: number = -1;
+  readonly bag = this.characterService.bag;
+  readonly indexToHide = this.dragNDropService.indexToHide;
+  readonly indexToSelect = this.selectedItemService.selectedItem;
 
-  ngOnInit(): void {
-    document.addEventListener('keydown', (event: KeyboardEvent) => {
-      const { key } = event;
-      if (key === 'Backspace' || key === 'Delete') {
-        this.removeSelectedItem();
-      }
-    });
+  // End is exclusive, thats is why we '+ 1'
+  readonly inventoryToolbar = computed(() =>
+    this.characterService.character().inventory.slice(0, 9 + 1)
+  );
+  readonly inventory = computed(() =>
+    this.characterService.character().inventory.slice(9 + 1, 49 + 1)
+  );
+  /** Pet skins by slot, so the pet previews follow changes made on the Pets page. */
+  readonly skins = computed(() => {
+    this.characterService.character();
+    return Array.from({ length: 50 }, (_, slot) => this.characterService.getPetSkin(slot));
+  });
 
-    this.characterService.$bag
-      .pipe(
-        untilDestroyed(this),
-        tap(() => this.cdr.markForCheck())
-      )
-      .subscribe(value => (this.bag = value));
-    this.characterService.$character
-      .pipe(
-        untilDestroyed(this),
-        tap(() => this.cdr.markForCheck())
-      )
-      .subscribe(value => {
-        // End is exclusive, thats is why we '+ 1'
-        this.inventoryToolbar = value.inventory.slice(0, 9 + 1);
-        this.inventory = value.inventory.slice(9 + 1, 49 + 1);
-      });
-
-    this.dragNDropService.$indexToHide
-      .pipe(
-        untilDestroyed(this),
-        tap(() => this.cdr.markForCheck())
-      )
-      .subscribe(indexToHide => (this.indexToHide = indexToHide));
-
-    this.selectedItemService.$selectedItem
-      .pipe(
-        untilDestroyed(this),
-        tap(() => this.cdr.markForCheck())
-      )
-      .subscribe(index => (this.indexToSelect = index));
+  onKeydown({ key }: KeyboardEvent): void {
+    if (key === 'Backspace' || key === 'Delete') {
+      this.removeSelectedItem();
+    }
   }
 
   /**
@@ -87,8 +59,9 @@ export class Inventory implements OnInit {
     // if there is any input-element that has focus we don't want to remove the item, since pressing Delete or Backspace would be intendet for editing the value of the input
     if (document.activeElement.tagName === 'INPUT') return;
 
-    if (this.indexToSelect != null && this.indexToSelect !== -1) {
-      this.characterService.removeItemFromInventory(this.indexToSelect);
+    const selected = this.indexToSelect();
+    if (selected != null && selected !== -1) {
+      this.characterService.removeItemFromInventory(selected);
       this.selectedItemService.setSelectedItem(-1);
     }
   }

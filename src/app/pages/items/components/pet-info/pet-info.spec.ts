@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CharacterStore, SelectedItem, TabNavigation } from '~services';
@@ -16,7 +15,7 @@ describe('PetInfo', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }, PetInfo]
+      providers: [PetInfo]
     });
     component = TestBed.inject(PetInfo);
     character = TestBed.inject(CharacterStore);
@@ -30,40 +29,35 @@ describe('PetInfo', () => {
   };
 
   it('shows nothing without a pet', () => {
-    component.ngOnInit();
-    expect(component.slotIndex).toBeNull();
+    expect(component.slotIndex()).toBeNull();
   });
 
   it('falls back to the pet slot when nothing pet-like is selected', () => {
     placePet(83);
-    component.ngOnInit();
-    expect(component.slotIndex).toBe(83);
-    expect(component.species).not.toBe('');
+    expect(component.slotIndex()).toBe(83);
+    expect(component.species()).not.toBe('');
     selected.setSelectedItem(0); // empty slot
-    expect(component.slotIndex).toBe(83);
+    expect(component.slotIndex()).toBe(83);
   });
 
   it('prefers the selected pet over the pet slot', () => {
     placePet(83);
     placePet(12);
-    component.ngOnInit();
     selected.setSelectedItem(12);
-    expect(component.slotIndex).toBe(12);
+    expect(component.slotIndex()).toBe(12);
   });
 
   it('derives the level from the slot amount', () => {
     placePet(83);
     character.$character.value.inventory[83].amount = 0;
-    component.ngOnInit();
-    const low = component.level;
+    const low = component.level();
     character.$character.value.inventory[83].amount = 10_000_000;
     selected.setSelectedItem(83);
-    expect(component.level).toBeGreaterThan(low);
+    expect(component.level()).toBeGreaterThan(low);
   });
 
   it('onConfigure selects the pet and opens the Pets tab', () => {
     placePet(12);
-    component.ngOnInit();
     selected.setSelectedItem(12);
     const seen: string[] = [];
     tabs.$open.subscribe(t => seen.push(t as string));

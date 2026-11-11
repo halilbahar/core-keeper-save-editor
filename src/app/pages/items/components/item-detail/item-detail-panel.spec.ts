@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CharacterStore, ItemCatalog, SelectedItem } from '~services';
@@ -17,17 +16,11 @@ describe('ItemDetailPanel', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
-        ItemDetailPanel
-      ]
-    });
+    TestBed.configureTestingModule({ providers: [ItemDetailPanel] });
     component = TestBed.inject(ItemDetailPanel);
     character = TestBed.inject(CharacterStore);
     selected = TestBed.inject(SelectedItem);
     items = TestBed.inject(ItemCatalog);
-    component.ngOnInit();
   });
 
   const place = (slot: number, objectID: number, amount: number) => {
@@ -40,24 +33,24 @@ describe('ItemDetailPanel', () => {
   };
 
   it('ignores the initial null selection', () => {
-    expect(component.itemDetail).toBeUndefined();
+    expect(component.itemDetail()).toBeNull();
   });
 
   it('loads the details of the selected slot', () => {
     const item = durable();
     place(2, item.objectID, item.initialAmount);
     selected.setSelectedItem(2);
-    expect(component.itemDetail.objectId).toBe(item.objectID);
-    expect(component.itemIndex).toBe(2);
-    expect(component.inventorySlot).toBe(character.$character.value.inventory[2]);
-    expect(component.isReinforced).toBe(false);
+    expect(component.itemDetail().objectId).toBe(item.objectID);
+    expect(component.itemIndex()).toBe(2);
+    expect(component.inventorySlot()).toBe(character.$character.value.inventory[2]);
+    expect(component.isReinforced()).toBe(false);
   });
 
   it('marks items above their initial amount as reinforced', () => {
     const item = durable();
     place(2, item.objectID, item.initialAmount + 1);
     selected.setSelectedItem(2);
-    expect(component.isReinforced).toBe(true);
+    expect(component.isReinforced()).toBe(true);
   });
 
   it('resets on -1 and on empty slots', () => {
@@ -65,12 +58,12 @@ describe('ItemDetailPanel', () => {
     place(2, item.objectID, item.initialAmount);
     selected.setSelectedItem(2);
     selected.setSelectedItem(-1);
-    expect(component.itemDetail).toBeNull();
-    expect(component.itemIndex).toBeNull();
+    expect(component.itemDetail()).toBeNull();
+    expect(component.itemIndex()).toBeNull();
 
     selected.setSelectedItem(2);
     selected.setSelectedItem(0); // empty slot
-    expect(component.itemDetail).toBeNull();
+    expect(component.itemDetail()).toBeNull();
   });
 
   describe('onAmountChange', () => {
@@ -80,7 +73,7 @@ describe('ItemDetailPanel', () => {
       selected.setSelectedItem(2);
       component.onAmountChange(amountEvent('1'));
       expect(character.$character.value.inventory[2].amount).toBe(1);
-      expect(component.isReinforced).toBe(false);
+      expect(component.isReinforced()).toBe(false);
     });
 
     it('allows reinforcement up to twice the initial amount only', () => {
@@ -89,7 +82,7 @@ describe('ItemDetailPanel', () => {
       selected.setSelectedItem(2);
       component.onAmountChange(amountEvent(String(item.initialAmount * 2)));
       expect(character.$character.value.inventory[2].amount).toBe(item.initialAmount * 2);
-      expect(component.isReinforced).toBe(true);
+      expect(component.isReinforced()).toBe(true);
 
       const event = { target: { value: String(item.initialAmount * 2 + 1) } };
       component.onAmountChange(event as unknown as Event);
@@ -127,6 +120,6 @@ describe('ItemDetailPanel', () => {
     component.onDeleteButtonClick();
     expect(character.$character.value.inventory[2].objectID).toBe(0);
     expect(selected.$selectedItem.value).toBe(-1);
-    expect(component.itemDetail).toBeNull();
+    expect(component.itemDetail()).toBeNull();
   });
 });

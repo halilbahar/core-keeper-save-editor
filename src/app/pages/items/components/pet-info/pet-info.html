@@ -1,9 +1,9 @@
-@if (this.slotIndex != null) {
+@if (this.slotIndex() != null) {
   <div class="pet-info">
     <div class="tab">Pet info</div>
     <app-card>
-      <p class="points">{{ this.name || this.species }}</p>
-      <p class="points">Level {{ this.level }}</p>
+      <p class="points">{{ this.name() || this.species() }}</p>
+      <p class="points">Level {{ this.level() }}</p>
       <button class="mx-auto" (click)="this.onConfigure()">Configure</button>
     </app-card>
   </div>

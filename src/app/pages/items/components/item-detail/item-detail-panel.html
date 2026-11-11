@@ -1,67 +1,62 @@
-@if (this.itemDetail) {
+@if (this.itemDetail(); as itemDetail) {
   <app-card class="w-full">
     <div class="flex gap-2 mb-2 items-center">
       <app-item
         class="pointer-events-none"
         [options]="{
-          objectID: this.inventorySlot.objectID,
-          skin: this.characterService.getPetSkin(this.itemIndex),
+          objectID: this.inventorySlot().objectID,
+          skin: this.skin(),
           scale: 2
         }"
         [drag]="false" />
       <div class="flex flex-col justify-center">
         <div class="flex gap-2">
-          <h3 class="text-xl title-shadow" [style.color]="this.itemDetail.rarityColor">
-            {{ this.itemDetail.name }}
+          <h3 class="text-xl title-shadow" [style.color]="itemDetail.rarityColor">
+            {{ itemDetail.name }}
           </h3>
-          <span class="text-gray-300">#{{ this.itemDetail.paddedObjectId }}</span>
+          <span class="text-gray-300">#{{ itemDetail.paddedObjectId }}</span>
         </div>
-        <h4 class="title-shadow" [style.color]="this.itemDetail.rarityColor">
-          {{ this.rarityLabel }}
+        <h4 class="title-shadow" [style.color]="itemDetail.rarityColor">
+          {{ this.rarityLabel() }}
         </h4>
       </div>
     </div>
-    @if (this.itemDetail.damage) {
+    @if (itemDetail.damage) {
       <p>
-        {{ this.itemDetail.damage.range[0] }}-{{ this.itemDetail.damage.range[1] }}
-        {{ this.itemDetail.damage.isRange ? 'range' : 'melee' }} damage
-        @if (this.isReinforced) {
-          <span [style.color]="'#00ff00'">(+{{ this.itemDetail.damage.reinforcementBonus }})</span>
+        {{ itemDetail.damage.range[0] }}-{{ itemDetail.damage.range[1] }}
+        {{ itemDetail.damage.isRange ? 'range' : 'melee' }} damage
+        @if (this.isReinforced()) {
+          <span [style.color]="'#00ff00'">(+{{ itemDetail.damage.reinforcementBonus }})</span>
         }
       </p>
     }
-    @if (this.itemDetail.cooldown) {
-      <p>{{ this.itemDetail.cooldown }} attacks per second</p>
+    @if (itemDetail.cooldown) {
+      <p>{{ itemDetail.cooldown }} attacks per second</p>
     }
-    @for (condition of this.itemDetail.conditionsWhenEquipped; track condition) {
+    @for (condition of itemDetail.conditionsWhenEquipped; track condition) {
       <p [style.color]="condition[1] ? '#00ff00' : 'inherit'">
         {{ condition[0] }}
-        @if (this.isReinforced) {
+        @if (this.isReinforced()) {
           <span [style.color]="'#00ff00'">{{ condition[2] }}</span>
         }
       </p>
     }
-    @for (condition of this.setBonusDetail?.conditions; track condition) {
-      <p [style.color]="condition.isHighlighted ? '#fdfb2c' : '#aca101'">
-        {{ condition.label }}
-      </p>
+    @for (condition of this.setBonusDetail()?.conditions; track condition) {
+      <p [style.color]="condition.isHighlighted ? '#fdfb2c' : '#aca101'">{{ condition.label }}</p>
     }
-    @for (piece of this.setBonusDetail?.pieces; track piece) {
-      <p [style.color]="piece.isHighlighted ? null : '#b7b6b6'">
-        {{ piece.name }}
-      </p>
+    @for (piece of this.setBonusDetail()?.pieces; track piece) {
+      <p [style.color]="piece.isHighlighted ? null : '#b7b6b6'">{{ piece.name }}</p>
     }
-    <p>{{ this.itemDetail.description }}</p>
-    @if (this.itemDetail.isStackable || this.itemDetail.initialAmount > 1) {
+    <p>{{ itemDetail.description }}</p>
+    @if (itemDetail.isStackable || itemDetail.initialAmount > 1) {
       <div class="mt-4">
-        {{ this.itemDetail.isStackable ? 'Amount' : 'Durability' }}
+        {{ itemDetail.isStackable ? 'Amount' : 'Durability' }}
         <input
           type="number"
           class="appearance-none"
-          [value]="this.inventorySlot.amount"
+          [value]="this.inventorySlot().amount"
           (change)="this.onAmountChange($event)" />
-        /
-        {{ this.itemDetail.isStackable ? 999 : this.itemDetail.initialAmount }}
+        / {{ itemDetail.isStackable ? 999 : itemDetail.initialAmount }}
       </div>
     }
     <button class="mt-4" (click)="this.onDeleteButtonClick()">Remove</button>

@@ -1,19 +1,19 @@
 <app-card>
   <div class="grid grid-cols-3 gap-2">
-    @for (skill of this.skills; track skill) {
+    @for (skill of this.skills(); track skill) {
       <app-skill
         (click)="this.onSKillClick(skill.skillID)"
         [skillID]="skill.skillID"
         [value]="this.getSkillLevel(skill.skillID)"
-        [selected]="this.selectedSkillID === skill.skillID"
+        [selected]="this.selectedSkillID() === skill.skillID"
         [maxed]="this.getSkillLevel(skill.skillID) >= 100" />
     }
   </div>
-  @if (this.selectedSkillID != null) {
+  @if (this.selectedSkillID() != null) {
     <div class="flex flex-col gap-2 items-center justify-center mt-6 font-bold">
-      <div class="skill-title">{{ this.getSelectedSkillName() }}</div>
+      <div class="skill-title">{{ this.selectedSkillName() }}</div>
       <app-level-stepper
-        [value]="this.getSkillLevel(this.selectedSkillID)"
+        [value]="this.getSkillLevel(this.selectedSkillID())"
         [max]="100"
         (valueChange)="this.setSelectedSkillLevel($event)" />
     </div>

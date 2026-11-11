@@ -1,6 +1,6 @@
 <app-card class="w-96 !grid grid-cols-2 gap-3">
   <label for="name">Charactername:</label>
-  <input id="name" type="text" [value]="this.currentName" (change)="this.onNameChange($event)" />
+  <input id="name" type="text" [value]="this.currentName()" (change)="this.onNameChange($event)" />
   <label for="hardcore">Hardcore:</label>
   <input
     id="hardcore"
@@ -20,9 +20,9 @@
     type="checkbox"
     [(ngModel)]="this.hasSoulsUnlocked"
     (change)="this.onEnableSoulsChange($event)" />
-  @if (this.hasSoulsUnlocked) {
+  @if (this.hasSoulsUnlocked()) {
     <label for="azeos-soul" class="soul-label col-span-2">
-      <img src="assets/souls/azeos_{{ this.hasAzeosUnlocked ? 2 : 1 }}.png" alt="Soul of Azeos" />
+      <img src="assets/souls/azeos_{{ this.hasAzeosUnlocked() ? 2 : 1 }}.png" alt="Soul of Azeos" />
       <span>Soul of Azeos</span>
       <input
         id="azeos-soul"
@@ -33,7 +33,7 @@
     </label>
     <label for="omoroth-soul" class="soul-label col-span-2">
       <img
-        src="assets/souls/omoroth_{{ this.hasOmorothUnlocked ? 2 : 1 }}.png"
+        src="assets/souls/omoroth_{{ this.hasOmorothUnlocked() ? 2 : 1 }}.png"
         alt="Soul of Omoroth" />
       <span>Soul of Omoroth</span>
       <input
@@ -45,7 +45,7 @@
     </label>
     <label for="scarab-soul" class="soul-label col-span-2">
       <img
-        src="assets/souls/ra_akar_{{ this.hasScarabUnlocked ? 2 : 1 }}.png"
+        src="assets/souls/ra_akar_{{ this.hasScarabUnlocked() ? 2 : 1 }}.png"
         alt="Soul of Scarab" />
       <span>Soul of Ra-Akar</span>
       <input

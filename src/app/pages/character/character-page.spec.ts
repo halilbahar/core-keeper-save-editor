@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Soul } from '~enums';
@@ -21,19 +20,15 @@ describe('CharacterPage', () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }]
-    });
     localStorage.clear();
     service = TestBed.inject(CharacterStore);
     component = TestBed.runInInjectionContext(() => new CharacterPage());
-    component.ngOnInit();
   });
 
   it('reads state from the loaded character and shows the slot as index + 1', () => {
-    expect(component.index).toBe(1);
-    expect(component.isHardcore).toBe(false);
-    expect(component.currentName).toBe('');
+    expect(component.index()).toBe(1);
+    expect(component.isHardcore()).toBe(false);
+    expect(component.currentName()).toBe('');
   });
 
   describe('name', () => {
@@ -61,7 +56,7 @@ describe('CharacterPage', () => {
     it('decodes the stored bytes when the character changes', () => {
       component.onNameChange(input({ value: 'Äb' }));
       service.notifyChanged();
-      expect(component.currentName).toBe('Äb');
+      expect(component.currentName()).toBe('Äb');
     });
   });
 
@@ -107,11 +102,11 @@ describe('CharacterPage', () => {
     it('disabling souls clears every collected soul', () => {
       const character = service.$character.value;
       character.collectedSouls = [1, 2, 3];
-      component.hasAzeosUnlocked = true;
+      component.hasAzeosUnlocked.set(true);
       component.onEnableSoulsChange(input({ checked: false }));
       expect(character.hasUnlockedSouls).toBe(false);
       expect(character.collectedSouls).toEqual([]);
-      expect(component.hasAzeosUnlocked).toBe(false);
+      expect(component.hasAzeosUnlocked()).toBe(false);
     });
   });
 

@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CharacterStore, SelectedItem } from '~services';
@@ -13,26 +12,25 @@ describe('Inventory', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }, Inventory]
+      providers: [Inventory]
     });
     component = TestBed.inject(Inventory);
     character = TestBed.inject(CharacterStore);
     selected = TestBed.inject(SelectedItem);
-    component.ngOnInit();
   });
 
   it('splits the inventory into toolbar (10) and backpack (40)', () => {
-    expect(component.inventoryToolbar).toHaveLength(10);
-    expect(component.inventory).toHaveLength(40);
+    expect(component.inventoryToolbar()).toHaveLength(10);
+    expect(component.inventory()).toHaveLength(40);
     const inv = character.$character.value.inventory;
-    expect(component.inventory[0]).toBe(inv[10]);
-    expect(component.inventory[39]).toBe(inv[49]);
+    expect(component.inventory()[0]).toBe(inv[10]);
+    expect(component.inventory()[39]).toBe(inv[49]);
   });
 
   it('selects a slot on click and deselects when clicked again', () => {
     component.onItemClick(3);
     expect(selected.$selectedItem.value).toBe(3);
-    expect(component.indexToSelect).toBe(3);
+    expect(component.indexToSelect()).toBe(3);
     component.onItemClick(3);
     expect(selected.$selectedItem.value).toBe(-1);
     component.onItemClick(4);
