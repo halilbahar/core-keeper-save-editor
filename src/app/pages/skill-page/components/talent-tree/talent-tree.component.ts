@@ -1,12 +1,10 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { CardComponent } from '~components/card/card.component';
 import { Skill, SkillTalentTree } from '~models';
 import { TalentComponent } from '~pages/skill-page/components/talent/talent.component';
 import { CharacterService, SkillTalentService } from '~services';
-
-type TalentTreeOptions = { skillId: number; talentTree: SkillTalentTree };
 
 @UntilDestroy()
 @Component({

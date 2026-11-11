@@ -2,7 +2,7 @@ import { CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { debounceTime, filter, Subject } from 'rxjs';
+import { debounceTime, Subject } from 'rxjs';
 
 import { CardComponent } from '~components/card/card.component';
 import { ItemCategoryData } from '~data';
