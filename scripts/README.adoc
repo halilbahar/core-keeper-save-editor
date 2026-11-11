@@ -19,7 +19,7 @@ The steps one by one:
 STEAM_USER=<steam name> ./download.sh   # Windows build -> game/
 ./extract.sh                            # AssetRipper headless export -> dump/CoreKeeper/
 ./decompile.sh                          # ILSpy: Pug*.dll -> C# in dump/src/ (hash-cached per DLL)
-venv/bin/python items.py && venv/bin/python conditions.py && venv/bin/python talents.py   # -> out/
+venv/bin/python items.py && venv/bin/python conditions.py && venv/bin/python talents.py && venv/bin/python pets.py   # -> out/
 venv/bin/python deploy.py               # copy out/ into src/app/data and assets
 wiki/run.sh                             # cross-check against the wiki; open findings -> wiki/AGENT.md
 ----
