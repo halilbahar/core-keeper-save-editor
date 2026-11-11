@@ -10,25 +10,15 @@ from unityparser import UnityDocument
 import dump
 import util
 
-divide_by_ten = [
-    [0, 0, 0, 0, 1, 0, 0, 1],
-    [0, 0, 1, 1, 0, 1, 1, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0],
-    [0, 1, 1, 1, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 1, 0, 0, 1, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 1, 0, 1, 0, 1],
-    # Magic, summoning, explosives: committed data has no divided conditions for these
-    [0] * 8,
-    [0] * 8,
-    [0] * 8,
-]
+def show_decimal_conditions() -> set:
+    """Ids of the conditions the game displays divided by 10 (ConditionUI.GetConditionValueString)."""
+    doc = UnityDocument.load_yaml('./dump/CoreKeeper/ExportedProject/Assets/Resources/ConditionsTable.asset')
+    return {c['Id'] for cat in doc.data[0].conditionCategories for c in cat['conditions'] if c['showDecimal'] == 1}
 
 
 if __name__ == '__main__':
     translations = util.get_translations()
+    decimal_conditions = show_decimal_conditions()
     skill_talent_name_to_translation = {}
 
     # Find all the translations that start with SkillTalents/' After that split them:
@@ -45,7 +35,7 @@ if __name__ == '__main__':
     os.makedirs('out/talents/image', exist_ok=True)
     talent_data = {}
     # Init data with one array per skill. We group the data by their skillID, so we access the talents by skill
-    for i in range(len(divide_by_ten)):
+    for i in range(12):  # skill ids 0-11
         talent_data[i] = []
     icons_image = Image.open('./dump/CoreKeeper/ExportedProject/Assets/Texture2D/talent_icons.png')
 
@@ -58,7 +48,7 @@ if __name__ == '__main__':
             name = skill_talent_name_to_translation[talent['name']]
             increment = talent['conditionValuePerPoint']
             conditoin_id = talent['givesCondition']
-            tenth = divide_by_ten[skill_id][len(talent_data[skill_id])] == 1
+            tenth = conditoin_id in decimal_conditions
             talent_data[skill_id].append({
                 'name': name,
                 'increment': increment,

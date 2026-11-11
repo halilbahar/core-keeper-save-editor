@@ -134,6 +134,8 @@ def compare_conditions(ours: dict, ci: dict) -> list:
         f.append(dict(area='condition', kind='missing_in_ours', key=str(i), wiki_name=w[i][0],
                       wiki=w[i][1].get('description')))
     names = game_condition_names()
+    if not names:
+        print('WARNING: ConditionID enum unavailable (run with scripts/venv/bin/python): id_reassigned check skipped', file=sys.stderr)
     for i in sorted(set(mine) & set(w)):
         if names and names.get(i) != w[i][0]:
             # The wiki module maps this id to another condition than the game: report once, skip the rest.

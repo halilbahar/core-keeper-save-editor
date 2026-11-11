@@ -56,8 +56,8 @@ When they rebalance, use https://www.cheatengine.org/[Cheat Engine] to extract t
 
 === Conditions which are off of a factor of 10
 
-Which conditions are shown divided by 10 is read from the game: `ConditionUI.GetConditionValueString` checks `conditionInfo.showDecimal`.
-Look it up with `venv/bin/python ck.py code showDecimal --assembly Pug.Other`, then compare with the divide-by-ten logic in link:./conditions.py[conditions.py] and the `divide_by_ten` table in link:./talents.py[talents.py].
+Nothing to maintain by hand any more: the game shows a condition divided by 10 when its `showDecimal` flag is set in `ConditionsTable.asset` (`ConditionUI.GetConditionValueString`, readable with `venv/bin/python ck.py code showDecimal --assembly Pug.Other`).
+link:./conditions.py[conditions.py] writes `{0:1}` for those conditions into the description and link:./talents.py[talents.py] sets `tenth` from the same flag.
 
 === Items.py Warning
 

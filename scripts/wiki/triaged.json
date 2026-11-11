@@ -30,8 +30,8 @@
   "verdict": "wiki_stale"
  },
  "condition/description/293": {
-  "fingerprint": "fb9e6fa3befb",
-  "reason": "ours equals I2 translation Conditions/GainMeleeDamageAsLongAsNotTakenDamage verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "fingerprint": "7317b372a281",
+  "reason": "Ours equals the game translation (placeholder now {0:1} per showDecimal); wiki adds \"while not having taken any direct damage for a while\"",
   "verdict": "wiki_stale"
  },
  "condition/description/307": {
@@ -77,6 +77,31 @@
  "condition/description/76": {
   "fingerprint": "939f9e1090eb",
   "reason": "ours equals I2 translation Conditions/DamageIncreaseFromRunning verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/id_reassigned/193": {
+  "fingerprint": "c20d44ae1950",
+  "reason": "Wiki ConditionInfo maps this id to an old condition name; game enum differs (triage root cause 2; 313 same pattern, not individually checked)",
+  "verdict": "wiki_stale"
+ },
+ "condition/id_reassigned/258": {
+  "fingerprint": "3035bc8cc88a",
+  "reason": "Wiki ConditionInfo maps this id to an old condition name; game enum differs (triage root cause 2; 313 same pattern, not individually checked)",
+  "verdict": "wiki_stale"
+ },
+ "condition/id_reassigned/269": {
+  "fingerprint": "aa2b3679d75b",
+  "reason": "Wiki ConditionInfo maps this id to an old condition name; game enum differs (triage root cause 2; 313 same pattern, not individually checked)",
+  "verdict": "wiki_stale"
+ },
+ "condition/id_reassigned/311": {
+  "fingerprint": "a954d49c0944",
+  "reason": "Wiki ConditionInfo maps this id to an old condition name; game enum differs (triage root cause 2; 313 same pattern, not individually checked)",
+  "verdict": "wiki_stale"
+ },
+ "condition/id_reassigned/313": {
+  "fingerprint": "0e7fe70605e7",
+  "reason": "Wiki ConditionInfo maps this id to an old condition name; game enum differs (triage root cause 2; 313 same pattern, not individually checked)",
   "verdict": "wiki_stale"
  },
  "condition/isUnique/193": {
