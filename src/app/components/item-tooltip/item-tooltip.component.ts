@@ -1,11 +1,4 @@
-import {
-  Component,
-  HostBinding,
-  Input,
-  OnInit,
-  ChangeDetectionStrategy,
-  inject
-} from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { ItemDetail, SetBonusDetail } from '~models';
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
@@ -13,6 +6,9 @@ import { ItemDataService, ItemSetService } from '~services';
 
 @Component({
   selector: 'app-item-tooltip',
+  host: {
+    '[class.tooltip]': 'tooltip'
+  },
   templateUrl: './item-tooltip.component.html',
   styleUrls: ['./item-tooltip.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -28,7 +24,7 @@ export class ItemTooltipComponent implements OnInit {
   @Input() objectId: number;
   @Input() displayReinforcementBonus: boolean;
 
-  @HostBinding('class.tooltip') tooltip = true;
+  tooltip = true;
 
   ngOnInit(): void {
     this.itemDetail = this.itemDataService.getItemDetail(this.objectId);

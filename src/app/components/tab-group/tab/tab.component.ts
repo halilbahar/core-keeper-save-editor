@@ -1,16 +1,12 @@
-import {
-  Component,
-  HostBinding,
-  Input,
-  OnInit,
-  ChangeDetectionStrategy,
-  input
-} from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, input } from '@angular/core';
 
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 
 @Component({
   selector: 'app-tab',
+  host: {
+    '[class]': 'classes'
+  },
   templateUrl: './tab.component.html',
   styleUrls: ['./tab.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -19,7 +15,7 @@ import { InventoryComponent } from '~pages/items/components/inventory/inventory.
 export class TabComponent {
   private _active = false;
 
-  @HostBinding('class') classes = 'hidden';
+  classes = 'hidden';
   readonly navItemTitle = input<string>();
 
   @Input() set active(value: boolean) {

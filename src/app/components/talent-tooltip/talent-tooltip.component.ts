@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { TalentData } from '~models';
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
@@ -17,6 +17,9 @@ export interface PetTalentTooltipOptions {
 
 @Component({
   selector: 'app-talent-tooltip',
+  host: {
+    '[class.tooltip]': 'tooltip'
+  },
   templateUrl: './talent-tooltip.component.html',
   styleUrls: ['./talent-tooltip.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -29,7 +32,7 @@ export class TalentTooltipComponent {
   talent: TalentData;
   description: string;
 
-  @HostBinding('class.tooltip') tooltip = true;
+  tooltip = true;
 
   @Input() set options(options: TalenTooltipOptions | PetTalentTooltipOptions) {
     if ('description' in options) {

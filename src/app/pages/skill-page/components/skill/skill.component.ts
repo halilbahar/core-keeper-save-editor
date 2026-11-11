@@ -1,17 +1,14 @@
-import {
-  Component,
-  HostBinding,
-  Input,
-  OnInit,
-  ChangeDetectionStrategy,
-  inject
-} from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { SkillTalentService } from 'src/app/services/skill-talent.service';
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 
 @Component({
   selector: 'app-skill',
+  host: {
+    '[class.selected]': 'selected',
+    '[class.maxed]': 'maxed'
+  },
   templateUrl: './skill.component.html',
   styleUrls: ['./skill.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -23,11 +20,9 @@ export class SkillComponent {
   private _skillID: number;
   private _value: number;
 
-  @HostBinding('class.selected')
   @Input()
   selected: boolean = false;
 
-  @HostBinding('class.maxed')
   @Input()
   maxed: boolean = false;
 

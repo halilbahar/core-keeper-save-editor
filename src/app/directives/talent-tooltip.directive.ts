@@ -1,7 +1,7 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import { OverlayRef, Overlay } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Directive, ElementRef, HostListener, Input, inject } from '@angular/core';
+import { Directive, ElementRef, Input, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import {
@@ -11,7 +11,13 @@ import {
 } from '~components/talent-tooltip/talent-tooltip.component';
 
 @UntilDestroy()
-@Directive({ selector: '[appTalentTooltip]' })
+@Directive({
+  selector: '[appTalentTooltip]',
+  host: {
+    '(mouseenter)': 'onEnter()',
+    '(mouseleave)': 'oneLeave()'
+  }
+})
 export class TalentTooltipDirective {
   private overlay = inject(Overlay);
   private elementRef = inject(ElementRef);
@@ -22,7 +28,6 @@ export class TalentTooltipDirective {
 
   private componentInstance: TalentTooltipComponent;
 
-  @HostListener('mouseenter')
   onEnter(): void {
     this.destory();
     this.overlayRef = this.overlay.create({
@@ -45,7 +50,6 @@ export class TalentTooltipDirective {
     this.componentInstance = componentRef.instance;
   }
 
-  @HostListener('mouseleave')
   oneLeave(): void {
     this.destory();
   }

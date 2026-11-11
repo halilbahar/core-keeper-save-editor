@@ -1,12 +1,4 @@
-import {
-  Component,
-  HostBinding,
-  HostListener,
-  Input,
-  ChangeDetectionStrategy,
-  output,
-  inject
-} from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, output, inject } from '@angular/core';
 
 import {
   TalentTooltipDirective,
@@ -20,6 +12,10 @@ type TalentOptions = { skillId: number; points: number; index: number; blocked: 
 
 @Component({
   selector: 'app-talent',
+  host: {
+    '[style]': 'style',
+    '(click)': 'onClick()'
+  },
   templateUrl: './talent.component.html',
   styleUrls: ['./talent.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -31,7 +27,7 @@ export class TalentComponent {
   private _options: TalentOptions;
 
   talent: TalentData;
-  @HostBinding('style') style: string;
+  style: string;
   readonly talentIncreased = output<{
     index: number;
   }>();
@@ -44,7 +40,6 @@ export class TalentComponent {
     }.png") 1`;
   }
 
-  @HostListener('click')
   onClick() {
     if (this.options.points < 5) {
       this.talentIncreased.emit({ index: this.options.index });

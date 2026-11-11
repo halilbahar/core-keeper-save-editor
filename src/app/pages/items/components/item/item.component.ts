@@ -1,12 +1,5 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
-import {
-  Component,
-  HostBinding,
-  Input,
-  ChangeDetectionStrategy,
-  input,
-  inject
-} from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, input, inject } from '@angular/core';
 
 import { ItemTooltipDirective } from '~directives/item-tooltip.directive';
 import { ItemData } from '~models';
@@ -15,6 +8,9 @@ import { ItemDataService, SelectedItemService } from '~services';
 
 @Component({
   selector: 'app-item',
+  host: {
+    '[style]': 'style'
+  },
   templateUrl: './item.component.html',
   styleUrls: ['./item.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -30,7 +26,7 @@ export class ItemComponent {
   private _placeholder: number = -1;
   private _isSelected: boolean = false;
 
-  @HostBinding('style') style: string;
+  style: string;
   readonly drag = input<boolean>(true);
   readonly hide = input<boolean>(false);
 
