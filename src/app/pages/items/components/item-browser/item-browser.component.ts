@@ -1,9 +1,13 @@
+import { CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { debounceTime, filter, Subject } from 'rxjs';
 
+import { CardComponent } from '~components/card/card.component';
 import { ItemCategoryData } from '~data';
 import { ItemData } from '~models';
+import { ItemComponent } from '~pages/items/components/item/item.component';
 import { ItemDataService } from '~services';
 
 @UntilDestroy()
@@ -12,7 +16,7 @@ import { ItemDataService } from '~services';
   templateUrl: './item-browser.component.html',
   styleUrls: ['./item-browser.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent, FormsModule, ItemComponent, CdkDropList]
 })
 export class ItemBrowserComponent implements OnInit {
   private $modelChanged: Subject<string> = new Subject();

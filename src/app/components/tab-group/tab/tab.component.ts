@@ -1,11 +1,13 @@
 import { Component, HostBinding, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
+import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
+
 @Component({
   selector: 'app-tab',
   templateUrl: './tab.component.html',
   styleUrls: ['./tab.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [InventoryComponent]
 })
 export class TabComponent {
   private _active = false;

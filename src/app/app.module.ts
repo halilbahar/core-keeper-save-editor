@@ -36,8 +36,12 @@ import { SkillPageComponent } from './pages/skill-page/skill.page.component';
 import { InventoryPipe } from './pipes/inventory.pipe';
 
 @NgModule({
-  declarations: [
-    AppComponent,
+  declarations: [AppComponent],
+  imports: [
+    BrowserModule,
+    FormsModule,
+    OverlayModule,
+    DragDropModule,
     InventoryComponent,
     CardComponent,
     LevelStepperComponent,
@@ -67,7 +71,6 @@ import { InventoryPipe } from './pipes/inventory.pipe';
     AboutComponent,
     HelpComponent
   ],
-  imports: [BrowserModule, FormsModule, OverlayModule, DragDropModule],
   providers: [],
   bootstrap: [AppComponent]
 })

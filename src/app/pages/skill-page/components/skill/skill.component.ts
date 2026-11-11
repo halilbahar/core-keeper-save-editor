@@ -1,13 +1,14 @@
 import { Component, HostBinding, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { SkillTalentService } from 'src/app/services/skill-talent.service';
+import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 
 @Component({
   selector: 'app-skill',
   templateUrl: './skill.component.html',
   styleUrls: ['./skill.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [InventoryComponent]
 })
 export class SkillComponent {
   private _skillID: number;

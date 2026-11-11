@@ -1,7 +1,10 @@
+import { CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+import { CardComponent } from '~components/card/card.component';
 import { InventorySlot } from '~models';
+import { ItemComponent } from '~pages/items/components/item/item.component';
 import { CharacterService, DragNDropService, SelectedItemService } from '~services';
 
 @UntilDestroy()
@@ -10,7 +13,7 @@ import { CharacterService, DragNDropService, SelectedItemService } from '~servic
   templateUrl: './equipment.component.html',
   styleUrls: ['./equipment.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent, ItemComponent, CdkDropList]
 })
 export class EquipmentComponent implements OnInit {
   equipmentSlots: InventorySlot[];

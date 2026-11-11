@@ -9,8 +9,7 @@ import { TabComponent } from './tab/tab.component';
   selector: 'app-tab-group',
   templateUrl: './tab-group.component.html',
   styleUrls: ['./tab-group.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class TabGroupComponent {
   @ContentChildren(TabComponent) tabs: QueryList<TabComponent>;

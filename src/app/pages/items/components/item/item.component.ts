@@ -1,6 +1,9 @@
+import { CdkDrag } from '@angular/cdk/drag-drop';
 import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular/core';
 
+import { ItemTooltipDirective } from '~directives/item-tooltip.directive';
 import { ItemData } from '~models';
+import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 import { ItemDataService, SelectedItemService } from '~services';
 
 @Component({
@@ -8,7 +11,7 @@ import { ItemDataService, SelectedItemService } from '~services';
   templateUrl: './item.component.html',
   styleUrls: ['./item.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CdkDrag, ItemTooltipDirective, InventoryComponent]
 })
 export class ItemComponent {
   private _objectID: number;

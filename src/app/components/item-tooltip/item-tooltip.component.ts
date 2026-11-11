@@ -1,6 +1,8 @@
+import { NgStyle } from '@angular/common';
 import { Component, HostBinding, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { ItemDetail, SetBonusDetail } from '~models';
+import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 import { ItemDataService, ItemSetService } from '~services';
 
 @Component({
@@ -8,7 +10,7 @@ import { ItemDataService, ItemSetService } from '~services';
   templateUrl: './item-tooltip.component.html',
   styleUrls: ['./item-tooltip.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [NgStyle, InventoryComponent]
 })
 export class ItemTooltipComponent implements OnInit {
   itemDetail: ItemDetail;

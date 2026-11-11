@@ -4,10 +4,7 @@ import { Bag } from '~enums';
 import { InventorySlot } from '~models';
 import { CharacterService } from '~services';
 
-@Pipe({
-  name: 'inventory',
-  standalone: false
-})
+@Pipe({ name: 'inventory' })
 export class InventoryPipe implements PipeTransform {
   constructor(private characterService: CharacterService) {}
 

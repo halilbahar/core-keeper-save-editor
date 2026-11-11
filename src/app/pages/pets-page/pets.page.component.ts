@@ -2,7 +2,11 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { combineLatest } from 'rxjs';
 
+import { CardComponent } from '~components/card/card.component';
+import { LevelStepperComponent } from '~components/level-stepper/level-stepper.component';
 import { PetData, PetLevelData, PetTalentData } from '~data';
+import { TalentTooltipDirective } from '~directives/talent-tooltip.directive';
+import { ItemComponent } from '~pages/items/components/item/item.component';
 import {
   PET_SLOT,
   PetAux,
@@ -52,7 +56,7 @@ interface PetListEntry {
   templateUrl: './pets.page.component.html',
   styleUrls: ['./pets.page.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent, ItemComponent, LevelStepperComponent, TalentTooltipDirective]
 })
 export class PetsPageComponent implements OnInit {
   readonly maxLevel = PetLevelData.maxLevel;

@@ -1,6 +1,8 @@
 import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+import { CardComponent } from '~components/card/card.component';
 import { Soul } from '~enums';
 import { Character } from '~models';
 import { CharacterService } from '~services';
@@ -11,7 +13,7 @@ import { CharacterService } from '~services';
   templateUrl: './character.component.html',
   styleUrls: ['./character.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent, FormsModule]
 })
 export class CharacterComponent implements OnInit {
   character: Character;

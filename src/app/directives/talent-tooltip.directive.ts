@@ -11,10 +11,7 @@ import {
 } from '~components/talent-tooltip/talent-tooltip.component';
 
 @UntilDestroy()
-@Directive({
-  selector: '[appTalentTooltip]',
-  standalone: false
-})
+@Directive({ selector: '[appTalentTooltip]' })
 export class TalentTooltipDirective {
   private _appTalentTooltip: TalenTooltipOptions | PetTalentTooltipOptions;
 

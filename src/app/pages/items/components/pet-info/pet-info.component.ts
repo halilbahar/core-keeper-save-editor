@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { combineLatest } from 'rxjs';
 
+import { CardComponent } from '~components/card/card.component';
 import { PetData, PetLevelData } from '~data';
 import { PET_SLOT, PetTable, getPetName, levelFromXp, parseAux } from '~pets';
 import { CharacterService, SelectedItemService, TabService } from '~services';
@@ -13,7 +14,7 @@ import { CharacterService, SelectedItemService, TabService } from '~services';
   templateUrl: './pet-info.component.html',
   styleUrls: ['./pet-info.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent]
 })
 export class PetInfoComponent implements OnInit {
   private readonly pets = PetData as unknown as PetTable;

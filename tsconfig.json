@@ -14,6 +14,8 @@
       "~services": ["./src/app/services/index.ts"],
       "~env": ["./src/environments/environment.ts"],
       "~data": ["./src/app/data/index.ts"],
+      "~pages/*": ["./src/app/pages/*"],
+      "~pipes/*": ["./src/app/pipes/*"],
       "~pets": ["./src/app/pets/pet-logic.ts"]
     },
     "forceConsistentCasingInFileNames": true,

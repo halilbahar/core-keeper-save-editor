@@ -2,7 +2,10 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { SkillTalentService } from 'src/app/services/skill-talent.service';
+import { CardComponent } from '~components/card/card.component';
+import { LevelStepperComponent } from '~components/level-stepper/level-stepper.component';
 import { Character, Skill } from '~models';
+import { SkillComponent } from '~pages/skill-page/components/skill/skill.component';
 import { CharacterService } from '~services';
 
 @UntilDestroy()
@@ -11,7 +14,7 @@ import { CharacterService } from '~services';
   templateUrl: './skill-list.component.html',
   styleUrls: ['./skill-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent, SkillComponent, LevelStepperComponent]
 })
 export class SkillListComponent implements OnInit {
   skills: Skill[];

@@ -1,7 +1,9 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+import { CardComponent } from '~components/card/card.component';
 import { Skill, SkillTalentTree } from '~models';
+import { TalentComponent } from '~pages/skill-page/components/talent/talent.component';
 import { CharacterService, SkillTalentService } from '~services';
 
 type TalentTreeOptions = { skillId: number; talentTree: SkillTalentTree };
@@ -12,7 +14,7 @@ type TalentTreeOptions = { skillId: number; talentTree: SkillTalentTree };
   templateUrl: './talent-tree.component.html',
   styleUrls: ['./talent-tree.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent, TalentComponent]
 })
 export class TalentTreeComponent implements OnInit {
   skills: Skill[];

@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
+import { CardComponent } from '~components/card/card.component';
 import { DialogRef } from '~services';
 
 @Component({
@@ -7,7 +8,7 @@ import { DialogRef } from '~services';
   templateUrl: './first-visit-disclaimer.component.html',
   styleUrls: ['./first-visit-disclaimer.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent]
 })
 export class FirstVisitDisclaimerComponent {
   constructor(public dialogRef: DialogRef) {}

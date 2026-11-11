@@ -1,8 +1,13 @@
+import { CdkDropList } from '@angular/cdk/drag-drop';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+import { CardComponent } from '~components/card/card.component';
 import { Bag } from '~enums';
 import { InventorySlot } from '~models';
+import { ItemComponent } from '~pages/items/components/item/item.component';
+import { InventoryPipe } from '~pipes/inventory.pipe';
 import { CharacterService, DragNDropService, SelectedItemService } from '~services';
 
 @UntilDestroy()
@@ -11,7 +16,7 @@ import { CharacterService, DragNDropService, SelectedItemService } from '~servic
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent, NgTemplateOutlet, ItemComponent, CdkDropList, InventoryPipe]
 })
 export class InventoryComponent implements OnInit {
   inventory: InventorySlot[];

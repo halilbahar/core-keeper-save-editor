@@ -1,8 +1,11 @@
+import { NgStyle } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
+import { CardComponent } from '~components/card/card.component';
 import { ItemRarity } from '~enums';
 import { InventorySlot, ItemDetail, SetBonusDetail } from '~models';
+import { ItemComponent } from '~pages/items/components/item/item.component';
 import { CharacterService, ItemDataService, ItemSetService, SelectedItemService } from '~services';
 
 @UntilDestroy()
@@ -11,7 +14,7 @@ import { CharacterService, ItemDataService, ItemSetService, SelectedItemService 
   templateUrl: './item-detail.component.html',
   styleUrls: ['./item-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [CardComponent, ItemComponent, NgStyle]
 })
 export class ItemDetailComponent implements OnInit {
   itemDetail: ItemDetail;

@@ -8,8 +8,12 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 
-import { TalentTooltipDirective } from '~directives/talent-tooltip.directive';
+import {
+  TalentTooltipDirective,
+  TalentTooltipDirective as TalentTooltipDirective_1
+} from '~directives/talent-tooltip.directive';
 import { TalentData } from '~models';
+import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 import { TalentDataService } from '~services';
 
 type TalentOptions = { skillId: number; points: number; index: number; blocked: boolean };
@@ -19,7 +23,7 @@ type TalentOptions = { skillId: number; points: number; index: number; blocked: 
   templateUrl: './talent.component.html',
   styleUrls: ['./talent.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [TalentTooltipDirective_1, InventoryComponent]
 })
 export class TalentComponent {
   private _options: TalentOptions;

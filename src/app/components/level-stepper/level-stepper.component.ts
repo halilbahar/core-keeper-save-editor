@@ -5,8 +5,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
   selector: 'app-level-stepper',
   templateUrl: './level-stepper.component.html',
   styleUrls: ['./level-stepper.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class LevelStepperComponent {
   @Input() value = 0;

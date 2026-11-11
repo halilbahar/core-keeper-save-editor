@@ -1,6 +1,7 @@
 import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { TalentData } from '~models';
+import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 import { ConditionDataService, TalentDataService } from '~services';
 
 export interface TalenTooltipOptions {
@@ -19,7 +20,7 @@ export interface PetTalentTooltipOptions {
   templateUrl: './talent-tooltip.component.html',
   styleUrls: ['./talent-tooltip.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  imports: [InventoryComponent]
 })
 export class TalentTooltipComponent {
   talent: TalentData;
