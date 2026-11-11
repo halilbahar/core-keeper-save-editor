@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 /** Number input with minus and plus buttons. Emits the new value, clamped to min and max. */
 @Component({
   selector: 'app-level-stepper',
   templateUrl: './level-stepper.html',
-  styleUrls: ['./level-stepper.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager
+  styleUrls: ['./level-stepper.scss']
 })
 export class LevelStepper {
   readonly value = input(0);

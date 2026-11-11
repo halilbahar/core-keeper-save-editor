@@ -1,4 +1,4 @@
-import { Component, OnInit, input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, input, inject } from '@angular/core';
 
 import { ItemDetail, SetBonusDetail } from '~models';
 import { ItemCatalog, ItemSets } from '~services';
@@ -9,8 +9,7 @@ import { ItemCatalog, ItemSets } from '~services';
     '[class.tooltip]': 'tooltip'
   },
   templateUrl: './item-tooltip.html',
-  styleUrls: ['./item-tooltip.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager
+  styleUrls: ['./item-tooltip.scss']
 })
 export class ItemTooltip implements OnInit {
   private itemDataService = inject(ItemCatalog);

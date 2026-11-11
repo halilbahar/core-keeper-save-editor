@@ -1,5 +1,5 @@
 import { CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 import { Equipment } from './components/equipment/equipment';
 import { Inventory } from './components/inventory/inventory';
@@ -11,7 +11,6 @@ import { PetInfo } from './components/pet-info/pet-info';
   selector: 'app-items-page',
   templateUrl: './items-page.html',
   styleUrls: ['./items-page.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ItemBrowser, CdkDropListGroup, Inventory, Equipment, PetInfo, ItemDetailPanel]
 })
 export class ItemsPage {

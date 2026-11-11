@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 
 import { FirstVisitDisclaimer } from '~components/dialog/first-visit-disclaimer/first-visit-disclaimer';
 import { environment } from '~env';
@@ -18,7 +18,6 @@ import { Dialog } from './services/dialog';
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrls: ['./app.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TabGroup, Tab, ItemsPage, SkillPage, PetsPage, CharacterPage, About, Help, Debug]
 })
 export class App implements OnInit {

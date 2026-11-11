@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 import { Card } from '~components/card/card';
 
@@ -6,7 +6,6 @@ import { Card } from '~components/card/card';
   selector: 'app-help',
   templateUrl: './help.html',
   styleUrls: ['./help.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card]
 })
 export class Help {}

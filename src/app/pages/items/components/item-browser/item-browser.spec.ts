@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ItemCatalog } from '~services';
@@ -11,7 +12,9 @@ describe('ItemBrowser', () => {
   const visible = () => component.itemData.filter(i => !i.hide).map(i => i.itemData);
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [ItemBrowser] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }, ItemBrowser]
+    });
     component = TestBed.inject(ItemBrowser);
     items = TestBed.inject(ItemCatalog);
     component.ngOnInit();

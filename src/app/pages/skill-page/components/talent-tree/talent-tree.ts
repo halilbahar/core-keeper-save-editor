@@ -1,5 +1,6 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { tap } from 'rxjs';
 
 import { Card } from '~components/card/card';
 import { Skill, SkillTalentTree } from '~models';
@@ -11,10 +12,10 @@ import { CharacterStore, SkillTalents } from '~services';
   selector: 'app-talent-tree',
   templateUrl: './talent-tree.html',
   styleUrls: ['./talent-tree.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card, Talent]
 })
 export class TalentTree implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   private characterService = inject(CharacterStore);
   private skillTalentService = inject(SkillTalents);
 
@@ -28,15 +29,25 @@ export class TalentTree implements OnInit {
   pointsToSpend: number;
 
   ngOnInit(): void {
-    this.characterService.$character.pipe(untilDestroyed(this)).subscribe(value => {
-      this.skills = value.skills;
-      this.skillTalentTreeDatas = value.skillTalentTreeDatas;
-      this.update();
-    });
-    this.skillTalentService.$selectedSkill.pipe(untilDestroyed(this)).subscribe(value => {
-      this.selectedSkillId = value;
-      this.update();
-    });
+    this.characterService.$character
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
+      .subscribe(value => {
+        this.skills = value.skills;
+        this.skillTalentTreeDatas = value.skillTalentTreeDatas;
+        this.update();
+      });
+    this.skillTalentService.$selectedSkill
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
+      .subscribe(value => {
+        this.selectedSkillId = value;
+        this.update();
+      });
   }
 
   onTalentIncrease({ index }: { index: number }) {

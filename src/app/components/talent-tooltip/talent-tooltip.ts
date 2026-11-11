@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 
 import { TalentData } from '~models';
 import { ConditionCatalog, TalentCatalog } from '~services';
@@ -20,8 +20,7 @@ export interface PetTalentTooltipOptions {
     class: 'tooltip'
   },
   templateUrl: './talent-tooltip.html',
-  styleUrls: ['./talent-tooltip.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager
+  styleUrls: ['./talent-tooltip.scss']
 })
 export class TalentTooltip {
   private talentDataService = inject(TalentCatalog);

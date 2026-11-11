@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 import PackageJson from 'package.json';
 import { Card } from '~components/card/card';
@@ -7,7 +7,6 @@ import { Card } from '~components/card/card';
   selector: 'app-about',
   templateUrl: './about.html',
   styleUrls: ['./about.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card]
 })
 export class About {

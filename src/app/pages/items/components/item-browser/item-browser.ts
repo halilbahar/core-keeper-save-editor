@@ -1,8 +1,8 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, Subject, tap } from 'rxjs';
 
 import { Card } from '~components/card/card';
 import { ItemCategoryData } from '~data';
@@ -15,10 +15,10 @@ import { ItemCatalog } from '~services';
   selector: 'app-item-browser',
   templateUrl: './item-browser.html',
   styleUrls: ['./item-browser.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card, FormsModule, ItemIcon, CdkDropList]
 })
 export class ItemBrowser implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   private itemDataService = inject(ItemCatalog);
 
   private $modelChanged: Subject<string> = new Subject();
@@ -38,7 +38,10 @@ export class ItemBrowser implements OnInit {
   ngOnInit(): void {
     this.$modelChanged
       .pipe(debounceTime(150))
-      .pipe(untilDestroyed(this))
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
       .subscribe(data => {
         this.filterTerm = data;
         this.filterItems();

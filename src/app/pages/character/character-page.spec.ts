@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Soul } from '~enums';
@@ -20,6 +21,9 @@ describe('CharacterPage', () => {
   };
 
   beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }]
+    });
     localStorage.clear();
     service = TestBed.inject(CharacterStore);
     component = TestBed.runInInjectionContext(() => new CharacterPage());

@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { combineLatest } from 'rxjs';
+import { combineLatest, tap } from 'rxjs';
 
 import { Card } from '~components/card/card';
 import { PetData, PetLevelData } from '~data';
@@ -13,10 +13,10 @@ import { CharacterStore, SelectedItem, TabNavigation } from '~services';
   selector: 'app-pet-info',
   templateUrl: './pet-info.html',
   styleUrls: ['./pet-info.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card]
 })
 export class PetInfo implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   private characterService = inject(CharacterStore);
   private selectedItemService = inject(SelectedItem);
   private tabService = inject(TabNavigation);
@@ -30,7 +30,10 @@ export class PetInfo implements OnInit {
 
   ngOnInit(): void {
     combineLatest([this.characterService.$character, this.selectedItemService.$selectedItem])
-      .pipe(untilDestroyed(this))
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
       .subscribe(() => this.load());
   }
 

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { Card } from '~components/card/card';
 import { DialogRef } from '~services';
@@ -7,7 +7,6 @@ import { DialogRef } from '~services';
   selector: 'app-inaccessible-items',
   templateUrl: './inaccessible-items.html',
   styleUrls: ['./inaccessible-items.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card]
 })
 export class InaccessibleItems {

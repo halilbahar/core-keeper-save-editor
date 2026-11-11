@@ -1,10 +1,9 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-card',
   templateUrl: './card.html',
-  styleUrls: ['./card.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager
+  styleUrls: ['./card.scss']
 })
 export class Card {
   constructor() {}

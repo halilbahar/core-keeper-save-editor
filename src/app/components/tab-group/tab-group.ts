@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, contentChildren, inject } from '@angular/core';
+import { Component, contentChildren, inject } from '@angular/core';
 
 import { InaccessibleItems } from '~components/dialog/inaccessible-items/inaccessible-items';
 import { CharacterStore, Dialog, TabNavigation } from '~services';
@@ -8,8 +8,7 @@ import { Tab } from './tab/tab';
 @Component({
   selector: 'app-tab-group',
   templateUrl: './tab-group.html',
-  styleUrls: ['./tab-group.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager
+  styleUrls: ['./tab-group.scss']
 })
 export class TabGroup {
   private characterService = inject(CharacterStore);

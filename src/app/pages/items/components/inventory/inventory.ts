@@ -1,7 +1,8 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { tap } from 'rxjs';
 
 import { Card } from '~components/card/card';
 import { Bag } from '~enums';
@@ -15,10 +16,10 @@ import { CharacterStore, DragAndDrop, SelectedItem } from '~services';
   selector: 'app-inventory',
   templateUrl: './inventory.html',
   styleUrls: ['./inventory.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card, NgTemplateOutlet, ItemIcon, CdkDropList, InventoryView]
 })
 export class Inventory implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   protected characterService = inject(CharacterStore);
   private selectedItemService = inject(SelectedItem);
   dragNDropService = inject(DragAndDrop);
@@ -37,19 +38,35 @@ export class Inventory implements OnInit {
       }
     });
 
-    this.characterService.$bag.pipe(untilDestroyed(this)).subscribe(value => (this.bag = value));
-    this.characterService.$character.pipe(untilDestroyed(this)).subscribe(value => {
-      // End is exclusive, thats is why we '+ 1'
-      this.inventoryToolbar = value.inventory.slice(0, 9 + 1);
-      this.inventory = value.inventory.slice(9 + 1, 49 + 1);
-    });
+    this.characterService.$bag
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
+      .subscribe(value => (this.bag = value));
+    this.characterService.$character
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
+      .subscribe(value => {
+        // End is exclusive, thats is why we '+ 1'
+        this.inventoryToolbar = value.inventory.slice(0, 9 + 1);
+        this.inventory = value.inventory.slice(9 + 1, 49 + 1);
+      });
 
     this.dragNDropService.$indexToHide
-      .pipe(untilDestroyed(this))
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
       .subscribe(indexToHide => (this.indexToHide = indexToHide));
 
     this.selectedItemService.$selectedItem
-      .pipe(untilDestroyed(this))
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
       .subscribe(index => (this.indexToSelect = index));
   }
 

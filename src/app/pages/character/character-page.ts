@@ -1,6 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { tap } from 'rxjs';
 
 import { Card } from '~components/card/card';
 import { Soul } from '~enums';
@@ -12,10 +13,10 @@ import { CharacterStore } from '~services';
   selector: 'app-character',
   templateUrl: './character-page.html',
   styleUrls: ['./character-page.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card, FormsModule]
 })
 export class CharacterPage implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   private characterService = inject(CharacterStore);
 
   character: Character;
@@ -28,29 +29,38 @@ export class CharacterPage implements OnInit {
   hasScarabUnlocked: boolean;
 
   ngOnInit(): void {
-    this.characterService.$character.pipe(untilDestroyed(this)).subscribe(character => {
-      this.character = character;
-      this.isHardcore = character.characterType === 1;
-      this.hasSoulsUnlocked = character.hasUnlockedSouls;
-      this.hasAzeosUnlocked = character.collectedSouls.find(soulId => soulId === 1) != null;
-      this.hasOmorothUnlocked = character.collectedSouls.find(soulId => soulId === 2) != null;
-      this.hasScarabUnlocked = character.collectedSouls.find(soulId => soulId === 3) != null;
+    this.characterService.$character
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
+      .subscribe(character => {
+        this.character = character;
+        this.isHardcore = character.characterType === 1;
+        this.hasSoulsUnlocked = character.hasUnlockedSouls;
+        this.hasAzeosUnlocked = character.collectedSouls.find(soulId => soulId === 1) != null;
+        this.hasOmorothUnlocked = character.collectedSouls.find(soulId => soulId === 2) != null;
+        this.hasScarabUnlocked = character.collectedSouls.find(soulId => soulId === 3) != null;
 
-      const encodedBytes = [];
-      for (let i = 0; i < 16; i++) {
-        const lastDigits = String(i).padStart(2, '0');
-        const value = character.characterCustomization.name.bytes.offset0000['byte00' + lastDigits];
-        if (value !== 0) {
-          encodedBytes.push(value);
+        const encodedBytes = [];
+        for (let i = 0; i < 16; i++) {
+          const lastDigits = String(i).padStart(2, '0');
+          const value =
+            character.characterCustomization.name.bytes.offset0000['byte00' + lastDigits];
+          if (value !== 0) {
+            encodedBytes.push(value);
+          }
         }
-      }
 
-      const encodedName = Uint8Array.from(encodedBytes);
-      this.currentName = new TextDecoder('utf-8').decode(encodedName);
-    });
+        const encodedName = Uint8Array.from(encodedBytes);
+        this.currentName = new TextDecoder('utf-8').decode(encodedName);
+      });
 
     this.characterService.$index
-      .pipe(untilDestroyed(this))
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
       .subscribe(index => (this.index = index + 1));
   }
 

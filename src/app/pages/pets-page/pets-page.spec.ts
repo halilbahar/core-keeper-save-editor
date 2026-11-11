@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { PetLevelData } from '~data';
@@ -28,6 +29,9 @@ describe('PetsPage', () => {
   }
 
   beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }]
+    });
     localStorage.clear();
     characterService = TestBed.inject(CharacterStore);
     selected = TestBed.inject(SelectedItem);
@@ -79,6 +83,9 @@ describe('PetsPage', () => {
       create();
       const before = character().inventoryAuxData[PET_SLOT].data;
       TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }]
+      });
       characterService = TestBed.inject(CharacterStore);
       selected = TestBed.inject(SelectedItem);
       create();

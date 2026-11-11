@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input, model } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 
 @Component({
   selector: 'app-tab',
@@ -7,8 +7,7 @@ import { Component, ChangeDetectionStrategy, input, model } from '@angular/core'
     '[class.hidden]': '!active()'
   },
   templateUrl: './tab.html',
-  styleUrls: ['./tab.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager
+  styleUrls: ['./tab.scss']
 })
 export class Tab {
   readonly navItemTitle = input<string>();

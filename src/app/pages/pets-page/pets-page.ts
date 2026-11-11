@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { combineLatest } from 'rxjs';
+import { combineLatest, tap } from 'rxjs';
 
 import { Card } from '~components/card/card';
 import { LevelStepper } from '~components/level-stepper/level-stepper';
@@ -55,10 +55,10 @@ interface PetListEntry {
   selector: 'app-pets-page',
   templateUrl: './pets-page.html',
   styleUrls: ['./pets-page.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card, ItemIcon, LevelStepper, TalentTooltipTrigger]
 })
 export class PetsPage implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   private characterService = inject(CharacterStore);
   private selectedItemService = inject(SelectedItem);
   private conditionDataService = inject(ConditionCatalog);
@@ -87,7 +87,10 @@ export class PetsPage implements OnInit {
 
   ngOnInit(): void {
     combineLatest([this.characterService.$character, this.selectedItemService.$selectedItem])
-      .pipe(untilDestroyed(this))
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
       .subscribe(() => this.load());
   }
 

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 
 import { TalentTooltipTrigger } from '~directives/talent-tooltip-trigger';
 import { TalentCatalog } from '~services';
@@ -13,7 +13,6 @@ type TalentOptions = { skillId: number; points: number; index: number; blocked: 
   },
   templateUrl: './talent.html',
   styleUrls: ['./talent.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TalentTooltipTrigger]
 })
 export class Talent {

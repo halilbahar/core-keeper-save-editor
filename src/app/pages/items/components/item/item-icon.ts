@@ -1,5 +1,5 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
-import { Component, ChangeDetectionStrategy, computed, input, inject } from '@angular/core';
+import { Component, computed, input, inject } from '@angular/core';
 
 import { ItemTooltipTrigger } from '~directives/item-tooltip-trigger';
 import { ItemData } from '~models';
@@ -21,7 +21,6 @@ export interface ItemOptions {
   },
   templateUrl: './item-icon.html',
   styleUrls: ['./item-icon.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CdkDrag, ItemTooltipTrigger]
 })
 export class ItemIcon {

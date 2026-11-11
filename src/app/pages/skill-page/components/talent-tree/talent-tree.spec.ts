@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CharacterStore, SkillTalents } from '~services';
@@ -22,6 +23,9 @@ describe('TalentTree', () => {
   const points = () => characterService.$character.value.skillTalentTreeDatas[SKILL].points;
 
   beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }]
+    });
     localStorage.clear();
     characterService = TestBed.inject(CharacterStore);
     skillTalentService = TestBed.inject(SkillTalents);

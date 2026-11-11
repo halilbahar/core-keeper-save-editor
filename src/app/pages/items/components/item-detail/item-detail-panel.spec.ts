@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CharacterStore, ItemCatalog, SelectedItem } from '~services';
@@ -16,7 +17,12 @@ describe('ItemDetailPanel', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [ItemDetailPanel] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
+        ItemDetailPanel
+      ]
+    });
     component = TestBed.inject(ItemDetailPanel);
     character = TestBed.inject(CharacterStore);
     selected = TestBed.inject(SelectedItem);

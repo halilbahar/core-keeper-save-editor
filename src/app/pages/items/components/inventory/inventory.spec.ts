@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CharacterStore, SelectedItem } from '~services';
@@ -11,7 +12,9 @@ describe('Inventory', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [Inventory] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }, Inventory]
+    });
     component = TestBed.inject(Inventory);
     character = TestBed.inject(CharacterStore);
     selected = TestBed.inject(SelectedItem);

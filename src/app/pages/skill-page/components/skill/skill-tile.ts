@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-skill',
@@ -7,8 +7,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
     '[class.maxed]': 'maxed()'
   },
   templateUrl: './skill-tile.html',
-  styleUrls: ['./skill-tile.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager
+  styleUrls: ['./skill-tile.scss']
 })
 export class SkillTile {
   readonly selected = input(false);

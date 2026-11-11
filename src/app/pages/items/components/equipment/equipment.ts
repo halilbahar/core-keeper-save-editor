@@ -1,6 +1,7 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { tap } from 'rxjs';
 
 import { Card } from '~components/card/card';
 import { InventorySlot } from '~models';
@@ -12,10 +13,10 @@ import { CharacterStore, DragAndDrop, SelectedItem } from '~services';
   selector: 'app-equipment',
   templateUrl: './equipment.html',
   styleUrls: ['./equipment.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card, ItemIcon, CdkDropList]
 })
 export class Equipment implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   protected characterService = inject(CharacterStore);
   private selectedItemService = inject(SelectedItem);
   dragNDropService = inject(DragAndDrop);
@@ -28,17 +29,28 @@ export class Equipment implements OnInit {
   placeholder = [0, 1, 2, 3, 4, 4, 5, 6];
 
   ngOnInit(): void {
-    this.characterService.$character.pipe(untilDestroyed(this)).subscribe(character => {
-      this.equipmentSlots = character.inventory.slice(51, 58 + 1);
-      this.petSlot = character.inventory[this.petSlotIndex];
-    });
+    this.characterService.$character
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
+      .subscribe(character => {
+        this.equipmentSlots = character.inventory.slice(51, 58 + 1);
+        this.petSlot = character.inventory[this.petSlotIndex];
+      });
 
     this.dragNDropService.$indexToHide
-      .pipe(untilDestroyed(this))
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
       .subscribe(indexToHide => (this.indexToHide = indexToHide));
 
     this.selectedItemService.$selectedItem
-      .pipe(untilDestroyed(this))
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
       .subscribe(index => (this.indexToSelect = index));
   }
 

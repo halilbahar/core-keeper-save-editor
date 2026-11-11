@@ -1,5 +1,6 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { tap } from 'rxjs';
 
 import { Card } from '~components/card/card';
 import { LevelStepper } from '~components/level-stepper/level-stepper';
@@ -12,10 +13,10 @@ import { SkillTalents, CharacterStore } from '~services';
   selector: 'app-skill-list',
   templateUrl: './skill-list.html',
   styleUrls: ['./skill-list.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Card, SkillTile, LevelStepper]
 })
 export class SkillList implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   private characterService = inject(CharacterStore);
   private skillTalentService = inject(SkillTalents);
 
@@ -24,13 +25,23 @@ export class SkillList implements OnInit {
   selectedSkillID: number;
 
   ngOnInit(): void {
-    this.characterService.$character.pipe(untilDestroyed(this)).subscribe(value => {
-      this.skills = value.skills;
-      this.character = value;
-    });
-    this.skillTalentService.$selectedSkill.pipe(untilDestroyed(this)).subscribe(value => {
-      this.selectedSkillID = value;
-    });
+    this.characterService.$character
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
+      .subscribe(value => {
+        this.skills = value.skills;
+        this.character = value;
+      });
+    this.skillTalentService.$selectedSkill
+      .pipe(
+        untilDestroyed(this),
+        tap(() => this.cdr.markForCheck())
+      )
+      .subscribe(value => {
+        this.selectedSkillID = value;
+      });
   }
 
   onSKillClick(skillID: number): void {
