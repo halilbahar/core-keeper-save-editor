@@ -15,7 +15,7 @@
       (cdkDropListEntered)="this.dragNDropService.onEnter($event)"
       (cdkDropListExited)="this.dragNDropService.onExit($event)"
       (click)="this.onItemClick(51 + i)"
-      id="inventory-{{ 51 + i }}"></app-item>
+      id="inventory-{{ 51 + i }}" />
   }
   <app-item
     [options]="{
@@ -32,5 +32,5 @@
     (cdkDropListEntered)="this.dragNDropService.onEnter($event)"
     (cdkDropListExited)="this.dragNDropService.onExit($event)"
     (click)="this.onItemClick(this.petSlotIndex)"
-    id="inventory-{{ this.petSlotIndex }}"></app-item>
+    id="inventory-{{ this.petSlotIndex }}" />
 </app-card>

@@ -8,15 +8,15 @@
           skin: this.characterService.getPetSkin(this.itemIndex),
           scale: 2
         }"
-        [drag]="false"></app-item>
+        [drag]="false" />
       <div class="flex flex-col justify-center">
         <div class="flex gap-2">
-          <h3 class="text-xl title-shadow" [ngStyle]="{ color: this.itemDetail.rarityColor }">
+          <h3 class="text-xl title-shadow" [style.color]="this.itemDetail.rarityColor">
             {{ this.itemDetail.name }}
           </h3>
           <span class="text-gray-300">#{{ this.itemDetail.paddedObjectId }}</span>
         </div>
-        <h4 class="title-shadow" [ngStyle]="{ color: this.itemDetail.rarityColor }">
+        <h4 class="title-shadow" [style.color]="this.itemDetail.rarityColor">
           {{ this.rarityLabel }}
         </h4>
       </div>

@@ -13,7 +13,7 @@
           <app-item
             class="pointer-events-none"
             [options]="{ objectID: pet.objectID, skin: pet.skin }"
-            [drag]="false"></app-item>
+            [drag]="false" />
           <span class="flex-1 truncate">{{ pet.label }}</span>
           <span>Lv {{ pet.level }}</span>
         </div>
@@ -37,7 +37,7 @@
             [value]="this.level"
             [min]="1"
             [max]="this.maxLevel"
-            (valueChange)="this.onLevelChange($event)"></app-level-stepper>
+            (valueChange)="this.onLevelChange($event)" />
         </div>
         <div class="field">
           Skin

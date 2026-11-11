@@ -1,6 +1,6 @@
 @if (!this.isInvalidItem) {
   <div class="flex gap-1 items-center">
-    <h3 [ngStyle]="{ color: this.itemDetail.rarityColor }">
+    <h3 [style.color]="this.itemDetail.rarityColor">
       {{ this.itemDetail.name }}
     </h3>
     <span class="text-base text-gray-400">#{{ this.itemDetail.paddedObjectId }}</span>

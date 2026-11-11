@@ -6,7 +6,7 @@
         [skillID]="skill.skillID"
         [value]="this.getSkillLevel(skill.skillID)"
         [selected]="this.selectedSkillID === skill.skillID"
-        [maxed]="this.getSkillLevel(skill.skillID) >= 100"></app-skill>
+        [maxed]="this.getSkillLevel(skill.skillID) >= 100" />
     }
   </div>
   @if (this.selectedSkillID != null) {
@@ -15,7 +15,7 @@
       <app-level-stepper
         [value]="this.getSkillLevel(this.selectedSkillID)"
         [max]="100"
-        (valueChange)="this.setSelectedSkillLevel($event)"></app-level-stepper>
+        (valueChange)="this.setSelectedSkillLevel($event)" />
     </div>
   }
 </app-card>

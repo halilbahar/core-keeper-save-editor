@@ -3,8 +3,7 @@
     @for (inventorySlot of this.inventoryToolbar; track inventorySlot; let i = $index) {
       <ng-container
         [ngTemplateOutlet]="item"
-        [ngTemplateOutletContext]="{ $implicit: { i: i, inventorySlot: inventorySlot } }">
-      </ng-container>
+        [ngTemplateOutletContext]="{ $implicit: { i: i, inventorySlot: inventorySlot } }" />
     }
   </div>
 </app-card>
@@ -18,8 +17,7 @@
       [ngTemplateOutlet]="item"
       [ngTemplateOutletContext]="{
         $implicit: { i: i + 10, inventorySlot: inventorySlot, inventory: true }
-      }">
-    </ng-container>
+      }" />
   }
 </div>
 
@@ -40,5 +38,5 @@
     (cdkDropListDropped)="this.dragNDropService.onDrop($event)"
     (cdkDropListEntered)="this.dragNDropService.onEnter($event)"
     (cdkDropListExited)="this.dragNDropService.onExit($event)"
-    (click)="this.onItemClick(options.i)"></app-item>
+    (click)="this.onItemClick(options.i)" />
 </ng-template>

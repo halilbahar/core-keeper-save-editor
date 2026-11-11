@@ -1,4 +1,3 @@
-import { NgStyle } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -14,7 +13,7 @@ import { CharacterService, ItemDataService, ItemSetService, SelectedItemService 
   templateUrl: './item-detail.component.html',
   styleUrls: ['./item-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CardComponent, ItemComponent, NgStyle]
+  imports: [CardComponent, ItemComponent]
 })
 export class ItemDetailComponent implements OnInit {
   protected characterService = inject(CharacterService);

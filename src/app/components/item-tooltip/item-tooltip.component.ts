@@ -1,4 +1,3 @@
-import { NgStyle } from '@angular/common';
 import {
   Component,
   HostBinding,
@@ -17,7 +16,7 @@ import { ItemDataService, ItemSetService } from '~services';
   templateUrl: './item-tooltip.component.html',
   styleUrls: ['./item-tooltip.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [NgStyle, InventoryComponent]
+  imports: [InventoryComponent]
 })
 export class ItemTooltipComponent implements OnInit {
   private itemDataService = inject(ItemDataService);
