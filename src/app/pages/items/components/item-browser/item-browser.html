@@ -22,7 +22,7 @@
   <button class="w-full mb-4" (click)="this.openCookFood()">Cook food</button>
 
   <div class="item-grid">
-    @for (item of this.itemData(); track item) {
+    @for (item of this.itemData(); track item.itemData.objectID) {
     <app-item
       cdkDropList
       [cdkDropListConnectedTo]="this.inventory_ids"

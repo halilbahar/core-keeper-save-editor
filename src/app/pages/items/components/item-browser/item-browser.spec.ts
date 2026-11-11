@@ -71,3 +71,21 @@ describe('ItemBrowser', () => {
     expect(visible()).toContain(target);
   });
 });
+
+describe('ItemBrowser rendering', () => {
+  it('keeps the item elements when the filter changes instead of recreating them', async () => {
+    const fixture = TestBed.createComponent(ItemBrowser);
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    const before = Array.from(element.querySelectorAll('app-item'));
+    expect(before.length).toBeGreaterThan(1000);
+
+    fixture.componentInstance.filterTerm.set('sword');
+    await fixture.whenStable();
+    const after = Array.from(element.querySelectorAll('app-item'));
+
+    expect(after).toHaveLength(before.length);
+    expect(after.every((node, i) => node === before[i])).toBe(true);
+    expect(after.filter(node => node.classList.contains('!hidden')).length).toBeGreaterThan(0);
+  });
+});
