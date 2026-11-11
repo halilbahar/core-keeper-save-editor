@@ -285,3 +285,6 @@ spritesheet.png
 # Game files downloaded by download.sh
 game/
 .tools/
+wiki/cache/
+wiki/report.json
+wiki/report.md
