@@ -12,6 +12,7 @@ cd "$(dirname "$0")"
 venv/bin/python items.py
 venv/bin/python conditions.py
 venv/bin/python talents.py
+venv/bin/python pets.py
 venv/bin/python deploy.py
 wiki/run.sh
 echo

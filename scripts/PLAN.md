@@ -60,8 +60,12 @@ Corrections to the findings above:
 - Pet talent pool = the 8 ids per pet in `pets.json` (`talentPool`). Effects: `conditionId` (reuse `out/conditions`), `value`, or `buffValue` for Buff pets; `multiplierOverrides` per pet id scale the value.
 - Mounts have NO talents or XP: only speedMultiplier, damage, default saddle (saddles.json has a mountSpeedMultiplier). "Mount skills" in the update seems to be the player-side, if any: still to check.
 
+Resolved later the same day:
+- Mounts have no skill system in the game data: a saddled cattle becomes a mount (`cattle.json`, CattleAuthoring) with speed/damage (`mounts.json`) and a saddle that scales speed (`saddles.json`). The mount's saved aux data is `EquippedSaddleSerializedCD {objectID, variation}` (decompiled source; not yet seen in a real save). "Mount skills" in the request seems not to exist; the update's talent changes are in the normal skill trees (talents.py re-extracts them).
+- Second pet aux value = `skinIndex` (PetSkinSerializedCD, `pets.json` has `skinCount`); aux `index` = ContainedObjectsBuffer.auxDataIndex.
+- `deploy.py` copies out/pets to `src/app/data/pet-*.json` and `src/assets/pets/`; `update.sh` runs `pets.py`. Not yet exported in `src/app/data/index.ts` (frontend step).
+
 Open:
-- Mount "skills": find whether mounts/saddles apply conditions (SaddleSpecificMountModifierCD, EquippedSaddleCD) and how a mount is stored in a save (needs a save with one).
-- Meaning of the second pet aux value ("4"/"5") and of aux `index`.
-- Pet skins (PetInfosTable.petSkins) are not extracted.
-- Wire pets.py into extract/update scripts and deploy.py (copy out/pets to src/assets) once the frontend needs it.
+- Verify mount save encoding with a real save containing a mount.
+- Skin colours (gradient maps are addressable data blocks; only `skinCount` is exported).
+- Re-run talents.py after the game update and check the changed/new talents (e.g. Mental Defense) came through.

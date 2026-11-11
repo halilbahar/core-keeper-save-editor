@@ -4,6 +4,7 @@
 Sources (all from the AssetRipper export / decompiled source):
 - PetInfosTable.asset: every pet talent (condition, value, buff value, per-pet multiplier overrides, icons).
 - Pet entity prefabs (`petTalents:`): pet type, flying, and the pool of talents the pet can roll.
+- Cattle prefabs (`turnIntoObjectIDWhenSaddled:`): which cattle becomes which mount.
 - Mount entity prefabs (`mountDamage:`): speed, damage, default saddle. Mounts have no talents/XP.
 - PetExtensions.cs: the XP -> level formula, ported to levels.json (constants are checked against the source).
 
@@ -108,6 +109,9 @@ def main():
             'icons': icons,
         }
 
+    # Skin index (PetSkinSerializedCD, second aux value) selects one of the pet's colour variants (gradient maps).
+    skin_counts = {s['petId']: len(s['skins']) for s in table.petSkins}
+
     pets = {}
     for path, text in entity_prefabs('\n  petTalents: '):
         object_id = prefab_object_id(text)
@@ -118,6 +122,7 @@ def main():
             'text': translations.get('Items/' + name),
             'petType': PET_TYPES[int(field(text, 'petType'))],
             'isFlying': field(text, 'isFlying') == '1',
+            'skinCount': skin_counts.get(object_id, 0),
             'talentPool': [int.from_bytes(pool[i:i + 4], 'little') for i in range(0, len(pool), 4)],
         }
 
@@ -141,7 +146,16 @@ def main():
         saddles[object_id] = {'name': name, 'text': translations.get('Items/' + name),
                               'mountSpeedMultiplier': float(field(text, 'mountSpeedMultiplier'))}
 
-    result = {'levels': level_table(), 'talents': talents, 'pets': pets, 'mounts': mounts, 'saddles': saddles}
+    # Cattle that become a mount when saddled (CattleAuthoring.turnIntoObjectIDWhenSaddled).
+    cattle = {}
+    for path, text in entity_prefabs('\n  turnIntoObjectIDWhenSaddled: '):
+        object_id = prefab_object_id(text)
+        if int(field(text, 'turnIntoObjectIDWhenSaddled')) == 0:
+            continue  # calves
+        cattle[object_id] = {'name': object_ids[object_id], 'text': translations.get('Items/' + object_ids[object_id]),
+                             'mountObjectId': int(field(text, 'turnIntoObjectIDWhenSaddled'))}
+
+    result = {'levels': level_table(), 'talents': talents, 'pets': pets, 'mounts': mounts, 'saddles': saddles, 'cattle': cattle}
     for key, value in result.items():
         with open(os.path.join(OUT, key + '.json'), 'w') as f:
             json.dump(value, f, indent=1, sort_keys=True)

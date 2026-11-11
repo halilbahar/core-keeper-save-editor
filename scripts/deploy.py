@@ -55,3 +55,10 @@ if __name__ == '__main__':
 
     if os.path.isdir('out/conditions'):
         copy_to_data('condition-data.json', 'conditions')
+
+    if os.path.isdir('out/pets'):
+        # One json per table, the icons next to the talent icons.
+        for name in ('levels', 'talents', 'pets', 'mounts', 'saddles', 'cattle'):
+            copy_to_data(name + '.json', 'pets', dst='pet-' + name + '.json')
+        rmtree('../src/assets/pets', ignore_errors=True)
+        copy_to_assets('image', 'pets', dst='pets')
