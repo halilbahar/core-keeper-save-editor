@@ -6,9 +6,10 @@ import { CharacterService, DialogService } from '~services';
 import { TabComponent } from './tab/tab.component';
 
 @Component({
-  selector: 'app-tab-group',
-  templateUrl: './tab-group.component.html',
-  styleUrls: ['./tab-group.component.scss']
+    selector: 'app-tab-group',
+    templateUrl: './tab-group.component.html',
+    styleUrls: ['./tab-group.component.scss'],
+    standalone: false
 })
 export class TabGroupComponent {
   @ContentChildren(TabComponent) tabs: QueryList<TabComponent>;

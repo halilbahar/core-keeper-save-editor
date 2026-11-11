@@ -6,9 +6,10 @@ import { CharacterService, DragNDropService, SelectedItemService } from '~servic
 
 @UntilDestroy()
 @Component({
-  selector: 'app-equipment',
-  templateUrl: './equipment.component.html',
-  styleUrls: ['./equipment.component.scss']
+    selector: 'app-equipment',
+    templateUrl: './equipment.component.html',
+    styleUrls: ['./equipment.component.scss'],
+    standalone: false
 })
 export class EquipmentComponent implements OnInit {
   equipmentSlots: InventorySlot[];

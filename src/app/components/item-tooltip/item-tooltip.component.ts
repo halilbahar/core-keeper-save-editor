@@ -4,9 +4,10 @@ import { ItemDetail, SetBonusDetail } from '~models';
 import { ItemDataService, ItemSetService } from '~services';
 
 @Component({
-  selector: 'app-item-tooltip',
-  templateUrl: './item-tooltip.component.html',
-  styleUrls: ['./item-tooltip.component.scss']
+    selector: 'app-item-tooltip',
+    templateUrl: './item-tooltip.component.html',
+    styleUrls: ['./item-tooltip.component.scss'],
+    standalone: false
 })
 export class ItemTooltipComponent implements OnInit {
   itemDetail: ItemDetail;

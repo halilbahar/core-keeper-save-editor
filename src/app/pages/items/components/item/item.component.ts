@@ -4,9 +4,10 @@ import { ItemData } from '~models';
 import { ItemDataService, SelectedItemService } from '~services';
 
 @Component({
-  selector: 'app-item',
-  templateUrl: './item.component.html',
-  styleUrls: ['./item.component.scss']
+    selector: 'app-item',
+    templateUrl: './item.component.html',
+    styleUrls: ['./item.component.scss'],
+    standalone: false
 })
 export class ItemComponent {
   private _objectID: number;

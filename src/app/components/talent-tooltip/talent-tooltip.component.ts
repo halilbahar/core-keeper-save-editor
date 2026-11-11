@@ -10,9 +10,10 @@ export interface TalenTooltipOptions {
 }
 
 @Component({
-  selector: 'app-talent-tooltip',
-  templateUrl: './talent-tooltip.component.html',
-  styleUrls: ['./talent-tooltip.component.scss']
+    selector: 'app-talent-tooltip',
+    templateUrl: './talent-tooltip.component.html',
+    styleUrls: ['./talent-tooltip.component.scss'],
+    standalone: false
 })
 export class TalentTooltipComponent {
   talent: TalentData;

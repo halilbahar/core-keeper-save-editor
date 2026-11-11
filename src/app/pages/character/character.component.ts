@@ -7,9 +7,10 @@ import { CharacterService } from '~services';
 
 @UntilDestroy()
 @Component({
-  selector: 'app-character',
-  templateUrl: './character.component.html',
-  styleUrls: ['./character.component.scss']
+    selector: 'app-character',
+    templateUrl: './character.component.html',
+    styleUrls: ['./character.component.scss'],
+    standalone: false
 })
 export class CharacterComponent implements OnInit {
   character: Character;

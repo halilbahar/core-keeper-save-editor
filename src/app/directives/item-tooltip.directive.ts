@@ -13,7 +13,8 @@ interface ItemTooltipOptions {
 
 @UntilDestroy()
 @Directive({
-  selector: '[appItemTooltip]'
+    selector: '[appItemTooltip]',
+    standalone: false
 })
 export class ItemTooltipDirective implements OnDestroy {
   @Input() appItemTooltip: ItemTooltipOptions;

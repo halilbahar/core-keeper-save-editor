@@ -8,9 +8,10 @@ type TalentTreeOptions = { skillId: number; talentTree: SkillTalentTree };
 
 @UntilDestroy()
 @Component({
-  selector: 'app-talent-tree',
-  templateUrl: './talent-tree.component.html',
-  styleUrls: ['./talent-tree.component.scss']
+    selector: 'app-talent-tree',
+    templateUrl: './talent-tree.component.html',
+    styleUrls: ['./talent-tree.component.scss'],
+    standalone: false
 })
 export class TalentTreeComponent implements OnInit {
   skills: Skill[];

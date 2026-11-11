@@ -8,9 +8,10 @@ import { ItemDataService } from '~services';
 
 @UntilDestroy()
 @Component({
-  selector: 'app-item-browser',
-  templateUrl: './item-browser.component.html',
-  styleUrls: ['./item-browser.component.scss']
+    selector: 'app-item-browser',
+    templateUrl: './item-browser.component.html',
+    styleUrls: ['./item-browser.component.scss'],
+    standalone: false
 })
 export class ItemBrowserComponent implements OnInit {
   private $modelChanged: Subject<string> = new Subject();

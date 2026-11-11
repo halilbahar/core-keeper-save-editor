@@ -7,9 +7,10 @@ import { TalentDataService } from '~services';
 type TalentOptions = { skillId: number; points: number; index: number; blocked: boolean };
 
 @Component({
-  selector: 'app-talent',
-  templateUrl: './talent.component.html',
-  styleUrls: ['./talent.component.scss']
+    selector: 'app-talent',
+    templateUrl: './talent.component.html',
+    styleUrls: ['./talent.component.scss'],
+    standalone: false
 })
 export class TalentComponent {
   private _options: TalentOptions;

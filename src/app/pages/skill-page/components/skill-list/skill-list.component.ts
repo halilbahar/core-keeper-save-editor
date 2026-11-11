@@ -7,9 +7,10 @@ import { CharacterService } from '~services';
 
 @UntilDestroy()
 @Component({
-  selector: 'app-skill-list',
-  templateUrl: './skill-list.component.html',
-  styleUrls: ['./skill-list.component.scss']
+    selector: 'app-skill-list',
+    templateUrl: './skill-list.component.html',
+    styleUrls: ['./skill-list.component.scss'],
+    standalone: false
 })
 export class SkillListComponent implements OnInit {
   skills: Skill[];

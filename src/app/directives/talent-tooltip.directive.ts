@@ -11,7 +11,8 @@ import {
 
 @UntilDestroy()
 @Directive({
-  selector: '[appTalentTooltip]'
+    selector: '[appTalentTooltip]',
+    standalone: false
 })
 export class TalentTooltipDirective {
   private _appTalentTooltip: TalenTooltipOptions;
