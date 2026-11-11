@@ -56,9 +56,9 @@ export class ItemTooltipDirective implements OnDestroy {
 
     const portal = new ComponentPortal(ItemTooltipComponent);
     const componentRef = this.overlayRef.attach(portal);
-    componentRef.instance.objectId = this.appItemTooltip().objectId;
-    componentRef.instance.displayReinforcementBonus =
-      this.appItemTooltip().displayReinforcementBonus;
+    const { objectId, displayReinforcementBonus } = this.appItemTooltip();
+    componentRef.setInput('objectId', objectId);
+    componentRef.setInput('displayReinforcementBonus', displayReinforcementBonus);
   }
 
   oneLeave(): void {

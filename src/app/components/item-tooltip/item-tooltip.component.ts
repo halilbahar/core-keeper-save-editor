@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, input, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { ItemDetail, SetBonusDetail } from '~models';
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
@@ -21,14 +21,14 @@ export class ItemTooltipComponent implements OnInit {
   itemDetail: ItemDetail;
   isInvalidItem: boolean;
   setBonusDetail: SetBonusDetail;
-  @Input() objectId: number;
-  @Input() displayReinforcementBonus: boolean;
+  readonly objectId = input.required<number>();
+  readonly displayReinforcementBonus = input<boolean>(false);
 
   tooltip = true;
 
   ngOnInit(): void {
-    this.itemDetail = this.itemDataService.getItemDetail(this.objectId);
+    this.itemDetail = this.itemDataService.getItemDetail(this.objectId());
     this.isInvalidItem = this.itemDetail == null;
-    this.setBonusDetail = this.itemSetService.getSetBonusDetail(this.objectId);
+    this.setBonusDetail = this.itemSetService.getSetBonusDetail(this.objectId());
   }
 }

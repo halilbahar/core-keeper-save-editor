@@ -1,44 +1,18 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-
-import { SkillTalentService } from 'src/app/services/skill-talent.service';
-import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
+import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
 @Component({
   selector: 'app-skill',
   host: {
-    '[class.selected]': 'selected',
-    '[class.maxed]': 'maxed'
+    '[class.selected]': 'selected()',
+    '[class.maxed]': 'maxed()'
   },
   templateUrl: './skill.component.html',
   styleUrls: ['./skill.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [InventoryComponent]
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SkillComponent {
-  private skillTalentService = inject(SkillTalentService);
-
-  private _skillID: number;
-  private _value: number;
-
-  @Input()
-  selected: boolean = false;
-
-  @Input()
-  maxed: boolean = false;
-
-  @Input() set skillID(value) {
-    this._skillID = value;
-  }
-
-  @Input() set value(value) {
-    this._value = value;
-  }
-
-  get skillID(): number {
-    return this._skillID;
-  }
-
-  get value(): number {
-    return this._value;
-  }
+  readonly selected = input(false);
+  readonly maxed = input(false);
+  readonly skillID = input<number>();
+  readonly value = input<number>();
 }
