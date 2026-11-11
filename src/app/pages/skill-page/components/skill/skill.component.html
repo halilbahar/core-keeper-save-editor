@@ -2,8 +2,11 @@
   class="skill-icon"
   src="assets/skill_icons/skill_{{ this.skillID }}{{ this.maxed ? '_maxed' : '' }}.webp" />
 <div class="flex items-center justify-start">
-  <div class="skill-number" *ngIf="!this.maxed">
+  @if (!this.maxed) {
+  <div class="skill-number">
     {{ this.value }}
   </div>
-  <div class="skill-maxed-icon" *ngIf="this.maxed"></div>
+  } @if (this.maxed) {
+  <div class="skill-maxed-icon"></div>
+  }
 </div>

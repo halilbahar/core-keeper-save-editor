@@ -13,10 +13,10 @@
   "private": true,
   "dependencies": {
     "@angular/animations": "^21.2.26",
-    "@angular/cdk": "^20.2.14",
+    "@angular/cdk": "^21.2.14",
     "@angular/common": "^21.2.26",
     "@angular/compiler": "^21.2.26",
-    "@angular/core": "^20.3.35",
+    "@angular/core": "^21.2.26",
     "@angular/forms": "^21.2.26",
     "@angular/platform-browser": "^21.2.26",
     "@angular/platform-browser-dynamic": "^21.2.26",
@@ -27,13 +27,13 @@
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^20.3.42",
+    "@angular-devkit/build-angular": "^21.2.29",
     "@angular-eslint/builder": "15.1.0",
     "@angular-eslint/eslint-plugin": "15.1.0",
     "@angular-eslint/eslint-plugin-template": "15.1.0",
     "@angular-eslint/schematics": "15.1.0",
     "@angular-eslint/template-parser": "15.1.0",
-    "@angular/cli": "^20.3.42",
+    "@angular/cli": "^21.2.29",
     "@angular/compiler-cli": "^21.2.26",
     "@types/jasmine": "~3.10.0",
     "@types/node": "^12.11.1",

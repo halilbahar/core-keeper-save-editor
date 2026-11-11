@@ -1,4 +1,5 @@
-<app-card *ngIf="this.itemDetail" class="w-full">
+@if (this.itemDetail) {
+<app-card class="w-full">
   <div class="flex gap-2 mb-2 items-center">
     <app-item
       class="pointer-events-none"
@@ -16,32 +17,34 @@
       </h4>
     </div>
   </div>
-  <p *ngIf="this.itemDetail.damage">
+  @if (this.itemDetail.damage) {
+  <p>
     {{ this.itemDetail.damage.range[0] }}-{{ this.itemDetail.damage.range[1] }}
-    {{ this.itemDetail.damage.isRange ? 'range' : 'melee' }} damage
-    <span *ngIf="this.isReinforced" [style.color]="'#00ff00'"
-      >(+{{ this.itemDetail.damage.reinforcementBonus }})</span
-    >
+    {{ this.itemDetail.damage.isRange ? 'range' : 'melee' }} damage @if (this.isReinforced) {
+    <span [style.color]="'#00ff00'">(+{{ this.itemDetail.damage.reinforcementBonus }})</span>
+    }
   </p>
-  <p *ngIf="this.itemDetail.cooldown">{{ this.itemDetail.cooldown }} attacks per second</p>
-  <p
-    *ngFor="let condition of this.itemDetail.conditionsWhenEquipped"
-    [style.color]="condition[1] ? '#00ff00' : 'inherit'">
+  } @if (this.itemDetail.cooldown) {
+  <p>{{ this.itemDetail.cooldown }} attacks per second</p>
+  } @for (condition of this.itemDetail.conditionsWhenEquipped; track condition) {
+  <p [style.color]="condition[1] ? '#00ff00' : 'inherit'">
     {{ condition[0] }}
-    <span *ngIf="this.isReinforced" [style.color]="'#00ff00'">{{ condition[2] }}</span>
+    @if (this.isReinforced) {
+    <span [style.color]="'#00ff00'">{{ condition[2] }}</span>
+    }
   </p>
-  <p
-    [style.color]="condition.isHighlighted ? '#fdfb2c' : '#aca101'"
-    *ngFor="let condition of this.setBonusDetail?.conditions">
+  } @for (condition of this.setBonusDetail?.conditions; track condition) {
+  <p [style.color]="condition.isHighlighted ? '#fdfb2c' : '#aca101'">
     {{ condition.label }}
   </p>
-  <p
-    [style.color]="piece.isHighlighted ? null : '#b7b6b6'"
-    *ngFor="let piece of this.setBonusDetail?.pieces">
+  } @for (piece of this.setBonusDetail?.pieces; track piece) {
+  <p [style.color]="piece.isHighlighted ? null : '#b7b6b6'">
     {{ piece.name }}
   </p>
+  }
   <p>{{ this.itemDetail.description }}</p>
-  <div class="mt-4" *ngIf="this.itemDetail.isStackable || this.itemDetail.initialAmount > 1">
+  @if (this.itemDetail.isStackable || this.itemDetail.initialAmount > 1) {
+  <div class="mt-4">
     {{ this.itemDetail.isStackable ? 'Amount' : 'Durability' }}
     <input
       type="number"
@@ -51,5 +54,7 @@
     /
     {{ this.itemDetail.isStackable ? 999 : this.itemDetail.initialAmount }}
   </div>
+  }
   <button class="mt-4" (click)="this.onDeleteButtonClick()">Remove</button>
 </app-card>
+}

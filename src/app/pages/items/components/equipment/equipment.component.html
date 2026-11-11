@@ -1,6 +1,6 @@
 <app-card class="!grid gap-2" style="grid-template-columns: 1fr 1fr">
+  @for (item of this.equipmentSlots; track item; let i = $index) {
   <app-item
-    *ngFor="let item of this.equipmentSlots; let i = index"
     [options]="{
       objectID: item.objectID,
       amount: item.amount,
@@ -16,4 +16,5 @@
     (cdkDropListExited)="this.dragNDropService.onExit($event)"
     (click)="this.onItemClick(51 + i)"
     id="inventory-{{ 51 + i }}"></app-item>
+  }
 </app-card>
