@@ -166,3 +166,6 @@ TEXTURE_WHOLE_IMAGE_BLACKLIST = [
 DUPLICATE_BLACKLIST = [
     # 0.5.1.2
 ]
+
+# Conditions that conditions.py leaves out (not real or unused in the game)
+CONDITION_BLACKLIST = [0, 26, 187, 213, 215]

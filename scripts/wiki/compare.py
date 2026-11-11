@@ -13,9 +13,26 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import luadata  # noqa: E402
+import blacklist  # noqa: E402  (scripts/blacklist.py: what items.py / conditions.py drop on purpose)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def game_condition_names() -> dict:
+    """ConditionID enum of the game (needs the dump and dnfile, i.e. scripts/venv); {} when unavailable."""
+    try:
+        sys.path.insert(0, os.path.join(HERE, '..'))
+        import util
+        cwd = os.getcwd()
+        os.chdir(os.path.join(HERE, '..'))
+        try:
+            return util.get_enum('Pug.Base.dll', 'ConditionID')
+        finally:
+            os.chdir(cwd)
+    except Exception:
+        return {}
 
 
 def load_module(name: str):
@@ -39,12 +56,15 @@ RARITY = {'Poor': -1, 'Common': 0, 'Uncommon': 1, 'Rare': 2, 'Epic': 3, 'Legenda
 
 
 def wiki_items(oi: dict) -> dict:
-    """objectID -> first variant that has a name (variants share the id)."""
+    """objectID -> wiki entry. Variants share the id; prefer one that has a name (some entries, e.g. the
+    Rare/Epic foods, have none)."""
     out = {}
     for key, variants in oi.items():
         for v in (variants.values() if isinstance(variants, dict) else []):
-            if isinstance(v, dict) and 'id' in v and 'name' in v:
-                out.setdefault(int(v['id']), {**v, '_key': key})
+            if isinstance(v, dict) and 'id' in v:
+                i = int(v['id'])
+                if i not in out or ('name' in v and 'name' not in out[i]):
+                    out[i] = {**v, '_key': key}
     return out
 
 
@@ -57,10 +77,12 @@ def compare_items(ours: dict, oi: dict) -> list:
     for i in sorted(set(w) - set(mine)):
         if w[i].get('type') in IGNORED_WIKI_TYPES or 'Projectile' in w[i].get('categories', []):
             continue  # not expected in the editor
-        f.append(dict(area='item', kind='missing_in_ours', key=str(i), wiki=w[i]['name'], wiki_type=w[i].get('type')))
+        if i in blacklist.ITEM_BLACKLIST:
+            continue  # dropped on purpose by items.py
+        f.append(dict(area='item', kind='missing_in_ours', key=str(i), wiki=w[i].get('name'), wiki_type=w[i].get('type')))
     for i in sorted(set(mine) & set(w)):
         m, x = mine[i], w[i]
-        if norm_text(m['name']) != norm_text(x['name']):
+        if x.get('name') and norm_text(m['name']) != norm_text(x['name']):
             f.append(dict(area='item', kind='name', key=str(i), ours=m['name'], wiki=x['name']))
         if m.get('description') and x.get('description') and norm_text(m['description']) != norm_text(x['description']):
             f.append(dict(area='item', kind='description', key=str(i), ours=m['description'], wiki=x['description']))
@@ -105,10 +127,15 @@ def compare_conditions(ours: dict, ci: dict) -> list:
     f = []
     for i in sorted(set(mine) - set(w)):
         f.append(dict(area='condition', kind='missing_in_wiki', key=str(i), ours=mine[i]['description']))
-    for i in sorted(set(w) - set(mine)):
+    for i in sorted(set(w) - set(mine) - set(blacklist.CONDITION_BLACKLIST)):
         f.append(dict(area='condition', kind='missing_in_ours', key=str(i), wiki_name=w[i][0],
                       wiki=w[i][1].get('description')))
+    names = game_condition_names()
     for i in sorted(set(mine) & set(w)):
+        if names and names.get(i) != w[i][0]:
+            # The wiki module maps this id to another condition than the game: report once, skip the rest.
+            f.append(dict(area='condition', kind='id_reassigned', key=str(i), wiki_name=w[i][0], game_name=names.get(i)))
+            continue
         a, b = norm_text(mine[i]['description']), norm_text(w[i][1].get('description', ''))
         if a != b:
             f.append(dict(area='condition', kind='description', key=str(i), wiki_name=w[i][0],

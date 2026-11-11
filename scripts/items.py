@@ -73,11 +73,14 @@ def get_objectinfo_monobehaviour() -> [dict]:
             prefab_objectinfo['damage'] = monobehaviour_damage[0].damage
             prefab_objectinfo['isRange'] = monobehaviour_damage[0].isRange
 
-        monobehaviour_cooldown = prefab_doc.filter(class_names=('MonoBehaviour',), attributes=('cooldown',))
+        # Some MonoBehaviours only reference the cooldown ({fileID}); the number sits in another one.
+        monobehaviour_cooldown = [m.cooldown for m in
+                                  prefab_doc.filter(class_names=('MonoBehaviour',), attributes=('cooldown',))
+                                  if isinstance(m.cooldown, (int, float))]
         if len(monobehaviour_cooldown) > 1:
-            logging.warning('Multiple Coolodnw MonoBehaviour found in %s', prefab_path)
+            logging.warning('Multiple Cooldown MonoBehaviour found in %s', prefab_path)
         if len(monobehaviour_cooldown) > 0:
-            prefab_objectinfo['cooldown'] = monobehaviour_cooldown[0].cooldown
+            prefab_objectinfo['cooldown'] = monobehaviour_cooldown[0]
 
         monobehaviour_turns_into_food = prefab_doc.filter(class_names=('MonoBehaviour',), attributes=('turnsIntoFood',))
         if len(monobehaviour_turns_into_food) > 1:

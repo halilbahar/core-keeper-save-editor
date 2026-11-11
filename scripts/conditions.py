@@ -7,6 +7,7 @@ from unityparser import UnityDocument
 
 import logging
 
+import blacklist
 import util
 
 logger = logging.getLogger(__name__)
@@ -72,7 +73,7 @@ if __name__ == '__main__':
             condition_id = condition['Id']
             effect_id = condition['effect']
             # Ignore Null, ApplySnare, ImmuneToDamageAfterLogin, Charmed, ImmuneToCharm
-            if condition_id in (0, 26, 187, 215, 213):
+            if condition_id in blacklist.CONDITION_BLACKLIST:
                 continue
 
             id_to_use_same_desc = condition['useSameDescAsId']
