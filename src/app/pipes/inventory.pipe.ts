@@ -5,8 +5,8 @@ import { InventorySlot } from '~models';
 import { CharacterService } from '~services';
 
 @Pipe({
-    name: 'inventory',
-    standalone: false
+  name: 'inventory',
+  standalone: false
 })
 export class InventoryPipe implements PipeTransform {
   constructor(private characterService: CharacterService) {}

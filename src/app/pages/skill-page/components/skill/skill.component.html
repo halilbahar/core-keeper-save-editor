@@ -3,10 +3,11 @@
   src="assets/skill_icons/skill_{{ this.skillID }}{{ this.maxed ? '_maxed' : '' }}.webp" />
 <div class="flex items-center justify-start">
   @if (!this.maxed) {
-  <div class="skill-number">
-    {{ this.value }}
-  </div>
-  } @if (this.maxed) {
-  <div class="skill-maxed-icon"></div>
+    <div class="skill-number">
+      {{ this.value }}
+    </div>
+  }
+  @if (this.maxed) {
+    <div class="skill-maxed-icon"></div>
   }
 </div>

@@ -11,8 +11,8 @@ import {
 
 @UntilDestroy()
 @Directive({
-    selector: '[appTalentTooltip]',
-    standalone: false
+  selector: '[appTalentTooltip]',
+  standalone: false
 })
 export class TalentTooltipDirective {
   private _appTalentTooltip: TalenTooltipOptions;
@@ -21,7 +21,10 @@ export class TalentTooltipDirective {
 
   private componentInstance: TalentTooltipComponent;
 
-  constructor(private overlay: Overlay, private elementRef: ElementRef) {}
+  constructor(
+    private overlay: Overlay,
+    private elementRef: ElementRef
+  ) {}
 
   @HostListener('mouseenter')
   onEnter(): void {

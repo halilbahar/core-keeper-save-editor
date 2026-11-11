@@ -42,8 +42,8 @@ export class ItemSetService {
       }
     }
     // Now for the items that are not equipped, thus not highlighted
-    let difference = setBonus.pieces.filter(x => !tmp.includes(x));
-    for (let objectId of difference) {
+    const difference = setBonus.pieces.filter(x => !tmp.includes(x));
+    for (const objectId of difference) {
       const name = this.itemDataService.getItemDetail(objectId).name;
       pieces.push({ name, isHighlighted: false });
     }

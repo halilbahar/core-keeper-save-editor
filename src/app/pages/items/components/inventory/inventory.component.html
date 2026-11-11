@@ -1,22 +1,25 @@
 <app-card class="!p-0">
   <div class="item-grid">
     @for (inventorySlot of this.inventoryToolbar; track inventorySlot; let i = $index) {
-    <ng-container
-      [ngTemplateOutlet]="item"
-      [ngTemplateOutletContext]="{ $implicit: { i: i, inventorySlot: inventorySlot } }">
-    </ng-container>
+      <ng-container
+        [ngTemplateOutlet]="item"
+        [ngTemplateOutletContext]="{ $implicit: { i: i, inventorySlot: inventorySlot } }">
+      </ng-container>
     }
   </div>
 </app-card>
 <div class="item-grid p-0" style="padding: 9px">
-  @for (inventorySlot of this.inventory | inventory : this.bag; track inventorySlot; let i = $index)
-  {
-  <ng-container
-    [ngTemplateOutlet]="item"
-    [ngTemplateOutletContext]="{
-      $implicit: { i: i + 10, inventorySlot: inventorySlot, inventory: true }
-    }">
-  </ng-container>
+  @for (
+    inventorySlot of this.inventory | inventory: this.bag;
+    track inventorySlot;
+    let i = $index
+  ) {
+    <ng-container
+      [ngTemplateOutlet]="item"
+      [ngTemplateOutletContext]="{
+        $implicit: { i: i + 10, inventorySlot: inventorySlot, inventory: true }
+      }">
+    </ng-container>
   }
 </div>
 

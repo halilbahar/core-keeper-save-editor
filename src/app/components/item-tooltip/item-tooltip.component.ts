@@ -19,7 +19,10 @@ export class ItemTooltipComponent implements OnInit {
 
   @HostBinding('class.tooltip') tooltip = true;
 
-  constructor(private itemDataService: ItemDataService, private itemSetService: ItemSetService) {}
+  constructor(
+    private itemDataService: ItemDataService,
+    private itemSetService: ItemSetService
+  ) {}
 
   ngOnInit(): void {
     this.itemDetail = this.itemDataService.getItemDetail(this.objectId);

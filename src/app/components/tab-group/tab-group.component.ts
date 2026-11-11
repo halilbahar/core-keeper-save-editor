@@ -15,7 +15,10 @@ import { TabComponent } from './tab/tab.component';
 export class TabGroupComponent {
   @ContentChildren(TabComponent) tabs: QueryList<TabComponent>;
 
-  constructor(private characterService: CharacterService, private dialogService: DialogService) {}
+  constructor(
+    private characterService: CharacterService,
+    private dialogService: DialogService
+  ) {}
 
   selectTab(tab: TabComponent): void {
     this.tabs.forEach(t => {
