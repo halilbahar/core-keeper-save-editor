@@ -12,7 +12,8 @@ describe('TabGroupComponent', () => {
   let dialog: DialogService;
   let tabService: TabService;
 
-  const tab = (title: string, active = false) => ({ navItemTitle: title, active }) as TabComponent;
+  const tab = (title: string, active = false) =>
+    ({ navItemTitle: () => title, active }) as unknown as TabComponent;
 
   beforeEach(() => {
     localStorage.clear();

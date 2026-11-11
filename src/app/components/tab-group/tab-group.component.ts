@@ -20,7 +20,7 @@ export class TabGroupComponent {
     tabService: TabService
   ) {
     tabService.$open.subscribe(title => {
-      const tab = this.tabs?.find(t => t.navItemTitle === title);
+      const tab = this.tabs?.find(t => t.navItemTitle() === title);
       if (tab) {
         this.selectTab(tab);
       }

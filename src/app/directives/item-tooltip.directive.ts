@@ -1,7 +1,7 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Directive, ElementRef, HostListener, Input, OnDestroy } from '@angular/core';
+import { Directive, ElementRef, HostListener, OnDestroy, input } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { ItemTooltipComponent } from '~components/item-tooltip/item-tooltip.component';
@@ -14,7 +14,7 @@ interface ItemTooltipOptions {
 @UntilDestroy()
 @Directive({ selector: '[appItemTooltip]' })
 export class ItemTooltipDirective implements OnDestroy {
-  @Input() appItemTooltip: ItemTooltipOptions;
+  readonly appItemTooltip = input<ItemTooltipOptions>();
 
   private overlayRef: OverlayRef;
 
@@ -50,8 +50,9 @@ export class ItemTooltipDirective implements OnDestroy {
 
     const portal = new ComponentPortal(ItemTooltipComponent);
     const componentRef = this.overlayRef.attach(portal);
-    componentRef.instance.objectId = this.appItemTooltip.objectId;
-    componentRef.instance.displayReinforcementBonus = this.appItemTooltip.displayReinforcementBonus;
+    componentRef.instance.objectId = this.appItemTooltip().objectId;
+    componentRef.instance.displayReinforcementBonus =
+      this.appItemTooltip().displayReinforcementBonus;
   }
 
   @HostListener('mouseout')

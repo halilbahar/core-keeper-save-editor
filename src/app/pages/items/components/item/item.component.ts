@@ -1,5 +1,5 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
-import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostBinding, Input, ChangeDetectionStrategy, input } from '@angular/core';
 
 import { ItemTooltipDirective } from '~directives/item-tooltip.directive';
 import { ItemData } from '~models';
@@ -21,8 +21,8 @@ export class ItemComponent {
   private _isSelected: boolean = false;
 
   @HostBinding('style') style: string;
-  @Input() drag: boolean = true;
-  @Input() hide: boolean = false;
+  readonly drag = input<boolean>(true);
+  readonly hide = input<boolean>(false);
 
   itemData: ItemData;
   /** Preview of the pet's skin, shown instead of the default icon. */

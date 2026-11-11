@@ -3,12 +3,12 @@
     class="icon"
     cdkDrag
     [cdkDragData]="this.itemData"
-    [cdkDragDisabled]="!this.drag"
+    [cdkDragDisabled]="!this.drag()"
     [appItemTooltip]="{
       objectId: this.objectID,
       displayReinforcementBonus: this.isReinforced
     }"
-    [class.hidden]="this.hide"
+    [class.hidden]="this.hide()"
     [class.skinned]="this.skinUrl"
     (cdkDragStarted)="this.selectedItemService.$selectedItem.next(-1)"
     style="--index:{{ this.itemData?.iconIndex }}; --individual-scale: {{ this.scale }};">
@@ -45,7 +45,7 @@
       objectId: this.objectID,
       displayReinforcementBonus: this.isReinforced
     }"
-    [class.hidden]="this.hide"
+    [class.hidden]="this.hide()"
     class="h-full"
     src="assets/item-not-found.png" />
 }

@@ -1,4 +1,11 @@
-import { Component, HostBinding, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  Input,
+  OnInit,
+  ChangeDetectionStrategy,
+  input
+} from '@angular/core';
 
 import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 
@@ -13,7 +20,7 @@ export class TabComponent {
   private _active = false;
 
   @HostBinding('class') classes = 'hidden';
-  @Input() navItemTitle: string;
+  readonly navItemTitle = input<string>();
 
   @Input() set active(value: boolean) {
     this._active = value;
