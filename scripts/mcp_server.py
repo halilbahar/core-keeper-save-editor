@@ -35,7 +35,7 @@ def find_prefab(query: str) -> list[str]:
 
 @mcp.tool()
 def read_file(path: str, start: int = 1, count: int = 200) -> str:
-    """Read `count` lines from an exported asset (path as returned by other tools), with line numbers."""
+    """Read `count` lines from an exported asset or decompiled .cs file (path as returned by other tools), with line numbers."""
     return dump.read_lines(path, start, count)
 
 
@@ -43,6 +43,18 @@ def read_file(path: str, start: int = 1, count: int = 200) -> str:
 def search(text: str, subdir: str = '', limit: int = 50) -> list[str]:
     """Fixed-string search in exported prefabs/assets/metas. `subdir` limits to e.g. 'GameObject' or 'Resources'."""
     return [f'{p}:{n}: {l}' for p, n, l in dump.search(text, subdir, limit)]
+
+
+@mcp.tool()
+def search_code(text: str, assembly: str = '', limit: int = 50) -> list[str]:
+    """Fixed-string search in the decompiled game C# (all Pug* assemblies). `assembly` limits to e.g. 'Pug.Other'. Read hits with read_file."""
+    return [f'{p}:{n}: {l}' for p, n, l in dump.search_code(text, assembly, limit)]
+
+
+@mcp.tool()
+def find_class(query: str) -> list[str]:
+    """Find decompiled C# files by type name substring (e.g. 'ConditionUI'). Read them with read_file."""
+    return dump.find_class(query)
 
 
 @mcp.tool()

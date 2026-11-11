@@ -9,6 +9,7 @@ from glob import iglob
 import util
 
 ASSETS = 'dump/CoreKeeper/ExportedProject/Assets'
+SOURCE = 'dump/src'  # C# decompiled by decompile.sh
 _GUID_RE = re.compile(r'^guid: ([0-9a-f]{32})', re.M)
 _guids = None
 
@@ -104,13 +105,32 @@ def search(text: str, subdir: str = '', limit: int = 50) -> list:
 
 
 def read_lines(path: str, start: int = 1, count: int = 200) -> str:
-    """Read part of an exported file. Only paths under the export are allowed."""
+    """Read part of an exported asset or decompiled source file. Only paths under those two roots are allowed."""
     real = os.path.realpath(path)
-    if not real.startswith(os.path.realpath(ASSETS) + os.sep):
-        raise ValueError('path must be inside %s' % ASSETS)
+    if not any(real.startswith(os.path.realpath(root) + os.sep) for root in (ASSETS, SOURCE)):
+        raise ValueError('path must be inside %s or %s' % (ASSETS, SOURCE))
     with open(real, 'r', errors='replace') as f:
         lines = f.readlines()
     return ''.join('%d: %s' % (start + i, l) for i, l in enumerate(lines[start - 1:start - 1 + count]))
+
+
+def search_code(text: str, assembly: str = '', limit: int = 50) -> list:
+    """Fixed-string search through the decompiled C#. Returns [(path, line_no, line)]."""
+    out = subprocess.run(['grep', '-rnF', '--include=*.cs', '-m', '5', '--', text, os.path.join(SOURCE, assembly)],
+                         capture_output=True, text=True, errors='replace').stdout.splitlines()
+    results = []
+    for line in out[:limit]:
+        path, _, rest = line.partition(':')
+        no, _, content = rest.partition(':')
+        results.append((path, int(no), content.strip()[:200]))
+    return results
+
+
+def find_class(query: str, limit: int = 50) -> list:
+    """Decompiled .cs files whose file name (type name) contains `query` (case-insensitive)."""
+    needle = query.lower()
+    return sorted(p for p in iglob(os.path.join(SOURCE, '*', '**', '*.cs'), recursive=True)
+                  if needle in os.path.basename(p).lower())[:limit]
 
 
 def _typedefs(assembly: str):

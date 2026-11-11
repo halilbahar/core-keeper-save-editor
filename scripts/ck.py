@@ -16,7 +16,12 @@ def main():
     s = sub.add_parser('find', help='fixed-string search in the export')
     s.add_argument('text')
     s.add_argument('--dir', default='', help='subdirectory of Assets, e.g. GameObject')
-    s = sub.add_parser('read', help='print lines of an exported file')
+    s = sub.add_parser('code', help='fixed-string search in the decompiled C#')
+    s.add_argument('text')
+    s.add_argument('--assembly', default='', help='e.g. Pug.Other')
+    s = sub.add_parser('class', help='find decompiled .cs files by type name substring')
+    s.add_argument('query')
+    s = sub.add_parser('read', help='print lines of an exported file or decompiled .cs')
     s.add_argument('path')
     s.add_argument('--start', type=int, default=1)
     s.add_argument('--count', type=int, default=200)
@@ -43,6 +48,11 @@ def main():
     elif a.cmd == 'find':
         for path, no, line in dump.search(a.text, a.dir):
             print(f'{path}:{no}: {line}')
+    elif a.cmd == 'code':
+        for path, no, line in dump.search_code(a.text, a.assembly):
+            print(f'{path}:{no}: {line}')
+    elif a.cmd == 'class':
+        print('\n'.join(dump.find_class(a.query)) or 'no match')
     elif a.cmd == 'read':
         print(dump.read_lines(a.path, a.start, a.count))
     elif a.cmd == 'enum':

@@ -15,6 +15,7 @@
 ./setup.sh                              # venv + pip packages (once)
 STEAM_USER=<steam name> ./download.sh   # Windows build -> game/
 ./extract.sh                            # AssetRipper headless export -> dump/CoreKeeper/
+./decompile.sh                          # ILSpy: Pug*.dll -> C# in dump/src/ (hash-cached per DLL)
 venv/bin/python items.py && venv/bin/python conditions.py && venv/bin/python talents.py   # -> out/
 venv/bin/python deploy.py               # copy out/ into src/app/data and assets
 wiki/run.sh                             # cross-check against the wiki, see wiki/AGENT.md
@@ -27,7 +28,9 @@ Parsed dump data is cached in `.cache/`; `extract.sh` clears it, delete it by ha
 === Querying the dump
 
 `ck.py` (CLI) and `mcp_server.py` (MCP server `core-keeper-dump`, registered in `../.mcp.json`) share `dump.py`.
-They resolve guids, find prefabs by objectID, search the export and list enums and types of the game assemblies, so the dump does not need to be grepped by hand.
+They resolve guids, find prefabs by objectID, search the export, search and read the decompiled C# (`code`, `class`, `read`) and list enums and types of the game assemblies, so the dump does not need to be grepped by hand.
+
+The game is a Mono build: its assemblies contain the full IL, so `decompile.sh` gives readable source and no native decompiler (Ghidra, Il2CppDumper) is needed. `ilspycmd` is pinned to 10.1.1.8388 because 11.x ships only as a native binary that needs a newer glibc.
 
 === How it works
 
@@ -50,14 +53,8 @@ When they rebalance, use https://www.cheatengine.org/[Cheat Engine] to extract t
 
 === Conditions which are off of a factor of 10
 
-There is a small logic when displaying conditions where certain skills needs to be divided by 10:
-
-* Use https://github.com/Perfare/Il2CppDumper[Il2CppDumper] and dump the code
-* This will generate a `DummyDll`. Open that folder with https://github.com/dnSpy/dnSpy[DnSpy].
-* Find `Condition` in `Pug.Other` and find and copy the `VA` for `public static string GetConditionValueString(ConditionEffect effect, int value, bool showPlusSign)`
-* Use https://github.com/NationalSecurityAgency/ghidra[Ghidra] and open `GameAssembly.dll`
-* Start analysing and go to the `VA` address with `Ctrl + G`
-* Extract the if condition and adjust the current one in link:./conditions.py[conditions.py]
+Which conditions are shown divided by 10 is read from the game: `ConditionUI.GetConditionValueString` checks `conditionInfo.showDecimal`.
+Look it up with `venv/bin/python ck.py code showDecimal --assembly Pug.Other`, then compare with the divide-by-ten logic in link:./conditions.py[conditions.py] and the `divide_by_ten` table in link:./talents.py[talents.py].
 
 === Items.py Warning
 
