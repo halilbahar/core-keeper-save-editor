@@ -282,3 +282,6 @@ dump/*
 .cache/
 item-data.json
 spritesheet.png
+# Game files downloaded by download.sh
+game/
+.tools/

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "core-keeper-dump": {
+      "command": "scripts/venv/bin/python",
+      "args": ["scripts/mcp_server.py"]
+    }
+  }
+}

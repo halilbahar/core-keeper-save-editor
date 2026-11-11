@@ -1,3 +1,5 @@
-Pillow==9.2.0
-PyYAML==5.4
+Pillow
+PyYAML
 unityparser==2.2.0
+dnfile
+mcp<2

@@ -7,6 +7,7 @@
 * Python 3.8+
 * Python venv
 * https://github.com/AssetRipper/AssetRipper[AssetRipper]
+* A Steam account that owns Core Keeper (`download.sh` fetches https://github.com/SteamRE/DepotDownloader[DepotDownloader] itself)
 
 Before extracting any data, `venv` needs to be initialized and the needed `pip-packages` needs to be installed.
 
@@ -17,9 +18,15 @@ python3 -m venv ./venv
 pip install -r requirements.txt
 ----
 
+Download the latest game files (Windows build) into `/game`:
+
+[source,bash]
+----
+STEAM_USER=<your steam name> ./download.sh
+----
+
 To extract the assets we need to be on Windows (`AssetRipper` is cross-platform but does not extract everything on linux)
-Open `AssetRipper`, File > Open Folder > Core Keeper Folder.
-The Core Keeper folder is by default located at `C:\Program Files (x86)\Steam\steamapps\common\Core Keeper`.
+Open `AssetRipper`, File > Open Folder > `/game`.
 Export > Export all Files into the `/dump` folder. This can be done in 2 steps if you execute this program in linux.
 
 Now you can execute:
