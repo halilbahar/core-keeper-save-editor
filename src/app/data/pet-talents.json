@@ -1,0 +1,633 @@
+{
+ "0": {
+  "buffValue": 30,
+  "conditionId": 51,
+  "icons": {
+   "Buff": "0_Buff.png",
+   "Melee": "0_Melee.png",
+   "Range": "0_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MeleeAttackSpeed",
+  "text": {
+   "Buff": "Divebombing",
+   "Melee": "Leap Attack",
+   "Range": null
+  },
+  "value": 300
+ },
+ "1": {
+  "buffValue": 30,
+  "conditionId": 52,
+  "icons": {
+   "Buff": "1_Buff.png",
+   "Melee": "1_Melee.png",
+   "Range": "1_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "RangeAttackSpeed",
+  "text": {
+   "Buff": "Flock Together",
+   "Melee": null,
+   "Range": "Leap Attack"
+  },
+  "value": 300
+ },
+ "2": {
+  "buffValue": 3,
+  "conditionId": 12,
+  "icons": {
+   "Buff": "2_Buff.png",
+   "Melee": "2_Melee.png",
+   "Range": "2_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "CritChance",
+  "text": {
+   "Buff": "Spirit of the Hawk",
+   "Melee": "Laser Pointer Play",
+   "Range": "Laser Pointer Play"
+  },
+  "value": 10
+ },
+ "3": {
+  "buffValue": 10,
+  "conditionId": 99,
+  "icons": {
+   "Buff": "3_Buff.png",
+   "Melee": "3_Melee.png",
+   "Range": "3_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "CritDamage",
+  "text": {
+   "Buff": "Crane Style",
+   "Melee": "Breaking Skin",
+   "Range": "Breaking Skin"
+  },
+  "value": 30
+ },
+ "4": {
+  "buffValue": 30,
+  "conditionId": 10,
+  "icons": {
+   "Buff": "4_Buff.png",
+   "Melee": "4_Melee.png",
+   "Range": "4_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MeleeDamage",
+  "text": {
+   "Buff": "Plume Power",
+   "Melee": "Puffing Up",
+   "Range": null
+  },
+  "value": 100
+ },
+ "5": {
+  "buffValue": 30,
+  "conditionId": 22,
+  "icons": {
+   "Buff": "5_Buff.png",
+   "Melee": "5_Melee.png",
+   "Range": "5_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "RangeDamage",
+  "text": {
+   "Buff": "Plume Projectile",
+   "Melee": null,
+   "Range": "Puffing Up"
+  },
+  "value": 100
+ },
+ "6": {
+  "buffValue": 4,
+  "conditionId": 96,
+  "icons": {
+   "Buff": "6_Buff.png",
+   "Melee": "6_Melee.png",
+   "Range": "6_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "BossDamage",
+  "text": {
+   "Buff": "Alpha Instincts",
+   "Melee": "Asserting Dominance",
+   "Range": "Asserting Dominance"
+  },
+  "value": 15
+ },
+ "7": {
+  "buffValue": 2,
+  "conditionId": 222,
+  "icons": {
+   "Buff": "7_Buff.png",
+   "Melee": "7_Melee.png",
+   "Range": "7_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ChanceToDealTripleDamage",
+  "text": {
+   "Buff": "Triple Trouble",
+   "Melee": "Off-Leash",
+   "Range": "Off-Leash"
+  },
+  "value": 7
+ },
+ "8": {
+  "buffValue": 20,
+  "conditionId": 30,
+  "icons": {
+   "Buff": "8_Buff.png",
+   "Melee": "8_Melee.png",
+   "Range": "8_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ApplyBurn",
+  "text": {
+   "Buff": "Rising Phoenix",
+   "Melee": "Burning Anger",
+   "Range": "Burning Anger"
+  },
+  "value": 40
+ },
+ "9": {
+  "buffValue": 5,
+  "conditionId": 13,
+  "icons": {
+   "Buff": "9_Buff.png",
+   "Melee": "9_Melee.png",
+   "Range": "9_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ApplyPoison",
+  "text": {
+   "Buff": "Vile Droppings",
+   "Melee": "Bite Wound Infection",
+   "Range": "Bite Wound Infection"
+  },
+  "value": 15
+ },
+ "10": {
+  "buffValue": 4,
+  "conditionId": 219,
+  "icons": {
+   "Buff": "10_Buff.png",
+   "Melee": "10_Melee.png",
+   "Range": "10_Range.png"
+  },
+  "multiplierOverrides": {
+   "1267": 0.2
+  },
+  "name": "ApplyStun",
+  "text": {
+   "Buff": "Secret Neck Grip",
+   "Melee": "Paralyzing Fangs",
+   "Range": "Paralyzing Fangs"
+  },
+  "value": 10
+ },
+ "11": {
+  "buffValue": -80,
+  "conditionId": 18,
+  "icons": {
+   "Buff": "11_Buff.png",
+   "Melee": "11_Melee.png",
+   "Range": "11_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ApplySlime",
+  "text": {
+   "Buff": "Mucus Missile",
+   "Melee": "Sticky Toy",
+   "Range": "Sticky Toy"
+  },
+  "value": -140
+ },
+ "12": {
+  "buffValue": 1,
+  "conditionId": 45,
+  "icons": {
+   "Buff": "12_Buff.png",
+   "Melee": "12_Melee.png",
+   "Range": "12_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "OrangeGlow",
+  "text": {
+   "Buff": "Sun Glow",
+   "Melee": "Spirit Animal",
+   "Range": "Spirit Animal"
+  },
+  "value": 2
+ },
+ "13": {
+  "buffValue": 1,
+  "conditionId": 1,
+  "icons": {
+   "Buff": "13_Buff.png",
+   "Melee": "13_Melee.png",
+   "Range": "13_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "BlueGlow",
+  "text": {
+   "Buff": "Moon Glow",
+   "Melee": "Soul Animal",
+   "Range": "Soul Animal"
+  },
+  "value": 2
+ },
+ "14": {
+  "buffValue": 30,
+  "conditionId": 220,
+  "icons": {
+   "Buff": "14_Buff.png",
+   "Melee": "14_Melee.png",
+   "Range": "14_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "StunDuration",
+  "text": {
+   "Buff": "Taxidermy",
+   "Melee": "Intimidating Presence",
+   "Range": "Intimidating Presence"
+  },
+  "value": 100
+ },
+ "15": {
+  "buffValue": 15,
+  "conditionId": 221,
+  "icons": {
+   "Buff": "15_Buff.png",
+   "Melee": "15_Melee.png",
+   "Range": "15_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "DamageIncreaseAgainstStunned",
+  "text": {
+   "Buff": "Paralyze Pawnch",
+   "Melee": "Predator's Mark",
+   "Range": "Predator's Mark"
+  },
+  "value": 50
+ },
+ "16": {
+  "buffValue": 50,
+  "conditionId": 4,
+  "icons": {
+   "Buff": "16_Buff.png",
+   "Melee": "16_Melee.png",
+   "Range": "16_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MovementSpeed",
+  "text": {
+   "Buff": "Avian Run",
+   "Melee": "Zoomies",
+   "Range": "Zoomies"
+  },
+  "value": 300
+ },
+ "17": {
+  "buffValue": 8,
+  "conditionId": 63,
+  "icons": {
+   "Buff": "17_Buff.png",
+   "Melee": "17_Melee.png",
+   "Range": "17_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ApplySlippery",
+  "text": {
+   "Buff": "Coated Feather",
+   "Melee": "Icky Tongue",
+   "Range": "Icky Tongue"
+  },
+  "value": 15
+ },
+ "18": {
+  "buffValue": 8,
+  "conditionId": 223,
+  "icons": {
+   "Buff": "18_Buff.png",
+   "Melee": "18_Melee.png",
+   "Range": "18_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "DamageBasedOnTargetRemainingHealth",
+  "text": {
+   "Buff": "Inflated Target",
+   "Melee": "Hungry Fang",
+   "Range": "Hungry Fang"
+  },
+  "value": 30
+ },
+ "19": {
+  "buffValue": 3,
+  "conditionId": 224,
+  "icons": {
+   "Buff": "19_Buff.png",
+   "Melee": "19_Melee.png",
+   "Range": "19_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ChanceToConsumeBurning",
+  "text": {
+   "Buff": "Bellows",
+   "Melee": "Flaming Treat",
+   "Range": "Flaming Treat"
+  },
+  "value": 15
+ },
+ "20": {
+  "buffValue": 1,
+  "conditionId": 225,
+  "icons": {
+   "Buff": "20_Buff.png",
+   "Melee": "20_Melee.png",
+   "Range": "20_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "PiercingProjectiles",
+  "text": {
+   "Buff": "Hypersonic Talon",
+   "Melee": null,
+   "Range": "Hypersonic Claw"
+  },
+  "value": 1
+ },
+ "21": {
+  "buffValue": 10,
+  "conditionId": 69,
+  "icons": {
+   "Buff": "21_Buff.png",
+   "Melee": "21_Melee.png",
+   "Range": "21_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "StunAndSnareReduction",
+  "text": {
+   "Buff": "Winged Escape",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 0
+ },
+ "22": {
+  "buffValue": 1,
+  "conditionId": 297,
+  "icons": {
+   "Buff": "22_Buff.png",
+   "Melee": "22_Melee.png",
+   "Range": "22_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ChanceToGainManaOnAttack",
+  "text": {
+   "Buff": null,
+   "Melee": "Energy tap",
+   "Range": null
+  },
+  "value": 10
+ },
+ "23": {
+  "buffValue": 20,
+  "conditionId": 286,
+  "icons": {
+   "Buff": "23_Buff.png",
+   "Melee": "23_Melee.png",
+   "Range": "23_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ManaRegeneration",
+  "text": {
+   "Buff": "Mana Bowl",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 20
+ },
+ "24": {
+  "buffValue": 30,
+  "conditionId": 261,
+  "icons": {
+   "Buff": "24_Buff.png",
+   "Melee": "24_Melee.png",
+   "Range": "24_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MagicDamage",
+  "text": {
+   "Buff": "Arcane Beast",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 100
+ },
+ "25": {
+  "buffValue": 120,
+  "conditionId": 277,
+  "icons": {
+   "Buff": "25_Buff.png",
+   "Melee": "25_Melee.png",
+   "Range": "25_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MinionAttackSpeed",
+  "text": {
+   "Buff": "Provoked Swarm",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 0
+ },
+ "26": {
+  "buffValue": 0,
+  "conditionId": 206,
+  "icons": {
+   "Buff": "26_Buff.png",
+   "Melee": "26_Melee.png",
+   "Range": "26_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ApplyRadiationDamage",
+  "text": {
+   "Buff": "Irradiated Scent",
+   "Melee": "Territorial Fallout",
+   "Range": "Territorial Fallout"
+  },
+  "value": 20
+ },
+ "27": {
+  "buffValue": 3,
+  "conditionId": 287,
+  "icons": {
+   "Buff": "27_Buff.png",
+   "Melee": "27_Melee.png",
+   "Range": "27_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MinionCritChance",
+  "text": {
+   "Buff": "Laser Pointer Play",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 0
+ },
+ "28": {
+  "buffValue": 30,
+  "conditionId": 326,
+  "icons": {
+   "Buff": "28_Buff.png",
+   "Melee": "28_Melee.png",
+   "Range": "28_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MinionCritDamage",
+  "text": {
+   "Buff": "Breaking Skin",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 0
+ },
+ "29": {
+  "buffValue": 80,
+  "conditionId": 260,
+  "icons": {
+   "Buff": "29_Buff.png",
+   "Melee": "29_Melee.png",
+   "Range": "29_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MinionDamage",
+  "text": {
+   "Buff": "Battle Born",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 0
+ },
+ "30": {
+  "buffValue": 15,
+  "conditionId": 327,
+  "icons": {
+   "Buff": "30_Buff.png",
+   "Melee": "30_Melee.png",
+   "Range": "30_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MinionBossDamage",
+  "text": {
+   "Buff": "Drone Dominance",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 0
+ },
+ "31": {
+  "buffValue": 5,
+  "conditionId": 257,
+  "icons": {
+   "Buff": "31_Buff.png",
+   "Melee": "31_Melee.png",
+   "Range": "31_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "MinionReducedManaReservation",
+  "text": {
+   "Buff": "Lightened Channeling",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 0
+ },
+ "32": {
+  "buffValue": 9999,
+  "conditionId": 324,
+  "icons": {
+   "Buff": "32_Buff.png",
+   "Melee": "32_Melee.png",
+   "Range": "32_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "LifeToOwnerOnMinionHit",
+  "text": {
+   "Buff": "Colony Foraging",
+   "Melee": null,
+   "Range": null
+  },
+  "value": 0
+ },
+ "33": {
+  "buffValue": 0,
+  "conditionId": 325,
+  "icons": {
+   "Buff": "33_Buff.png",
+   "Melee": "33_Melee.png",
+   "Range": "33_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "LifeToOwnerOnPetHit",
+  "text": {
+   "Buff": null,
+   "Melee": "Go Fetch",
+   "Range": "Go Fetch"
+  },
+  "value": 9999
+ },
+ "34": {
+  "buffValue": 0,
+  "conditionId": 364,
+  "icons": {
+   "Buff": "34_Buff.png",
+   "Melee": "34_Melee.png",
+   "Range": "34_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "RangeHitKnockbackChance",
+  "text": {
+   "Buff": null,
+   "Melee": null,
+   "Range": "Heavy Touch"
+  },
+  "value": 10
+ },
+ "35": {
+  "buffValue": 0,
+  "conditionId": 365,
+  "icons": {
+   "Buff": "35_Buff.png",
+   "Melee": "35_Melee.png",
+   "Range": "35_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ChanceToShatterProjectiles",
+  "text": {
+   "Buff": null,
+   "Melee": null,
+   "Range": "Erratic Behavior"
+  },
+  "value": 10
+ },
+ "36": {
+  "buffValue": 0,
+  "conditionId": 366,
+  "icons": {
+   "Buff": "36_Buff.png",
+   "Melee": "36_Melee.png",
+   "Range": "36_Range.png"
+  },
+  "multiplierOverrides": {},
+  "name": "ExtraShatteredProjectile",
+  "text": {
+   "Buff": null,
+   "Melee": null,
+   "Range": "Ball Toy"
+  },
+  "value": 1
+ }
+}

@@ -13,7 +13,8 @@
       "~enums": ["./src/app/enums/index.ts"],
       "~services": ["./src/app/services/index.ts"],
       "~env": ["./src/environments/environment.ts"],
-      "~data": ["./src/app/data/index.ts"]
+      "~data": ["./src/app/data/index.ts"],
+      "~pets": ["./src/app/pets/pet-logic.ts"]
     },
     "forceConsistentCasingInFileNames": true,
     "strict": false,

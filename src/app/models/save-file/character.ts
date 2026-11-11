@@ -14,6 +14,7 @@ export interface Character {
   skills: Skill[];
   activatedCrystals: [];
   inventory: InventorySlot[];
+  inventoryAuxData?: { index: number; data: string }[];
   conditionsList: Condition[];
   hasUnlockedSouls: boolean;
   coinAmount: number;

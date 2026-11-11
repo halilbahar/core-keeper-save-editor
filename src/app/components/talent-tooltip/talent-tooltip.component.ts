@@ -9,6 +9,11 @@ export interface TalenTooltipOptions {
   points: number;
 }
 
+export interface PetTalentTooltipOptions {
+  name: string;
+  description: string;
+}
+
 @Component({
   selector: 'app-talent-tooltip',
   templateUrl: './talent-tooltip.component.html',
@@ -27,7 +32,12 @@ export class TalentTooltipComponent {
     private conditionDataService: ConditionDataService
   ) {}
 
-  @Input() set options(options: TalenTooltipOptions) {
+  @Input() set options(options: TalenTooltipOptions | PetTalentTooltipOptions) {
+    if ('description' in options) {
+      this.talent = { name: options.name } as TalentData;
+      this.description = options.description;
+      return;
+    }
     const { index, points, skillId } = options;
     this.talent = this.talentDataService.getData(skillId, index);
     const pointsToUse = points === 0 ? 1 : points;

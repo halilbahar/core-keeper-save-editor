@@ -1,0 +1,39 @@
+@if (this.slotIndex != null) {
+  <div class="pet-info">
+    <div class="tab">Pet info</div>
+    <app-card>
+      <input
+        type="text"
+        class="name"
+        placeholder="Name..."
+        maxlength="20"
+        [value]="this.name"
+        (change)="this.onNameChange($event)" />
+      <p class="points">Points: {{ this.points }}</p>
+      @for (row of [0, 3, 6]; track row; let last = $last) {
+        <div class="talent-row">
+          @for (slot of this.slots.slice(row, row + 3); track $index; let i = $index) {
+            <div
+              class="talent"
+              [class.active]="slot.active"
+              [appTalentTooltip]="slot.tooltip"
+              (click)="this.onToggle(row + i)">
+              @if (slot.icon) {
+                <img class="h-full" [src]="slot.icon" [class.opacity-50]="!slot.active" />
+              }
+            </div>
+          }
+        </div>
+        @if (!last) {
+          <div class="divider"><span class="arrow"></span></div>
+        }
+      }
+      <p class="points">Reset:</p>
+      <button class="reset" [disabled]="!this.hasSpent" (click)="this.onReset()">
+        200
+        <app-item class="pointer-events-none" [options]="{ objectID: this.coinId }" [drag]="false">
+        </app-item>
+      </button>
+    </app-card>
+  </div>
+}
