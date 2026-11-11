@@ -11,7 +11,7 @@ Angular 22 app, tested with Vitest through the Angular CLI (`@angular/build:unit
 - Existing coverage (use it as regression safety): pet logic, `CharacterService` (load/store, slot padding, skills, bags, aux data), drag and drop (swap, aux data, bag, slot predicates), item sets, condition labels, skill XP maths, and `src/app/data/data-integrity.spec.ts`, which checks the generated game JSON for broken references (run it after regenerating data with `scripts/`).
 - Services are `providedIn: 'root'`: use `TestBed.inject(...)` and `localStorage.clear()` in `beforeEach` (see `character.service.spec.ts`).
 - Also run `npx ng build` and `npx ng lint` for changes that touch templates or types.
-- Component specs build the component with `new` and real services. If you render a non-standalone component through `TestBed`, `src/test-setup.ts` (wired in `angular.json`) already pulls in `AppModule` so templates compile.
+- Component specs build the component with `new` and real services. Components are standalone, so rendering one through `TestBed` needs no extra setup.
 - Test plan, coverage and known bugs: `docs/TEST_PLAN.md`. Bugs found by tests are written as `it.skip` or `it.fails` with a comment instead of changing the source.
 
 ## Modern Angular rules
