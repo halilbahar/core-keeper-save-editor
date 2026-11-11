@@ -1,0 +1,287 @@
+{
+ "1222": {
+  "isFlying": false,
+  "name": "PetDog",
+  "petType": "Melee",
+  "skinCount": 8,
+  "talentPool": [
+   15,
+   2,
+   3,
+   4,
+   6,
+   7,
+   10,
+   14
+  ],
+  "text": "Subterrier"
+ },
+ "1225": {
+  "isFlying": false,
+  "name": "PetCat",
+  "petType": "Range",
+  "skinCount": 8,
+  "talentPool": [
+   2,
+   3,
+   5,
+   6,
+   19,
+   8,
+   1,
+   12
+  ],
+  "text": "Embertail"
+ },
+ "1228": {
+  "isFlying": true,
+  "name": "PetBird",
+  "petType": "Buff",
+  "skinCount": 8,
+  "talentPool": [
+   0,
+   1,
+   4,
+   5,
+   2,
+   3,
+   16,
+   7
+  ],
+  "text": "Owlux"
+ },
+ "1231": {
+  "isFlying": false,
+  "name": "PetSlimeBlob",
+  "petType": "Melee",
+  "skinCount": 1,
+  "talentPool": [
+   2,
+   3,
+   4,
+   6,
+   18,
+   11,
+   0,
+   16
+  ],
+  "text": "Jr. Orange Slime"
+ },
+ "1234": {
+  "isFlying": false,
+  "name": "PetBunny",
+  "petType": "Range",
+  "skinCount": 8,
+  "talentPool": [
+   9,
+   2,
+   3,
+   5,
+   6,
+   7,
+   1,
+   20
+  ],
+  "text": "Fanhare"
+ },
+ "1237": {
+  "isFlying": false,
+  "name": "PetSlipperySlimeBlob",
+  "petType": "Melee",
+  "skinCount": 1,
+  "talentPool": [
+   2,
+   3,
+   4,
+   6,
+   18,
+   17,
+   0,
+   16
+  ],
+  "text": "Jr. Blue Slime"
+ },
+ "1240": {
+  "isFlying": false,
+  "name": "PetPoisonSlimeBlob",
+  "petType": "Melee",
+  "skinCount": 1,
+  "talentPool": [
+   2,
+   3,
+   4,
+   6,
+   18,
+   9,
+   0,
+   16
+  ],
+  "text": "Jr. Purple Slime"
+ },
+ "1243": {
+  "isFlying": false,
+  "name": "PetLavaSlimeBlob",
+  "petType": "Melee",
+  "skinCount": 1,
+  "talentPool": [
+   2,
+   3,
+   4,
+   6,
+   8,
+   0,
+   16,
+   18,
+   12
+  ],
+  "text": "Jr. Lava Slime"
+ },
+ "1246": {
+  "isFlying": false,
+  "name": "PetPrinceSlimeBlob",
+  "petType": "Melee",
+  "skinCount": 1,
+  "talentPool": [
+   2,
+   3,
+   4,
+   6,
+   18,
+   0,
+   16
+  ],
+  "text": "Prince Slime"
+ },
+ "1247": {
+  "isFlying": true,
+  "name": "PetMoth",
+  "petType": "Buff",
+  "skinCount": 8,
+  "talentPool": [
+   21,
+   0,
+   1,
+   4,
+   5,
+   2,
+   3,
+   7
+  ],
+  "text": "Pheromoth"
+ },
+ "1252": {
+  "isFlying": false,
+  "name": "PetTardigrade",
+  "petType": "Melee",
+  "skinCount": 8,
+  "talentPool": [
+   22,
+   2,
+   3,
+   4,
+   6,
+   0,
+   16,
+   7
+  ],
+  "text": "Snugglygrade"
+ },
+ "1253": {
+  "isFlying": true,
+  "name": "PetMagic",
+  "petType": "Buff",
+  "skinCount": 8,
+  "talentPool": [
+   0,
+   1,
+   24,
+   23,
+   2,
+   3,
+   16,
+   7
+  ],
+  "text": "Arcane Symbiote"
+ },
+ "1258": {
+  "isFlying": false,
+  "name": "PetElectric",
+  "petType": "Melee",
+  "skinCount": 8,
+  "talentPool": [
+   15,
+   2,
+   4,
+   6,
+   7,
+   10,
+   14,
+   26
+  ],
+  "text": "Electro-Pet"
+ },
+ "1261": {
+  "isFlying": true,
+  "name": "PetWarlock",
+  "petType": "Buff",
+  "skinCount": 8,
+  "talentPool": [
+   25,
+   27,
+   28,
+   29,
+   30,
+   31
+  ],
+  "text": "Earie"
+ },
+ "1264": {
+  "isFlying": false,
+  "name": "PetFrog",
+  "petType": "Range",
+  "skinCount": 8,
+  "talentPool": [
+   2,
+   3,
+   5,
+   6,
+   1,
+   7,
+   17
+  ],
+  "text": "Hoppet"
+ },
+ "1267": {
+  "isFlying": false,
+  "name": "PetMeleeCat",
+  "petType": "Melee",
+  "skinCount": 8,
+  "talentPool": [
+   15,
+   2,
+   3,
+   4,
+   6,
+   7,
+   10,
+   14
+  ],
+  "text": "Cattiva"
+ },
+ "1270": {
+  "isFlying": true,
+  "name": "PetBirdBoss",
+  "petType": "Range",
+  "skinCount": 8,
+  "talentPool": [
+   14,
+   1,
+   5,
+   2,
+   3,
+   6,
+   36
+  ],
+  "text": "Azeos Jr."
+ }
+}
