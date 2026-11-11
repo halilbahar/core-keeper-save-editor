@@ -12,6 +12,7 @@
 }
 
 .icon {
+  position: relative;
   --size: calc(var(--spritesheet-scaled-size) * var(--individual-scale));
   --factor: calc(var(--individual-scale) * var(--spritesheet-scale-factor));
   height: var(--size);
@@ -23,6 +24,14 @@
     )
     var(--size);
   image-rendering: pixelated;
+
+  &.skinned {
+    background-image: none;
+  }
+
+  .skin {
+    @apply absolute inset-0 h-full w-full object-contain pointer-events-none;
+  }
 
   .item-amount {
     pointer-events: none;

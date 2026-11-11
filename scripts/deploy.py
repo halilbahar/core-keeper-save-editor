@@ -32,6 +32,7 @@ if __name__ == '__main__':
     # Copy items
     if os.path.isdir('out/item'):
         copy_to_data('item-data.json', 'item')
+        copy_to_data('item-categories.json', 'item')
         copy_to_assets('item-spritesheet.png', 'item')
         # Replace variables
         with open('../src/variables.scss', 'r') as file:
@@ -62,3 +63,4 @@ if __name__ == '__main__':
             copy_to_data(name + '.json', 'pets', dst='pet-' + name + '.json')
         rmtree('../src/assets/pets', ignore_errors=True)
         copy_to_assets('image', 'pets', dst='pets')
+        copy_to_assets('skins', 'pets', dst='pets/skins')

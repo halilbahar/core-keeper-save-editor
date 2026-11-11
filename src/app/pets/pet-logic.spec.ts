@@ -1,15 +1,21 @@
 import {
   availablePoints,
+  createDefaultAux,
   getPetName,
+  getPetSkin,
+  setPetSkin,
+  setTalent,
   getPetTalents,
   levelFromXp,
+  xpForLevel,
   parseAux,
   resetTalents,
   serializeAux,
   setPetName,
   setPetTalents,
   talentEffectValue,
-  toggleTalent
+  toggleTalent,
+  canToggleTalent
 } from './pet-logic';
 
 const table = {
@@ -22,10 +28,11 @@ const aux =
 
 describe('pet logic', () => {
   it('computes level and points', () => {
-    expect(levelFromXp(0, table)).toBe(0);
-    expect(levelFromXp(199, table)).toBe(0);
-    expect(levelFromXp(200, table)).toBe(1);
-    expect(levelFromXp(99722, table)).toBe(9);
+    expect(levelFromXp(0, table)).toBe(1);
+    expect(levelFromXp(199, table)).toBe(1);
+    expect(levelFromXp(200, table)).toBe(2);
+    expect(levelFromXp(99722, table)).toBe(10);
+    expect(xpForLevel(10, table)).toBe(99718);
     expect(availablePoints(99722, [{ Talent: 1, Points: 1 }], table)).toBe(4);
     expect(availablePoints(0, [{ Talent: 1, Points: 1 }], table)).toBe(0);
   });
@@ -70,5 +77,41 @@ describe('pet logic', () => {
     expect(talentEffectValue(talent, 'Melee', 1222)).toBe(300);
     expect(talentEffectValue(talent, 'Buff', 1231)).toBe(30);
     expect(talentEffectValue(talent, 'Buff', 1228)).toBe(15);
+  });
+});
+
+describe('createDefaultAux', () => {
+  it('creates a parseable aux with 9 unspent talents from the pool', () => {
+    const pool = [15, 2, 3];
+    const aux = parseAux(serializeAux(createDefaultAux(pool, 8)));
+    const entries = getPetTalents(aux);
+    expect(getPetName(aux)).toBe('');
+    expect(entries.length).toBe(9);
+    expect(entries.every(e => e.Points === 0 && pool.includes(e.Talent))).toBe(true);
+  });
+
+  it('edits skin and swaps a talent keeping points', () => {
+    const parsed = parseAux(aux);
+    expect(getPetSkin(parsed)).toBe(5);
+    setPetSkin(parsed, 2);
+    expect(getPetSkin(parseAux(serializeAux(parsed)))).toBe(2);
+    expect(setTalent([{ Talent: 1, Points: 1 }], 0, 7)).toEqual([{ Talent: 7, Points: 1 }]);
+  });
+
+  it('unlocks talent rows by total spent points', () => {
+    const empty = Array.from({ length: 9 }, () => ({ Talent: 1, Points: 0 }));
+    // Row 2 and 3 are locked with nothing spent
+    expect(canToggleTalent(empty, 3, 5)).toBe(false);
+    expect(canToggleTalent(empty, 6, 5)).toBe(false);
+    // One point in row 1 unlocks row 2, two points (any rows) unlock row 3
+    const one = toggleTalent(empty, 0, 5);
+    expect(canToggleTalent(one, 3, 5)).toBe(true);
+    expect(canToggleTalent(one, 6, 5)).toBe(false);
+    const two = toggleTalent(one, 1, 5);
+    expect(canToggleTalent(two, 6, 5)).toBe(true);
+    // A point that keeps a higher row unlocked cannot be removed
+    const three = toggleTalent(two, 6, 5);
+    expect(canToggleTalent(three, 0, 5)).toBe(false);
+    expect(toggleTalent(three, 6, 5)[6].Points).toBe(0);
   });
 });

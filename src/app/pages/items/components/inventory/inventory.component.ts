@@ -21,7 +21,7 @@ export class InventoryComponent implements OnInit {
   indexToSelect: number = -1;
 
   constructor(
-    private characterService: CharacterService,
+    protected characterService: CharacterService,
     private selectedItemService: SelectedItemService,
     public dragNDropService: DragNDropService
   ) {}

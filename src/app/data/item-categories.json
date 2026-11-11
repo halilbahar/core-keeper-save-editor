@@ -1,0 +1,146 @@
+[
+ {
+  "id": 100,
+  "name": "Helm"
+ },
+ {
+  "id": 101,
+  "name": "Breast Armor"
+ },
+ {
+  "id": 102,
+  "name": "Pants Armor"
+ },
+ {
+  "id": 103,
+  "name": "Necklace"
+ },
+ {
+  "id": 104,
+  "name": "Ring"
+ },
+ {
+  "id": 105,
+  "name": "Offhand"
+ },
+ {
+  "id": 106,
+  "name": "Bag"
+ },
+ {
+  "id": 107,
+  "name": "Lantern"
+ },
+ {
+  "id": 108,
+  "name": "Pouch"
+ },
+ {
+  "id": 500,
+  "name": "Melee Weapon"
+ },
+ {
+  "id": 501,
+  "name": "Range Weapon"
+ },
+ {
+  "id": 502,
+  "name": "Summoning Weapon"
+ },
+ {
+  "id": 503,
+  "name": "Throwing Weapon"
+ },
+ {
+  "id": 600,
+  "name": "Shovel"
+ },
+ {
+  "id": 601,
+  "name": "Hoe"
+ },
+ {
+  "id": 602,
+  "name": "Casting Item"
+ },
+ {
+  "id": 603,
+  "name": "Mining Pick"
+ },
+ {
+  "id": 604,
+  "name": "Paint Tool"
+ },
+ {
+  "id": 605,
+  "name": "Fishing Rod"
+ },
+ {
+  "id": 606,
+  "name": "Bug Net"
+ },
+ {
+  "id": 607,
+  "name": "Sledge"
+ },
+ {
+  "id": 608,
+  "name": "Roofing Tool"
+ },
+ {
+  "id": 609,
+  "name": "Drill Tool"
+ },
+ {
+  "id": 610,
+  "name": "Beam Weapon"
+ },
+ {
+  "id": 800,
+  "name": "Placeable Prefab"
+ },
+ {
+  "id": 801,
+  "name": "Critter"
+ },
+ {
+  "id": 802,
+  "name": "Pet"
+ },
+ {
+  "id": 1100,
+  "name": "Eatable"
+ },
+ {
+  "id": 1200,
+  "name": "Water Can"
+ },
+ {
+  "id": 1201,
+  "name": "Bucket"
+ },
+ {
+  "id": 1250,
+  "name": "Seeder"
+ },
+ {
+  "id": 1300,
+  "name": "Valuable"
+ },
+ {
+  "id": 1400,
+  "name": "Unique Crafting Component"
+ },
+ {
+  "id": 1500,
+  "name": "Key Item"
+ },
+ {
+  "id": 1600,
+  "name": "Instrument"
+ },
+ {
+  "id": 1700,
+  "name": "Training Dummy"
+ }
+]

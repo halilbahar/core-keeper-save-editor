@@ -30,6 +30,7 @@
     [options]="{
       objectID: options.inventorySlot.objectID,
       amount: options.inventorySlot.amount,
+      skin: this.characterService.getPetSkin(options.i),
       isSelected: this.indexToSelect === options.i
     }"
     [hide]="this.indexToHide === options.i"

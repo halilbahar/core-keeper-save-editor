@@ -1,7 +1,7 @@
 import { Component, ContentChildren, QueryList, ChangeDetectionStrategy } from '@angular/core';
 
 import { InaccessibleItemsComponent } from '~components/dialog/inaccessible-items/inaccessible-items.component';
-import { CharacterService, DialogService } from '~services';
+import { CharacterService, DialogService, TabService } from '~services';
 
 import { TabComponent } from './tab/tab.component';
 
@@ -17,8 +17,16 @@ export class TabGroupComponent {
 
   constructor(
     private characterService: CharacterService,
-    private dialogService: DialogService
-  ) {}
+    private dialogService: DialogService,
+    tabService: TabService
+  ) {
+    tabService.$open.subscribe(title => {
+      const tab = this.tabs?.find(t => t.navItemTitle === title);
+      if (tab) {
+        this.selectTab(tab);
+      }
+    });
+  }
 
   selectTab(tab: TabComponent): void {
     this.tabs.forEach(t => {

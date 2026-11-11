@@ -81,6 +81,87 @@ def save_icon(guid: str, path: str, textures: dict) -> bool:
     return True
 
 
+_ADDRESS_RE = r'm_address:\s+m_low: (-?\d+)\s+m_high: (-?\d+)'
+
+
+def address_index(folder: str) -> dict:
+    """(m_low, m_high) -> asset path for the data blocks in Assets/Data/<folder> (the id is the first m_address)."""
+    index = {}
+    for path in iglob(os.path.join(ASSETS, 'Data', folder, '*.asset')):
+        with open(path, 'r', errors='replace') as f:
+            m = re.search(r'^  ' + _ADDRESS_RE, f.read(), re.M)  # top-level field, not the nested m_overload one
+        if m:
+            index[m.groups()] = path
+    return index
+
+
+def gradient_map(path: str) -> list:
+    """The RGBA colours of a GradientMapDataBlock (Color32 packed as uint32, red in the lowest byte)."""
+    with open(path, 'r', errors='replace') as f:
+        values = [int(v) for v in re.findall(r'rgba: (\d+)', f.read())]
+    return [(v & 255, v >> 8 & 255, v >> 16 & 255, v >> 24) for v in values]
+
+
+def apply_gradient(frame: Image.Image, colors: list) -> Image.Image:
+    """Recolour a grey-indexed frame like GradientMapDataBlock.GetArrayColor: colour = array[floor(grey / 256 * len)]."""
+    out = frame.copy()
+    pixels = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            grey, alpha = pixels[x, y][0], pixels[x, y][3]
+            r, g, b, a = colors[grey * len(colors) // 256]
+            pixels[x, y] = (r, g, b, alpha * a // 255)
+    return out
+
+
+def idle_frame(sprite_asset: str) -> Image.Image | None:
+    """First frame of the sprite asset's first animation (the idle animation), cropped to its opaque bounds.
+    None for static assets (e.g. the white pixel / shadow refs that also appear in the prefab)."""
+    with open(sprite_asset, 'r', errors='replace') as f:
+        text = f.read()
+    m = re.search(r'm_animations:\s+- m_guid: \S+\s+m_spriteData:\s+texture: \{fileID: 2800000, guid: (\w+).*?srcFrameCount: (\d+)',
+                  text, re.S)
+    if m is None:
+        return None
+    texture = Image.open(dump.resolve(m.group(1))).convert('RGBA')
+    frame = texture.crop((0, 0, texture.width // int(m.group(2)), texture.height))
+    return frame.crop(frame.getchannel('A').getbbox())
+
+
+def graphics_prefab(pet_name: str) -> str:
+    """The prefab holding the pet's SpriteAsset ref (Pet<X>.prefab); the slime variants share PetSlimeBlob's."""
+    path = os.path.join(ASSETS, 'GameObject', pet_name + '.prefab')
+    return path if os.path.exists(path) else os.path.join(ASSETS, 'GameObject', 'PetSlimeBlob.prefab')
+
+
+def save_skins(pets: dict, skins: list, sprite_assets: dict, gradients: dict) -> dict:
+    """Render out/pets/skins/<petId>_<skinIndex>.png for every pet skin; returns petId -> [{index, color}]."""
+    os.makedirs(os.path.join(OUT, 'skins'), exist_ok=True)
+    result = {}
+    for entry in skins:
+        pet_id = entry['petId']
+        if pet_id not in pets:
+            continue
+        prefab = open(graphics_prefab(pets[pet_id]['name']), errors='replace').read()
+        # The first m_assetRef with animations is the pet's SpriteAsset (others are shadows, the white pixel, ...).
+        frames = (idle_frame(sprite_assets[ref]) for ref in re.findall(r'm_assetRef:\s+' + _ADDRESS_RE, prefab)
+                  if ref in sprite_assets)
+        frame = next((f for f in frames if f is not None), None)
+        if frame is None:
+            print('no sprite asset for pet', pet_id)
+            continue
+        result[pet_id] = []
+        for index, skin in enumerate(entry['skins']):
+            address = skin['gradientMapRef']['m_address']
+            colors = gradient_map(gradients[(str(address['m_low']), str(address['m_high']))])
+            image = apply_gradient(frame, colors)
+            image.save(os.path.join(OUT, 'skins', '%d_%d.png' % (pet_id, index)))
+            opaque = [p for p in image.getdata() if p[3] == 255]
+            mean = [sum(p[i] for p in opaque) // len(opaque) for i in range(3)]
+            result[pet_id].append({'index': index, 'color': '#%02x%02x%02x' % tuple(mean)})
+    return result
+
+
 def main():
     translations = {t['term']: t['value'] for t in util.get_translations()}
     object_ids = items.get_object_ids()
@@ -154,6 +235,10 @@ def main():
             continue  # calves
         cattle[object_id] = {'name': object_ids[object_id], 'text': translations.get('Items/' + object_ids[object_id]),
                              'mountObjectId': int(field(text, 'turnIntoObjectIDWhenSaddled'))}
+
+    with open(os.path.join(OUT, 'skins.json'), 'w') as f:  # mean colour of each rendered skin, for fallback swatches
+        json.dump(save_skins(pets, table.petSkins, address_index('SpriteAsset'), address_index('GradientMapDataBlock')),
+                  f, indent=1, sort_keys=True)
 
     result = {'levels': level_table(), 'talents': talents, 'pets': pets, 'mounts': mounts, 'saddles': saddles, 'cattle': cattle}
     for key, value in result.items():

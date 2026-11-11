@@ -2,6 +2,9 @@ export const PET_NAME_TYPE = '9923282613123898873';
 export const PET_SKIN_TYPE = '13695103918181693450';
 export const PET_TALENT_TYPE = '16038764625220822319';
 
+/** Inventory slot the game stores the active pet in. */
+export const PET_SLOT = 83;
+
 export type PetType = 'Melee' | 'Range' | 'Buff';
 
 export interface PetLevelTable {
@@ -13,6 +16,24 @@ export interface PetTalentEntry {
   Talent: number;
   Points: number;
 }
+
+export type PetTable = {
+  [objectId: string]: {
+    name: string;
+    text: string;
+    petType: PetType;
+    talentPool: number[];
+    skinCount: number;
+  };
+};
+
+export type TalentTable = {
+  [id: string]: PetTalentInfo & {
+    name: string;
+    text: { [type: string]: string | null };
+    icons: { [type: string]: string };
+  };
+};
 
 export interface PetTalentInfo {
   conditionId: number;
@@ -35,19 +56,24 @@ export interface PetAux {
   prefabs: AuxPrefab[];
 }
 
-/** Level from XP: the highest index whose required xp is reached (1-based like the game, so xp 0 is level 0 index -> level 0). */
+/** Game level (1 to max) of an XP value. The tables list one entry per level, so the first entry is level 1. */
 export function levelFromXp(xp: number, table: PetLevelTable): number {
-  let level = 0;
+  let level = 1;
   table.xpForLevel.forEach((needed, index) => {
     if (xp >= needed) {
-      level = index;
+      level = index + 1;
     }
   });
   return level;
 }
 
+/** Lowest XP of a level, used when the user picks a level. */
+export function xpForLevel(level: number, table: PetLevelTable): number {
+  return table.xpForLevel[level - 1];
+}
+
 export function talentPointsForLevel(level: number, table: PetLevelTable): number {
-  return table.talentPointsForLevel[level] ?? Math.floor(level / 2);
+  return table.talentPointsForLevel[level - 1] ?? Math.floor(level / 2);
 }
 
 export function spentPoints(entries: PetTalentEntry[]): number {
@@ -112,6 +138,27 @@ export function setPetName(aux: PetAux, name: string): PetAux {
   return aux;
 }
 
+export function getPetSkin(aux: PetAux): number {
+  return Number(findType(aux, PET_SKIN_TYPE)?.data[0] ?? 0);
+}
+
+export function setPetSkin(aux: PetAux, skin: number): PetAux {
+  const type = findType(aux, PET_SKIN_TYPE);
+  if (type) {
+    type.data[0] = String(skin);
+  }
+  return aux;
+}
+
+/** Replaces the talent of one slot. Spent points stay, the game never changes a slot after the roll so this is not normal gameplay. */
+export function setTalent(
+  entries: PetTalentEntry[],
+  index: number,
+  talentId: number
+): PetTalentEntry[] {
+  return entries.map((e, i) => (i === index ? { ...e, Talent: talentId } : e));
+}
+
 export function setPetTalents(aux: PetAux, entries: PetTalentEntry[]): PetAux {
   const type = findType(aux, PET_TALENT_TYPE);
   if (type) {
@@ -120,23 +167,78 @@ export function setPetTalents(aux: PetAux, entries: PetTalentEntry[]): PetAux {
   return aux;
 }
 
+/** Row of the 3x3 talent grid a slot sits in. Row n unlocks once n points are spent anywhere, not necessarily in the row above. */
+const TALENT_ROW_SIZE = 3;
+
+/** True if every spent point could have been spent in order: the k-th point (rows ascending) needs a row number <= k. */
+function isValidSpend(entries: PetTalentEntry[]): boolean {
+  const rows = entries
+    .map((entry, index) => (entry.Points > 0 ? Math.floor(index / TALENT_ROW_SIZE) : -1))
+    .filter(row => row >= 0)
+    .sort((a, b) => a - b);
+  return rows.every((row, k) => row <= k);
+}
+
+function withPoints(entries: PetTalentEntry[], index: number, points: number): PetTalentEntry[] {
+  return entries.map((e, i) => (i === index ? { ...e, Points: points } : e));
+}
+
+/** Whether clicking a slot changes it: activating needs a free point and an unlocked row, deactivating must not lock a spent point in a higher row. */
+export function canToggleTalent(
+  entries: PetTalentEntry[],
+  index: number,
+  available: number
+): boolean {
+  const entry = entries[index];
+  if (!entry) {
+    return false;
+  }
+  if (entry.Points > 0) {
+    return isValidSpend(withPoints(entries, index, 0));
+  }
+  return available > 0 && isValidSpend(withPoints(entries, index, 1));
+}
+
 /** Toggles Points 0/1 of an entry if allowed. Returns the new entries (input is not modified). */
 export function toggleTalent(
   entries: PetTalentEntry[],
   index: number,
   available: number
 ): PetTalentEntry[] {
-  const entry = entries[index];
-  if (!entry) {
+  if (!canToggleTalent(entries, index, available)) {
     return entries;
   }
-  const active = entry.Points > 0;
-  if (!active && available <= 0) {
-    return entries;
-  }
-  return entries.map((e, i) => (i === index ? { ...e, Points: active ? 0 : 1 } : e));
+  return withPoints(entries, index, entries[index].Points > 0 ? 0 : 1);
 }
 
 export function resetTalents(entries: PetTalentEntry[]): PetTalentEntry[] {
   return entries.map(entry => ({ ...entry, Points: 0 }));
+}
+
+const PET_NAME_PREFAB = '2811915185';
+const PET_DATA_PREFAB = '1145011307';
+const TALENT_ENTRY_COUNT = 9;
+
+/** Aux data of a fresh pet like the game's PetInitSystem makes it: no name, a random skin and 9 talent entries rolled from the pet's pool like the game does. */
+export function createDefaultAux(
+  talentPool: number[],
+  skinCount: number,
+  random: () => number = Math.random
+): PetAux {
+  const entries: PetTalentEntry[] = Array.from({ length: TALENT_ENTRY_COUNT }, () => ({
+    Talent: talentPool[Math.floor(random() * talentPool.length)],
+    Points: 0
+  }));
+  return {
+    prefabs: [
+      { prefabHash: PET_NAME_PREFAB, types: [{ stableTypeHash: PET_NAME_TYPE, data: [''] }] },
+      {
+        prefabHash: PET_DATA_PREFAB,
+        types: [
+          { stableTypeHash: PET_SKIN_TYPE, data: [String(Math.floor(random() * skinCount))] },
+          { stableTypeHash: PET_TALENT_TYPE, data: entries.map(entry => JSON.stringify(entry)) }
+        ]
+      }
+    ]
+  };
 }

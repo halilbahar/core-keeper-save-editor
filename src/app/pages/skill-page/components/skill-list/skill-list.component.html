@@ -12,21 +12,10 @@
   @if (this.selectedSkillID != null) {
     <div class="flex flex-col gap-2 items-center justify-center mt-6 font-bold">
       <div class="skill-title">{{ this.getSelectedSkillName() }}</div>
-      <div class="flex justify-center items-center gap-2">
-        <button (click)="this.onLevelDecreaseClick()" class="level-button">
-          <img src="assets/minus_icon.png" />
-        </button>
-        <input
-          type="number"
-          class="current-level"
-          [value]="this.getSkillLevel(this.selectedSkillID)"
-          (change)="this.onLevelInputChange($event)"
-          min="0"
-          max="100" />
-        <button (click)="this.onLevelIncreaseClick()" class="level-button">
-          <img src="assets/plus_icon.png" />
-        </button>
-      </div>
+      <app-level-stepper
+        [value]="this.getSkillLevel(this.selectedSkillID)"
+        [max]="100"
+        (valueChange)="this.setSelectedSkillLevel($event)"></app-level-stepper>
     </div>
   }
 </app-card>

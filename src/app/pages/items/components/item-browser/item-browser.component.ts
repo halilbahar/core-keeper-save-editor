@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { debounceTime, filter, Subject } from 'rxjs';
 
-import { ItemCategories } from '~enums';
+import { ItemCategoryData } from '~data';
 import { ItemData } from '~models';
 import { ItemDataService } from '~services';
 
@@ -18,28 +18,7 @@ export class ItemBrowserComponent implements OnInit {
   private $modelChanged: Subject<string> = new Subject();
 
   itemData: { itemData: ItemData; hide: boolean }[] = [];
-  itemCategories = ItemCategories;
-  categories = [
-    { name: 'Helm', id: 100 },
-    { name: 'Chest Armor', id: 101 },
-    { name: 'Pants Armor', id: 102 },
-    { name: 'Necklace', id: 103 },
-    { name: 'Ring', id: 104 },
-    { name: 'Offhand', id: 105 },
-    { name: 'Bag', id: 106 },
-    { name: 'Melee Weapon', id: 500 },
-    { name: 'Ranged Weapon', id: 501 },
-    { name: 'Pickaxe', id: 603 },
-    { name: 'Shovel', id: 600 },
-    { name: 'Hoe', id: 601 },
-    { name: 'Fishing Rod', id: 605 },
-    { name: 'Watering can', id: 1200 },
-    { name: 'Paint Tool', id: 604 },
-    { name: 'Food', id: 1100 },
-    { name: 'Valuable', id: 1300 },
-    { name: 'Castable Items', id: 602 },
-    { name: 'Placable Item', id: 800 }
-  ];
+  categories = ItemCategoryData;
 
   filterTerm: string = '';
   selectedCategory: number = -1;

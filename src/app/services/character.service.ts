@@ -1,11 +1,15 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
+import { PetData } from '~data';
 import { Bag } from '~enums';
 import { Character } from '~models';
+import { PetTable, createDefaultAux, getPetSkin, parseAux, serializeAux } from '~pets';
 
 // eslint-disable-next-line no-restricted-imports
 import DefaultCharacter from '../../assets/default_character.json';
+
+const PET_SLOT_INDEX = 83;
 
 @Injectable({
   providedIn: 'root'
@@ -30,6 +34,10 @@ export class CharacterService {
    * Set the current Character which the application will edit and the index how the file was encrypted
    */
   setCharacter(character: Character, index: number): void {
+    // Older saves and the default character have fewer slots than the pet slot (83) needs
+    while (character.inventory.length <= PET_SLOT_INDEX) {
+      character.inventory.push({ objectID: 0, amount: 0, variation: 0, variationUpdateCount: 0 });
+    }
     this.$character.next(character);
     this.$index.next(index);
     const objectID = character.inventory[58].objectID;
@@ -80,12 +88,53 @@ export class CharacterService {
     localStorage.setItem('core-keeper-save-editor.index', characterIndex + '');
   }
 
+  /** Tells subscribers (inventory, pets page...) that the character was changed in place. */
+  notifyChanged(): void {
+    this.$character.next(this.$character.value);
+  }
+
   /**
    * Load the default character and update localstorage
    */
   resetToDefaultCharacter() {
     const defaultCharacter = this.getDefaultCharacterWithRandomGUID();
     this.setCharacter(defaultCharacter, 0);
+  }
+
+  /** Skin index of the pet in an inventory slot, undefined when the slot holds no pet or has no pet data yet. */
+  getPetSkin(slot: number): number | undefined {
+    const character = this.$character.value;
+    const data = character?.inventoryAuxData?.[slot]?.data;
+    if (!data || !(character.inventory[slot]?.objectID in PetData)) {
+      return undefined;
+    }
+    return getPetSkin(parseAux(data));
+  }
+
+  /**
+   * inventoryAuxData is positional (list index = inventory slot). Moves the aux data along with the items when two slots swap.
+   */
+  swapInventoryAux(a: number, b: number): void {
+    const aux = this.auxAt(Math.max(a, b));
+    [aux[a].data, aux[b].data] = [aux[b].data, aux[a].data];
+  }
+
+  /** Sets the aux data of a slot. A new pet gets the aux data of a fresh pet, anything else gets none. */
+  resetInventoryAux(slot: number): void {
+    const objectID = this.$character.value.inventory[slot].objectID;
+    const pet = (PetData as unknown as PetTable)[objectID];
+    this.auxAt(slot)[slot].data = pet
+      ? serializeAux(createDefaultAux(pet.talentPool, pet.skinCount))
+      : '';
+  }
+
+  private auxAt(slot: number): { index: number; data: string }[] {
+    const character = this.$character.value;
+    const aux = (character.inventoryAuxData ??= []);
+    while (aux.length <= slot) {
+      aux.push({ index: 0, data: '' });
+    }
+    return aux;
   }
 
   /**
@@ -121,11 +170,13 @@ export class CharacterService {
     inventory[index].amount = 0;
     inventory[index].variation = 0;
     inventory[index].variationUpdateCount = 0;
+    this.resetInventoryAux(index);
     // Reset bag so the inventory resizes
     if (index === 58) {
       this.$bag.next(Bag.None);
     }
     this.store();
+    this.notifyChanged();
   }
 
   /**
