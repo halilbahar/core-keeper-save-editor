@@ -1,13 +1,14 @@
-import { Component, HostBinding, Input, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { ItemDetail, SetBonusDetail } from '~models';
 import { ItemDataService, ItemSetService } from '~services';
 
 @Component({
-    selector: 'app-item-tooltip',
-    templateUrl: './item-tooltip.component.html',
-    styleUrls: ['./item-tooltip.component.scss'],
-    standalone: false
+  selector: 'app-item-tooltip',
+  templateUrl: './item-tooltip.component.html',
+  styleUrls: ['./item-tooltip.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ItemTooltipComponent implements OnInit {
   itemDetail: ItemDetail;

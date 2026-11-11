@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { Skill, SkillTalentTree } from '~models';
@@ -8,10 +8,11 @@ type TalentTreeOptions = { skillId: number; talentTree: SkillTalentTree };
 
 @UntilDestroy()
 @Component({
-    selector: 'app-talent-tree',
-    templateUrl: './talent-tree.component.html',
-    styleUrls: ['./talent-tree.component.scss'],
-    standalone: false
+  selector: 'app-talent-tree',
+  templateUrl: './talent-tree.component.html',
+  styleUrls: ['./talent-tree.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class TalentTreeComponent implements OnInit {
   skills: Skill[];

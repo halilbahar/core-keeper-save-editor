@@ -1,4 +1,12 @@
-import { Component, EventEmitter, HostBinding, HostListener, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  HostBinding,
+  HostListener,
+  Input,
+  Output,
+  ChangeDetectionStrategy
+} from '@angular/core';
 
 import { TalentTooltipDirective } from '~directives/talent-tooltip.directive';
 import { TalentData } from '~models';
@@ -7,10 +15,11 @@ import { TalentDataService } from '~services';
 type TalentOptions = { skillId: number; points: number; index: number; blocked: boolean };
 
 @Component({
-    selector: 'app-talent',
-    templateUrl: './talent.component.html',
-    styleUrls: ['./talent.component.scss'],
-    standalone: false
+  selector: 'app-talent',
+  templateUrl: './talent.component.html',
+  styleUrls: ['./talent.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class TalentComponent {
   private _options: TalentOptions;

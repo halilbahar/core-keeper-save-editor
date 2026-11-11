@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { TalentData } from '~models';
 import { ConditionDataService, TalentDataService } from '~services';
@@ -10,10 +10,11 @@ export interface TalenTooltipOptions {
 }
 
 @Component({
-    selector: 'app-talent-tooltip',
-    templateUrl: './talent-tooltip.component.html',
-    styleUrls: ['./talent-tooltip.component.scss'],
-    standalone: false
+  selector: 'app-talent-tooltip',
+  templateUrl: './talent-tooltip.component.html',
+  styleUrls: ['./talent-tooltip.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class TalentTooltipComponent {
   talent: TalentData;

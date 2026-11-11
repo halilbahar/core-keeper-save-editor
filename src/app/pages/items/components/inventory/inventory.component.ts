@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { Bag } from '~enums';
@@ -7,10 +7,11 @@ import { CharacterService, DragNDropService, SelectedItemService } from '~servic
 
 @UntilDestroy()
 @Component({
-    selector: 'app-inventory',
-    templateUrl: './inventory.component.html',
-    styleUrls: ['./inventory.component.scss'],
-    standalone: false
+  selector: 'app-inventory',
+  templateUrl: './inventory.component.html',
+  styleUrls: ['./inventory.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class InventoryComponent implements OnInit {
   inventory: InventorySlot[];

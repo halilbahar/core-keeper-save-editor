@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { SkillTalentService } from 'src/app/services/skill-talent.service';
@@ -7,10 +7,11 @@ import { CharacterService } from '~services';
 
 @UntilDestroy()
 @Component({
-    selector: 'app-skill-list',
-    templateUrl: './skill-list.component.html',
-    styleUrls: ['./skill-list.component.scss'],
-    standalone: false
+  selector: 'app-skill-list',
+  templateUrl: './skill-list.component.html',
+  styleUrls: ['./skill-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class SkillListComponent implements OnInit {
   skills: Skill[];

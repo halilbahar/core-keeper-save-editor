@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { debounceTime, filter, Subject } from 'rxjs';
 
@@ -8,10 +8,11 @@ import { ItemDataService } from '~services';
 
 @UntilDestroy()
 @Component({
-    selector: 'app-item-browser',
-    templateUrl: './item-browser.component.html',
-    styleUrls: ['./item-browser.component.scss'],
-    standalone: false
+  selector: 'app-item-browser',
+  templateUrl: './item-browser.component.html',
+  styleUrls: ['./item-browser.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ItemBrowserComponent implements OnInit {
   private $modelChanged: Subject<string> = new Subject();

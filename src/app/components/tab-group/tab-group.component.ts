@@ -1,4 +1,4 @@
-import { Component, ContentChildren, QueryList } from '@angular/core';
+import { Component, ContentChildren, QueryList, ChangeDetectionStrategy } from '@angular/core';
 
 import { InaccessibleItemsComponent } from '~components/dialog/inaccessible-items/inaccessible-items.component';
 import { CharacterService, DialogService } from '~services';
@@ -6,10 +6,11 @@ import { CharacterService, DialogService } from '~services';
 import { TabComponent } from './tab/tab.component';
 
 @Component({
-    selector: 'app-tab-group',
-    templateUrl: './tab-group.component.html',
-    styleUrls: ['./tab-group.component.scss'],
-    standalone: false
+  selector: 'app-tab-group',
+  templateUrl: './tab-group.component.html',
+  styleUrls: ['./tab-group.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class TabGroupComponent {
   @ContentChildren(TabComponent) tabs: QueryList<TabComponent>;
