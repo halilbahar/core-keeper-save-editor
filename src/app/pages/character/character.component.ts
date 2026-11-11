@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -24,8 +24,6 @@ export class CharacterComponent implements OnInit {
   hasAzeosUnlocked: boolean;
   hasOmorothUnlocked: boolean;
   hasScarabUnlocked: boolean;
-
-  @ViewChild('isHardcoreCheckbox') checkbox: ElementRef<HTMLInputElement>;
 
   constructor(private characterService: CharacterService) {}
 
