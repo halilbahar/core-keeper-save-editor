@@ -1,104 +1,89 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
-import { Component, Input, ChangeDetectionStrategy, input, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, input, inject } from '@angular/core';
 
 import { ItemTooltipDirective } from '~directives/item-tooltip.directive';
 import { ItemData } from '~models';
-import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
 import { ItemDataService, SelectedItemService } from '~services';
+
+export interface ItemOptions {
+  scale?: number;
+  objectID: number;
+  amount?: number;
+  skin?: number;
+  placeholder?: number;
+  isSelected?: boolean;
+}
 
 @Component({
   selector: 'app-item',
   host: {
-    '[style]': 'style'
+    '[style]': 'style()'
   },
   templateUrl: './item.component.html',
   styleUrls: ['./item.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CdkDrag, ItemTooltipDirective, InventoryComponent]
+  imports: [CdkDrag, ItemTooltipDirective]
 })
 export class ItemComponent {
   private itemDataService = inject(ItemDataService);
   selectedItemService = inject(SelectedItemService);
 
-  private _objectID: number;
-  private _scale: number = 1;
-  private _amount: number;
-  private _placeholder: number = -1;
-  private _isSelected: boolean = false;
-
-  style: string;
+  readonly options = input.required<ItemOptions>();
   readonly drag = input<boolean>(true);
   readonly hide = input<boolean>(false);
 
-  itemData: ItemData;
+  readonly scale = computed(() => this.options().scale ?? 1);
+  readonly objectID = computed(() => this.options().objectID);
+  readonly amount = computed(() => this.options().amount);
+  readonly placeholder = computed(() => this.options().placeholder ?? -1);
+
+  readonly itemData = computed<ItemData>(() => this.itemDataService.getData(this.objectID()));
+  /** If itemData is null and the objectID is not 0. If it is zero itemData is also null */
+  readonly isItemInvalid = computed(() => this.itemData() == null && this.objectID() !== 0);
+
   /** Preview of the pet's skin, shown instead of the default icon. */
-  skinUrl?: string;
-  durabilityProgress?: number;
-  reinforcementProgress?: number;
-  durabilityBarColor?: string;
-  isItemInvalid: boolean;
-  isReinforced: boolean;
+  readonly skinUrl = computed(() => {
+    const { skin, objectID } = this.options();
+    return skin == null ? null : `assets/pets/skins/${objectID}_${skin}.png`;
+  });
 
-  @Input() set options({
-    scale = 1,
-    objectID,
-    amount,
-    skin,
-    placeholder = -1,
-    isSelected = false
-  }: {
-    scale?: number;
-    objectID: number;
-    amount?: number;
-    skin?: number;
-    placeholder?: number;
-    isSelected?: boolean;
-  }) {
-    this._scale = scale;
-    this._objectID = objectID;
-    this._amount = amount;
-    this._placeholder = placeholder;
-    this._isSelected = isSelected;
-    this.skinUrl = skin == null ? null : `assets/pets/skins/${objectID}_${skin}.png`;
-    this.durabilityProgress = null;
-    this.reinforcementProgress = null;
-    this.durabilityBarColor = null;
-    this.isReinforced = false;
+  /** Durability and the reinforcement above 100% as percentages, null when not applicable. */
+  private readonly progress = computed(() => {
+    const amount = this.amount();
+    const initialAmount = this.itemData()?.initialAmount;
+    if (!amount || !(initialAmount > 1)) {
+      return { durability: null, reinforcement: null };
+    }
+    const percent = (amount / initialAmount) * 100;
+    if (percent > 100) {
+      return { durability: 100, reinforcement: percent - 100 <= 100 ? percent - 100 : 100 };
+    }
+    return { durability: percent, reinforcement: null };
+  });
 
-    this.itemData = this.itemDataService.getData(objectID);
-    // If itemData is null and the objectID is not 0. If it is zero itemData is also null
-    this.isItemInvalid = this.itemData == null && objectID !== 0;
-    if (amount && this.itemData?.initialAmount > 1) {
-      this.durabilityProgress = (amount / this.itemData.initialAmount) * 100;
+  readonly durabilityProgress = computed<number | null>(() => this.progress().durability);
+  readonly reinforcementProgress = computed<number | null>(() => this.progress().reinforcement);
+  readonly isReinforced = computed(() => this.reinforcementProgress() != null);
+  readonly durabilityBarColor = computed(() => {
+    const progress = this.durabilityProgress();
+    return progress == null ? null : this.mapColor(progress);
+  });
 
-      if (this.durabilityProgress > 100) {
-        this.reinforcementProgress =
-          this.durabilityProgress - 100 <= 100 ? this.durabilityProgress - 100 : 100;
-        this.durabilityProgress = 100;
-        this.isReinforced = true;
-      }
-
-      if (this) this.durabilityBarColor = this.mapColor(this.durabilityProgress);
+  readonly style = computed(() => {
+    let rarity = this.itemData()?.rarity;
+    // Poor: -1 and Common: 0 have the same border
+    if (rarity == null || rarity == -1) {
+      rarity = 0;
+    }
+    // If the item is selected, use the -1 border (selected item border)
+    if (this.options().isSelected) {
+      rarity = -1;
     }
 
-    this.updateStyles();
-  }
-
-  get scale(): number {
-    return this._scale;
-  }
-
-  get objectID(): number {
-    return this._objectID;
-  }
-
-  get amount(): number {
-    return this._amount;
-  }
-
-  get placeholder(): number {
-    return this._placeholder;
-  }
+    const backgroundColor = this.placeholder() !== -1 ? 'transparent' : '#3d260d';
+    const borderUrl = `url("assets/border/item/${rarity}.png")`;
+    return `--individual-scale: ${this.scale()}; --background: ${backgroundColor}; --border: ${borderUrl}`;
+  });
 
   private mapColor(progress: number): string {
     const fullDurability = { r: 0, g: 240, b: 105 };
@@ -112,21 +97,5 @@ export class ItemComponent {
       lowDurability.b + Math.round(Math.abs(fullDurability.b - lowDurability.b) * 0.01 * progress);
 
     return `rgb(${r},${g},${b})`;
-  }
-
-  private updateStyles(): void {
-    let rarity = this.itemData?.rarity;
-    // Poor: -1 and Common: 0 have the same border
-    if (rarity == null || rarity == -1) {
-      rarity = 0;
-    }
-    // If the item is selected, use the -1 border (selected item border)
-    if (this._isSelected) {
-      rarity = -1;
-    }
-
-    const backgroundColor = this._placeholder !== -1 ? 'transparent' : '#3d260d';
-    const borderUrl = `url("assets/border/item/${rarity}.png")`;
-    this.style = `--individual-scale: ${this._scale}; --background: ${backgroundColor}; --border: ${borderUrl}`;
   }
 }

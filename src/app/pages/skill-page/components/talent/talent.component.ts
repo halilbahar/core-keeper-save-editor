@@ -1,11 +1,6 @@
-import { Component, Input, ChangeDetectionStrategy, output, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, input, output } from '@angular/core';
 
-import {
-  TalentTooltipDirective,
-  TalentTooltipDirective as TalentTooltipDirective_1
-} from '~directives/talent-tooltip.directive';
-import { TalentData } from '~models';
-import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
+import { TalentTooltipDirective } from '~directives/talent-tooltip.directive';
 import { TalentDataService } from '~services';
 
 type TalentOptions = { skillId: number; points: number; index: number; blocked: boolean };
@@ -13,40 +8,35 @@ type TalentOptions = { skillId: number; points: number; index: number; blocked: 
 @Component({
   selector: 'app-talent',
   host: {
-    '[style]': 'style',
+    '[style]': 'style()',
     '(click)': 'onClick()'
   },
   templateUrl: './talent.component.html',
   styleUrls: ['./talent.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [TalentTooltipDirective_1, InventoryComponent]
+  imports: [TalentTooltipDirective]
 })
 export class TalentComponent {
-  talentDataService = inject(TalentDataService);
+  private talentDataService = inject(TalentDataService);
 
-  private _options: TalentOptions;
+  readonly options = input.required<TalentOptions>();
+  readonly talentIncreased = output<{ index: number }>();
 
-  talent: TalentData;
-  style: string;
-  readonly talentIncreased = output<{
-    index: number;
-  }>();
+  readonly talent = computed(() =>
+    this.talentDataService.getData(this.options().skillId, this.options().index)
+  );
 
-  @Input() set options(options: TalentOptions) {
-    this._options = options;
-    this.talent = this.talentDataService.getData(options.skillId, options.index);
-    this.style = `border-image: url("assets/border/talents/talent_border_${
-      options.points === 5 ? options.skillId : 'base'
+  readonly style = computed(() => {
+    const { points, skillId } = this.options();
+    return `border-image: url("assets/border/talents/talent_border_${
+      points === 5 ? skillId : 'base'
     }.png") 1`;
-  }
+  });
 
   onClick() {
-    if (this.options.points < 5) {
-      this.talentIncreased.emit({ index: this.options.index });
+    const { points, index } = this.options();
+    if (points < 5) {
+      this.talentIncreased.emit({ index });
     }
-  }
-
-  get options(): TalentOptions {
-    return this._options;
   }
 }

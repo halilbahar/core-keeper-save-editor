@@ -1,57 +1,57 @@
-@if (this.itemData) {
+@if (this.itemData()) {
   <div
     class="icon"
     cdkDrag
-    [cdkDragData]="this.itemData"
+    [cdkDragData]="this.itemData()"
     [cdkDragDisabled]="!this.drag()"
     [appItemTooltip]="{
-      objectId: this.objectID,
-      displayReinforcementBonus: this.isReinforced
+      objectId: this.objectID(),
+      displayReinforcementBonus: this.isReinforced()
     }"
     [class.hidden]="this.hide()"
-    [class.skinned]="this.skinUrl"
+    [class.skinned]="this.skinUrl()"
     (cdkDragStarted)="this.selectedItemService.$selectedItem.next(-1)"
-    style="--index:{{ this.itemData?.iconIndex }}; --individual-scale: {{ this.scale }};">
-    @if (this.skinUrl) {
-      <img class="skin" [src]="this.skinUrl" />
+    style="--index:{{ this.itemData()?.iconIndex }}; --individual-scale: {{ this.scale() }};">
+    @if (this.skinUrl()) {
+      <img class="skin" [src]="this.skinUrl()" />
     }
-    @if (this.amount && !this.durabilityProgress && this.itemData.isStackable === 1) {
+    @if (this.amount() && !this.durabilityProgress() && this.itemData().isStackable === 1) {
       <div class="relative w-full h-full">
         <div class="item-amount">
-          {{ this.amount }}
+          {{ this.amount() }}
         </div>
       </div>
     }
-    @if (this.reinforcementProgress) {
+    @if (this.reinforcementProgress()) {
       <div class="reinforcement-progress">
-        <div [style.width.%]="this.reinforcementProgress"></div>
+        <div [style.width.%]="this.reinforcementProgress()"></div>
       </div>
     }
-    @if (this.durabilityProgress) {
+    @if (this.durabilityProgress()) {
       <div class="durability-progress">
         <div
-          [style.width.%]="this.durabilityProgress"
-          [style.backgroundColor]="this.durabilityBarColor"></div>
+          [style.width.%]="this.durabilityProgress()"
+          [style.backgroundColor]="this.durabilityBarColor()"></div>
       </div>
     }
   </div>
 }
-@if (this.isItemInvalid) {
+@if (this.isItemInvalid()) {
   <img
     cdkDrag
-    [cdkDragData]="{ objectID: this.objectID }"
+    [cdkDragData]="{ objectID: this.objectID() }"
     (cdkDragStarted)="this.selectedItemService.$selectedItem.next(-1)"
     [appItemTooltip]="{
-      objectId: this.objectID,
-      displayReinforcementBonus: this.isReinforced
+      objectId: this.objectID(),
+      displayReinforcementBonus: this.isReinforced()
     }"
     [class.hidden]="this.hide()"
     class="h-full"
     src="assets/item-not-found.png" />
 }
-@if (this.placeholder !== -1 && !this.itemData) {
+@if (this.placeholder() !== -1 && !this.itemData()) {
   <img
     class="absolute h-full w-full p-1"
-    src="assets/equipment-placeholder/{{ this.placeholder }}.png"
+    src="assets/equipment-placeholder/{{ this.placeholder() }}.png"
     alt="" />
 }
