@@ -21,7 +21,7 @@ export class EquipmentComponent implements OnInit {
   placeholder = [0, 1, 2, 3, 4, 4, 5, 6];
 
   constructor(
-    private characterService: CharacterService,
+    protected characterService: CharacterService,
     private selectedItemService: SelectedItemService,
     public dragNDropService: DragNDropService
   ) {}

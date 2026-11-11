@@ -14,49 +14,6 @@
   image-rendering: pixelated;
 }
 
-.name {
-  @apply w-full mb-2;
-}
-
 .points {
   @apply text-center text-xl my-2;
-}
-
-.talent-row {
-  @apply flex justify-center gap-4;
-}
-
-.talent {
-  @apply inline-block h-12 w-12 relative cursor-pointer;
-  border: 3px solid;
-  border-image: url('../../../../../assets/border/talents/talent_border_base.png') 1;
-  background-color: #704b27;
-  image-rendering: pixelated;
-
-  &.active {
-    border-image: url('../../../../../assets/border/skills/skill_border_selected.png') 1;
-  }
-}
-
-.divider {
-  @apply flex justify-center items-center my-2;
-  height: 3px;
-  background-color: #b58047;
-
-  .arrow {
-    @apply block;
-    border: 8px solid transparent;
-    border-top-color: #704b27;
-    border-bottom-width: 0;
-    background: #915b26;
-  }
-}
-
-.reset {
-  @apply mx-auto gap-1;
-
-  &:disabled {
-    opacity: 0.6;
-    pointer-events: none;
-  }
 }

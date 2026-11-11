@@ -1,0 +1,102 @@
+@if (this.list.length === 0) {
+  <app-card>
+    <p class="text-xl">No pets in the inventory. Add a pet egg or pet on the Items page.</p>
+  </app-card>
+} @else {
+  <div class="page">
+    <app-card class="pet-list">
+      @for (pet of this.list; track pet.slot) {
+        <div
+          class="pet"
+          [class.selected]="pet.slot === this.slotIndex"
+          (click)="this.onSelect(pet.slot)">
+          <app-item
+            class="pointer-events-none"
+            [options]="{ objectID: pet.objectID, skin: pet.skin }"
+            [drag]="false"></app-item>
+          <span class="flex-1 truncate">{{ pet.label }}</span>
+          <span>Lv {{ pet.level }}</span>
+        </div>
+      }
+    </app-card>
+    @if (this.slotIndex != null) {
+      <app-card class="editor">
+        <h2 class="text-2xl mb-2">{{ this.species }}</h2>
+        <label class="field">
+          Name
+          <input
+            type="text"
+            maxlength="20"
+            placeholder="Name..."
+            [value]="this.name"
+            (change)="this.onNameChange($event)" />
+        </label>
+        <div class="field">
+          Level ({{ this.points }} talent points available)
+          <app-level-stepper
+            [value]="this.level"
+            [min]="1"
+            [max]="this.maxLevel"
+            (valueChange)="this.onLevelChange($event)"></app-level-stepper>
+        </div>
+        <div class="field">
+          Skin
+          <div class="skins">
+            @for (skin of this.skins; track skin) {
+              <div
+                class="skin"
+                [class.selected]="skin === this.skin"
+                (click)="this.onSkinSelect(skin)">
+                <img [src]="'assets/pets/skins/' + this.petId + '_' + skin + '.png'" />
+              </div>
+            }
+          </div>
+        </div>
+
+        @for (row of [0, 3, 6]; track row; let last = $last) {
+          <div class="talent-row">
+            @for (slot of this.slots.slice(row, row + 3); track $index; let i = $index) {
+              <div
+                class="talent"
+                [class.active]="slot.active"
+                [class.locked]="slot.locked"
+                [class.editing]="this.editing === row + i"
+                [appTalentTooltip]="slot.tooltip"
+                (click)="this.onSlotClick(row + i)">
+                @if (slot.icon) {
+                  <img class="h-full" [src]="slot.icon" [class.dim]="!slot.active" />
+                }
+              </div>
+            }
+          </div>
+          @if (!last) {
+            <div class="divider"><span class="arrow"></span></div>
+          }
+        }
+
+        <div class="actions">
+          <button [disabled]="!this.hasSpent" (click)="this.onReset()">Reset talents</button>
+          <button (click)="this.onToggleEdit()">
+            {{ this.editing == null ? 'Change talents' : 'Done' }}
+          </button>
+        </div>
+
+        @if (this.editing != null) {
+          <p class="hint">Select a slot, then pick a talent from this pet's pool.</p>
+          <div class="pool">
+            @for (talent of this.pool; track talent.id) {
+              <div
+                class="talent"
+                [appTalentTooltip]="talent.tooltip"
+                (click)="this.onPick(talent.id)">
+                @if (talent.icon) {
+                  <img class="h-full" [src]="talent.icon" />
+                }
+              </div>
+            }
+          </div>
+        }
+      </app-card>
+    }
+  </div>
+}

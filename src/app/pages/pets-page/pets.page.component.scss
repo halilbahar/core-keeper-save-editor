@@ -1,0 +1,113 @@
+:host {
+  @apply block;
+}
+
+.page {
+  @apply flex gap-8 items-start;
+}
+
+.pet-list {
+  @apply w-72 flex-shrink-0;
+}
+
+.pet {
+  @apply flex items-center gap-2 p-1 cursor-pointer;
+
+  &.selected {
+    background-color: #915b26;
+  }
+}
+
+.editor {
+  @apply w-96;
+}
+
+.field {
+  @apply flex flex-col mb-2;
+}
+
+.talent-row {
+  @apply flex justify-center gap-4;
+}
+
+.talent {
+  @apply inline-block h-12 w-12 relative cursor-pointer;
+  border: 3px solid;
+  border-image: url('../../../assets/border/talents/talent_border_base.png') 1;
+  background-color: #704b27;
+  image-rendering: pixelated;
+
+  &.active {
+    border-image: url('../../../assets/border/skills/skill_border_selected.png') 1;
+  }
+
+  img.dim {
+    opacity: 0.7;
+  }
+
+  &.locked {
+    cursor: not-allowed;
+
+    img {
+      opacity: 0.25;
+      filter: grayscale(1);
+    }
+  }
+
+  &.editing {
+    outline: 3px solid #e8c170;
+  }
+}
+
+.divider {
+  @apply flex justify-center items-center my-2;
+  height: 3px;
+  background-color: #b58047;
+
+  .arrow {
+    @apply block;
+    border: 8px solid transparent;
+    border-top-color: #704b27;
+    border-bottom-width: 0;
+    background: #915b26;
+  }
+}
+
+.actions {
+  @apply flex justify-center gap-4 mt-4;
+
+  button:disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.hint {
+  @apply mt-4 text-sm;
+}
+
+.pool {
+  @apply flex flex-wrap gap-2 mt-2;
+}
+
+.skins {
+  @apply grid grid-cols-4 gap-2;
+}
+
+.skin {
+  @apply flex items-center justify-center h-16 cursor-pointer;
+  background-color: #704b27;
+  border: 3px solid #915b26;
+
+  &.selected {
+    border-color: #e8c170;
+  }
+
+  img {
+    @apply max-h-full max-w-full;
+    image-rendering: pixelated;
+    // Sprites are 11 to 23 px, scale them up while keeping the pixels sharp
+    height: 3rem;
+    object-fit: contain;
+  }
+}

@@ -63,3 +63,4 @@ if __name__ == '__main__':
             copy_to_data(name + '.json', 'pets', dst='pet-' + name + '.json')
         rmtree('../src/assets/pets', ignore_errors=True)
         copy_to_assets('image', 'pets', dst='pets')
+        copy_to_assets('skins', 'pets', dst='pets/skins')

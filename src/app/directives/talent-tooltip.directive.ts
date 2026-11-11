@@ -29,6 +29,7 @@ export class TalentTooltipDirective {
 
   @HostListener('mouseenter')
   onEnter(): void {
+    this.destory();
     this.overlayRef = this.overlay.create({
       positionStrategy: this.overlay
         .position()
@@ -49,7 +50,7 @@ export class TalentTooltipDirective {
     this.componentInstance = componentRef.instance;
   }
 
-  @HostListener('mouseout')
+  @HostListener('mouseleave')
   oneLeave(): void {
     this.destory();
   }
@@ -62,6 +63,8 @@ export class TalentTooltipDirective {
   }
 
   private destory(): void {
-    this.overlayRef.dispose();
+    this.overlayRef?.dispose();
+    this.overlayRef = undefined;
+    this.componentInstance = undefined;
   }
 }

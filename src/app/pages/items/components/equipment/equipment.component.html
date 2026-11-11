@@ -17,21 +17,20 @@
       (click)="this.onItemClick(51 + i)"
       id="inventory-{{ 51 + i }}"></app-item>
   }
-  @if (this.petSlot) {
-    <app-item
-      [options]="{
-        objectID: this.petSlot.objectID,
-        amount: this.petSlot.amount,
-        isSelected: this.indexToSelect === this.petSlotIndex
-      }"
-      [hide]="this.indexToHide === this.petSlotIndex"
-      cdkDropList
-      [cdkDropListData]="this.petSlot"
-      [cdkDropListEnterPredicate]="this.dragNDropService.equipmentEnterPredicate()"
-      (cdkDropListDropped)="this.dragNDropService.onDrop($event)"
-      (cdkDropListEntered)="this.dragNDropService.onEnter($event)"
-      (cdkDropListExited)="this.dragNDropService.onExit($event)"
-      (click)="this.onItemClick(this.petSlotIndex)"
-      id="inventory-{{ this.petSlotIndex }}"></app-item>
-  }
+  <app-item
+    [options]="{
+      objectID: this.petSlot.objectID,
+      amount: this.petSlot.amount,
+      skin: this.characterService.getPetSkin(this.petSlotIndex),
+      isSelected: this.indexToSelect === this.petSlotIndex
+    }"
+    [hide]="this.indexToHide === this.petSlotIndex"
+    cdkDropList
+    [cdkDropListData]="this.petSlot"
+    [cdkDropListEnterPredicate]="this.dragNDropService.equipmentEnterPredicate()"
+    (cdkDropListDropped)="this.dragNDropService.onDrop($event)"
+    (cdkDropListEntered)="this.dragNDropService.onEnter($event)"
+    (cdkDropListExited)="this.dragNDropService.onExit($event)"
+    (click)="this.onItemClick(this.petSlotIndex)"
+    id="inventory-{{ this.petSlotIndex }}"></app-item>
 </app-card>

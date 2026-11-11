@@ -1,0 +1,13 @@
+<button class="level-button" (click)="this.step(-1)">
+  <img src="assets/minus_icon.png" />
+</button>
+<input
+  type="number"
+  class="current-level"
+  [value]="this.value"
+  [min]="this.min"
+  [max]="this.max"
+  (change)="this.onInput($event)" />
+<button class="level-button" (click)="this.step(1)">
+  <img src="assets/plus_icon.png" />
+</button>

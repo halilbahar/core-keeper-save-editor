@@ -22,6 +22,8 @@ export class ItemComponent {
   @Input() hide: boolean = false;
 
   itemData: ItemData;
+  /** Preview of the pet's skin, shown instead of the default icon. */
+  skinUrl?: string;
   durabilityProgress?: number;
   reinforcementProgress?: number;
   durabilityBarColor?: string;
@@ -37,12 +39,14 @@ export class ItemComponent {
     scale = 1,
     objectID,
     amount,
+    skin,
     placeholder = -1,
     isSelected = false
   }: {
     scale?: number;
     objectID: number;
     amount?: number;
+    skin?: number;
     placeholder?: number;
     isSelected?: boolean;
   }) {
@@ -51,6 +55,7 @@ export class ItemComponent {
     this._amount = amount;
     this._placeholder = placeholder;
     this._isSelected = isSelected;
+    this.skinUrl = skin == null ? null : `assets/pets/skins/${objectID}_${skin}.png`;
     this.durabilityProgress = null;
     this.reinforcementProgress = null;
     this.durabilityBarColor = null;

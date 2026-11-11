@@ -6,6 +6,7 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { CardComponent } from '~components/card/card.component';
 import { ItemTooltipComponent } from '~components/item-tooltip/item-tooltip.component';
+import { LevelStepperComponent } from '~components/level-stepper/level-stepper.component';
 import { TabComponent } from '~components/tab-group/tab/tab.component';
 import { TabGroupComponent } from '~components/tab-group/tab-group.component';
 
@@ -26,6 +27,7 @@ import { ItemBrowserComponent } from './pages/items/components/item-browser/item
 import { ItemDetailComponent } from './pages/items/components/item-detail/item-detail.component';
 import { PetInfoComponent } from './pages/items/components/pet-info/pet-info.component';
 import { ItemsComponent } from './pages/items/items.page.component';
+import { PetsPageComponent } from './pages/pets-page/pets.page.component';
 import { SkillComponent } from './pages/skill-page/components/skill/skill.component';
 import { SkillListComponent } from './pages/skill-page/components/skill-list/skill-list.component';
 import { TalentComponent } from './pages/skill-page/components/talent/talent.component';
@@ -38,6 +40,7 @@ import { InventoryPipe } from './pipes/inventory.pipe';
     AppComponent,
     InventoryComponent,
     CardComponent,
+    LevelStepperComponent,
     ItemComponent,
     ItemBrowserComponent,
     EquipmentComponent,
@@ -48,6 +51,7 @@ import { InventoryPipe } from './pipes/inventory.pipe';
     TabComponent,
     ItemsComponent,
     SkillPageComponent,
+    PetsPageComponent,
     CharacterComponent,
     ItemDetailComponent,
     PetInfoComponent,

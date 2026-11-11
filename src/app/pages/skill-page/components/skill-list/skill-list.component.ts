@@ -37,33 +37,10 @@ export class SkillListComponent implements OnInit {
     this.skillTalentService.setSelectedSkill(skillID);
   }
 
-  onLevelIncreaseClick(): void {
-    this.setSelectedSkillLevel(
-      this.skillTalentService.getLevelByXp(
-        this.selectedSkillID,
-        this.skills[this.selectedSkillID].value
-      ) + 1
-    );
-  }
-
-  onLevelDecreaseClick(): void {
-    this.setSelectedSkillLevel(
-      this.skillTalentService.getLevelByXp(
-        this.selectedSkillID,
-        this.skills[this.selectedSkillID].value
-      ) - 1
-    );
-  }
-
-  onLevelInputChange(event): void {
-    this.setSelectedSkillLevel(+event.target.value);
-  }
-
   setSelectedSkillLevel(level: number): void {
-    const newLevel = level < 100 ? (level > 0 ? level : 0) : 100;
     this.skills[this.selectedSkillID].value = this.skillTalentService.getXpForLevel(
       this.selectedSkillID,
-      newLevel
+      level
     );
 
     this.characterService.$character.next({ ...this.character, skills: this.skills });

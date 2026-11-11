@@ -80,6 +80,17 @@ export class DragNDropService {
     event.container.data.variation = variation;
     event.container.data.variationUpdateCount = variationUpdateCount;
 
+    // The aux data (pet name, skin, talents...) belongs to the slot, so it moves with the item. Items from the browser start fresh.
+    const targetSlot = +event.container.id.match(this.regex)[1];
+    if (event.previousContainer.id.startsWith('inventory')) {
+      this.characterService.swapInventoryAux(
+        +event.previousContainer.id.match(this.regex)[1],
+        targetSlot
+      );
+    } else {
+      this.characterService.resetInventoryAux(targetSlot);
+    }
+
     // If the item is dropped the exit event never gets called, thus the index is still set. Reset it
     this.$indexToHide.next(-1);
 
@@ -92,6 +103,7 @@ export class DragNDropService {
 
     // Update the local storage
     this.characterService.store();
+    this.characterService.notifyChanged();
   }
 
   /**

@@ -22,7 +22,7 @@ export class ItemDetailComponent implements OnInit {
   isReinforced: boolean;
 
   constructor(
-    private characterService: CharacterService,
+    protected characterService: CharacterService,
     private itemDataService: ItemDataService,
     private selectedItemService: SelectedItemService,
     private itemSetService: ItemSetService
