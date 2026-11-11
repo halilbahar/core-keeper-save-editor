@@ -6,7 +6,7 @@ import { DialogRef } from '~services';
 @Component({
   selector: 'app-inaccessible-items',
   templateUrl: './inaccessible-items.html',
-  styleUrls: ['./inaccessible-items.scss'],
+  styleUrls: ['./inaccessible-items.css'],
   imports: [Card]
 })
 export class InaccessibleItems {

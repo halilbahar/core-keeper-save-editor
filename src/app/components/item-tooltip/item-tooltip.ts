@@ -9,7 +9,7 @@ import { FoodCatalog, isCookedFoodId, ItemCatalog, ItemSets } from '~services';
     '[class.tooltip]': 'tooltip'
   },
   templateUrl: './item-tooltip.html',
-  styleUrls: ['./item-tooltip.scss']
+  styleUrls: ['./item-tooltip.css']
 })
 export class ItemTooltip implements OnInit {
   private itemDataService = inject(ItemCatalog);

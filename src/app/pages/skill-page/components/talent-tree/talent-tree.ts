@@ -7,7 +7,7 @@ import { CharacterStore, SkillTalents } from '~services';
 @Component({
   selector: 'app-talent-tree',
   templateUrl: './talent-tree.html',
-  styleUrls: ['./talent-tree.scss'],
+  styleUrls: ['./talent-tree.css'],
   imports: [Card, Talent]
 })
 export class TalentTree {

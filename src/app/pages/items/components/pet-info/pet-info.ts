@@ -9,7 +9,7 @@ import { CharacterStore, SelectedItem, TabNavigation } from '~services';
 @Component({
   selector: 'app-pet-info',
   templateUrl: './pet-info.html',
-  styleUrls: ['./pet-info.scss'],
+  styleUrls: ['./pet-info.css'],
   imports: [Card]
 })
 export class PetInfo {

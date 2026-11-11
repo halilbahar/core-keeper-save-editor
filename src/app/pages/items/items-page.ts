@@ -10,7 +10,7 @@ import { PetInfo } from './components/pet-info/pet-info';
 @Component({
   selector: 'app-items-page',
   templateUrl: './items-page.html',
-  styleUrls: ['./items-page.scss'],
+  styleUrls: ['./items-page.css'],
   imports: [ItemBrowser, CdkDropListGroup, Inventory, Equipment, PetInfo, ItemDetailPanel]
 })
 export class ItemsPage {

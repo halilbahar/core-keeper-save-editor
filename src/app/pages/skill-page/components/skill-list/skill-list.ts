@@ -8,7 +8,7 @@ import { SkillTalents, CharacterStore } from '~services';
 @Component({
   selector: 'app-skill-list',
   templateUrl: './skill-list.html',
-  styleUrls: ['./skill-list.scss'],
+  styleUrls: ['./skill-list.css'],
   imports: [Card, SkillTile, LevelStepper]
 })
 export class SkillList {

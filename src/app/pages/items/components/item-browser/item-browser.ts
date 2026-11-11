@@ -13,7 +13,7 @@ import { Dialog, isCookedFoodId, ItemCatalog } from '~services';
 @Component({
   selector: 'app-item-browser',
   templateUrl: './item-browser.html',
-  styleUrls: ['./item-browser.scss'],
+  styleUrls: ['./item-browser.css'],
   imports: [Card, FormsModule, ItemIcon, CdkDropList]
 })
 export class ItemBrowser {

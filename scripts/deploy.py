@@ -35,7 +35,7 @@ if __name__ == '__main__':
         copy_to_data('item-categories.json', 'item')
         copy_to_assets('item-spritesheet.png', 'item')
         # Replace variables
-        with open('../src/variables.scss', 'r') as file:
+        with open('../src/variables.css', 'r') as file:
             file_data = file.read()
         # Replace the target string
         item_spritesheet = Image.open('out/item/item-spritesheet.png')
@@ -44,7 +44,7 @@ if __name__ == '__main__':
             file_data
         )
         # Write the file out again
-        with open('../src/variables.scss', 'w') as file:
+        with open('../src/variables.css', 'w') as file:
             file.write(file_data)
 
     if os.path.isdir('out/talents'):

@@ -20,7 +20,7 @@ export interface PetTalentTooltipOptions {
     class: 'tooltip'
   },
   templateUrl: './talent-tooltip.html',
-  styleUrls: ['./talent-tooltip.scss']
+  styleUrls: ['./talent-tooltip.css']
 })
 export class TalentTooltip {
   private talentDataService = inject(TalentCatalog);

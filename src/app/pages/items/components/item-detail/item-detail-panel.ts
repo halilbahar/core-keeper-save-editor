@@ -8,7 +8,7 @@ import { CharacterStore, ItemCatalog, ItemSets, SelectedItem } from '~services';
 @Component({
   selector: 'app-item-detail',
   templateUrl: './item-detail-panel.html',
-  styleUrls: ['./item-detail-panel.scss'],
+  styleUrls: ['./item-detail-panel.css'],
   imports: [Card, ItemIcon]
 })
 export class ItemDetailPanel {

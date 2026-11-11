@@ -17,7 +17,7 @@ import { Dialog } from './services/dialog';
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
-  styleUrls: ['./app.scss'],
+  styleUrls: ['./app.css'],
   imports: [TabGroup, Tab, ItemsPage, SkillPage, PetsPage, CharacterPage, About, Help, Debug]
 })
 export class App implements OnInit {

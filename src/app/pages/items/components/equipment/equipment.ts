@@ -8,7 +8,7 @@ import { CharacterStore, DragAndDrop, SelectedItem } from '~services';
 @Component({
   selector: 'app-equipment',
   templateUrl: './equipment.html',
-  styleUrls: ['./equipment.scss'],
+  styleUrls: ['./equipment.css'],
   imports: [Card, ItemIcon, CdkDropList]
 })
 export class Equipment {

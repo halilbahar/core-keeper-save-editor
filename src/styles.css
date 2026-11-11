@@ -1,10 +1,10 @@
+@import '@angular/cdk/overlay-prebuilt.css';
+
+@import './variables.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import '@angular/cdk/overlay-prebuilt.css';
-
-@import './variables.scss';
 
 @font-face {
   font-family: 'default';

@@ -7,7 +7,7 @@ import { Component, input } from '@angular/core';
     '[class.maxed]': 'maxed()'
   },
   templateUrl: './skill-tile.html',
-  styleUrls: ['./skill-tile.scss']
+  styleUrls: ['./skill-tile.css']
 })
 export class SkillTile {
   readonly selected = input(false);

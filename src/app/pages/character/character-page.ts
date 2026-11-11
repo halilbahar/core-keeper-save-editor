@@ -8,7 +8,7 @@ import { CharacterStore } from '~services';
 @Component({
   selector: 'app-character',
   templateUrl: './character-page.html',
-  styleUrls: ['./character-page.scss'],
+  styleUrls: ['./character-page.css'],
   imports: [Card, FormsModule]
 })
 export class CharacterPage {

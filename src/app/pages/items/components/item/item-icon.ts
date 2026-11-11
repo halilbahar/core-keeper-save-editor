@@ -22,7 +22,7 @@ export interface ItemOptions {
     '[style]': 'style()'
   },
   templateUrl: './item-icon.html',
-  styleUrls: ['./item-icon.scss'],
+  styleUrls: ['./item-icon.css'],
   imports: [CdkDrag, ItemTooltipTrigger]
 })
 export class ItemIcon {

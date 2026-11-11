@@ -6,7 +6,7 @@ import { Card } from '~components/card/card';
 @Component({
   selector: 'app-about',
   templateUrl: './about.html',
-  styleUrls: ['./about.scss'],
+  styleUrls: ['./about.css'],
   imports: [Card]
 })
 export class About {

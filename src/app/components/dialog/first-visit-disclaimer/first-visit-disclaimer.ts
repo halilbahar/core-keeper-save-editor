@@ -6,7 +6,7 @@ import { DialogRef } from '~services';
 @Component({
   selector: 'app-first-visit-disclaimer',
   templateUrl: './first-visit-disclaimer.html',
-  styleUrls: ['./first-visit-disclaimer.scss'],
+  styleUrls: ['./first-visit-disclaimer.css'],
   imports: [Card]
 })
 export class FirstVisitDisclaimer {

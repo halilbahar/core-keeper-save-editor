@@ -8,7 +8,7 @@ import { Tab } from './tab/tab';
 @Component({
   selector: 'app-tab-group',
   templateUrl: './tab-group.html',
-  styleUrls: ['./tab-group.scss']
+  styleUrls: ['./tab-group.css']
 })
 export class TabGroup {
   private characterService = inject(CharacterStore);

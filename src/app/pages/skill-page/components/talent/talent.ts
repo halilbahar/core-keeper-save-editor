@@ -12,7 +12,7 @@ type TalentOptions = { skillId: number; points: number; index: number; blocked: 
     '(click)': 'onClick()'
   },
   templateUrl: './talent.html',
-  styleUrls: ['./talent.scss'],
+  styleUrls: ['./talent.css'],
   imports: [TalentTooltipTrigger]
 })
 export class Talent {

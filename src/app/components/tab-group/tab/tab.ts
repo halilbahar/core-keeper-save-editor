@@ -7,7 +7,7 @@ import { Component, input, model } from '@angular/core';
     '[class.hidden]': '!active()'
   },
   templateUrl: './tab.html',
-  styleUrls: ['./tab.scss']
+  styleUrls: ['./tab.css']
 })
 export class Tab {
   readonly navItemTitle = input<string>();

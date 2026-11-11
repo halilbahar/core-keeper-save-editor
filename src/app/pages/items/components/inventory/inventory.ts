@@ -10,7 +10,7 @@ import { CharacterStore, DragAndDrop, SelectedItem } from '~services';
 @Component({
   selector: 'app-inventory',
   templateUrl: './inventory.html',
-  styleUrls: ['./inventory.scss'],
+  styleUrls: ['./inventory.css'],
   host: { '(document:keydown)': 'onKeydown($event)' },
   imports: [Card, NgTemplateOutlet, ItemIcon, CdkDropList, InventoryView]
 })

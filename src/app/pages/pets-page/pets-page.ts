@@ -51,7 +51,7 @@ interface PetListEntry {
 @Component({
   selector: 'app-pets-page',
   templateUrl: './pets-page.html',
-  styleUrls: ['./pets-page.scss'],
+  styleUrls: ['./pets-page.css'],
   imports: [Card, ItemIcon, LevelStepper, TalentTooltipTrigger]
 })
 export class PetsPage {

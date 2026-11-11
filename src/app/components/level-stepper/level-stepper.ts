@@ -4,7 +4,7 @@ import { Component, input, output } from '@angular/core';
 @Component({
   selector: 'app-level-stepper',
   templateUrl: './level-stepper.html',
-  styleUrls: ['./level-stepper.scss']
+  styleUrls: ['./level-stepper.css']
 })
 export class LevelStepper {
   readonly value = input(0);

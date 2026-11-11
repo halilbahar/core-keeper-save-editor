@@ -7,7 +7,7 @@ import { CharacterStore } from '~services';
 @Component({
   selector: 'app-debug',
   templateUrl: './debug.html',
-  styleUrls: ['./debug.scss'],
+  styleUrls: ['./debug.css'],
   imports: [Card, AsyncPipe, JsonPipe]
 })
 export class Debug {

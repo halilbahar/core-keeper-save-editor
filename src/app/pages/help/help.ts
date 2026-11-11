@@ -5,7 +5,7 @@ import { Card } from '~components/card/card';
 @Component({
   selector: 'app-help',
   templateUrl: './help.html',
-  styleUrls: ['./help.scss'],
+  styleUrls: ['./help.css'],
   imports: [Card]
 })
 export class Help {}

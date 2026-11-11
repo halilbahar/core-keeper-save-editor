@@ -106,7 +106,7 @@
   img {
     @apply max-h-full max-w-full;
     image-rendering: pixelated;
-    // Sprites are 11 to 23 px, scale them up while keeping the pixels sharp
+    /* Sprites are 11 to 23 px, scale them up while keeping the pixels sharp */
     height: 3rem;
     object-fit: contain;
   }
