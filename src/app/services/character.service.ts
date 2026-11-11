@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { PetData } from '~data';
@@ -11,9 +11,7 @@ import DefaultCharacter from '../../assets/default_character.json';
 
 const PET_SLOT_INDEX = 83;
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class CharacterService {
   $character: BehaviorSubject<Character> = new BehaviorSubject(null);
   $index: BehaviorSubject<number> = new BehaviorSubject(null);

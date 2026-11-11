@@ -1,11 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
 import { TalentData as TalentDataJson } from '~data';
 import { TalentData } from '~models';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class TalentDataService {
   readonly skillTrees = TalentDataJson as unknown as { [key: number]: TalentData[] };
 

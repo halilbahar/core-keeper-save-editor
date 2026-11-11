@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { ItemData as ItemDataJson } from '~data';
 import { ItemRarity } from '~enums';
@@ -6,9 +6,7 @@ import { ItemData, ItemDetail, SetBonus } from '~models';
 
 import { ConditionDataService } from './condition-data.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class ItemDataService {
   private conditionDataService = inject(ConditionDataService);
 

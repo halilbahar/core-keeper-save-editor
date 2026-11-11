@@ -5,7 +5,7 @@ import {
   CdkDragExit,
   CdkDropList
 } from '@angular/cdk/drag-drop';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { ItemCategories } from '~enums';
@@ -14,9 +14,7 @@ import { InventorySlot, ItemData } from '~models';
 import { CharacterService } from './character.service';
 import { ItemDataService } from './item-data.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class DragNDropService {
   private itemDataService = inject(ItemDataService);
   private characterService = inject(CharacterService);

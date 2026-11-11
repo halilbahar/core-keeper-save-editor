@@ -1,11 +1,9 @@
 import { ComponentType, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Injectable, Injector, inject } from '@angular/core';
+import { Injector, inject, Service } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class DialogService {
   private overlay = inject(Overlay);
   private injector = inject(Injector);

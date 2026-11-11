@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { SetBonusDetail } from '~models';
 
@@ -6,9 +6,7 @@ import { CharacterService } from './character.service';
 import { ConditionDataService } from './condition-data.service';
 import { ItemDataService } from './item-data.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class ItemSetService {
   private itemDataService = inject(ItemDataService);
   private characterService = inject(CharacterService);

@@ -1,11 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
 import { ConditionData as ConditionDataJson } from '~data';
 import { ConditionWhenEquipped } from '~models';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class ConditionDataService {
   readonly conditionLabels = ConditionDataJson as {
     [key: string]: { description: string; isUnique: boolean };
