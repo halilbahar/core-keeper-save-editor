@@ -8,7 +8,9 @@ describe('TalentComponent', () => {
   let component: TalentComponent;
 
   beforeEach(() => {
-    component = new TalentComponent(TestBed.inject(TalentDataService));
+    component = TestBed.runInInjectionContext(
+      () => new TalentComponent(TestBed.inject(TalentDataService))
+    );
   });
 
   it('loads the talent data for the options', () => {

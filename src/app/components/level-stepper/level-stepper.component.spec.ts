@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+
 import { LevelStepperComponent } from './level-stepper.component';
 
 describe('LevelStepperComponent', () => {
@@ -5,7 +7,7 @@ describe('LevelStepperComponent', () => {
   let emitted: number[];
 
   beforeEach(() => {
-    stepper = new LevelStepperComponent();
+    stepper = TestBed.runInInjectionContext(() => new LevelStepperComponent());
     emitted = [];
     stepper.valueChange.subscribe(v => emitted.push(v));
   });

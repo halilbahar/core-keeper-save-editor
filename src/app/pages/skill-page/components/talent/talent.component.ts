@@ -1,11 +1,10 @@
 import {
   Component,
-  EventEmitter,
   HostBinding,
   HostListener,
   Input,
-  Output,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  output
 } from '@angular/core';
 
 import {
@@ -30,7 +29,9 @@ export class TalentComponent {
 
   talent: TalentData;
   @HostBinding('style') style: string;
-  @Output() talentIncreased = new EventEmitter<{ index: number }>();
+  readonly talentIncreased = output<{
+    index: number;
+  }>();
 
   constructor(public talentDataService: TalentDataService) {}
 

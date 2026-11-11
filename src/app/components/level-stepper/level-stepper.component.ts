@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, output } from '@angular/core';
 
 /** Number input with minus and plus buttons. Emits the new value, clamped to min and max. */
 @Component({
@@ -11,7 +11,7 @@ export class LevelStepperComponent {
   @Input() value = 0;
   @Input() min = 0;
   @Input() max = 100;
-  @Output() valueChange = new EventEmitter<number>();
+  readonly valueChange = output<number>();
 
   step(delta: number): void {
     this.set(this.value + delta);
