@@ -61,7 +61,12 @@ describe('pet logic', () => {
   });
 
   it('computes effect values', () => {
-    const talent = { conditionId: 1, value: 300, buffValue: 30, multiplierOverrides: { '1228': 0.5 } };
+    const talent = {
+      conditionId: 1,
+      value: 300,
+      buffValue: 30,
+      multiplierOverrides: { '1228': 0.5 }
+    };
     expect(talentEffectValue(talent, 'Melee', 1222)).toBe(300);
     expect(talentEffectValue(talent, 'Buff', 1231)).toBe(30);
     expect(talentEffectValue(talent, 'Buff', 1228)).toBe(15);

@@ -5,6 +5,7 @@ import { Directive, ElementRef, HostListener, Input } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import {
+  PetTalentTooltipOptions,
   TalenTooltipOptions,
   TalentTooltipComponent
 } from '~components/talent-tooltip/talent-tooltip.component';
@@ -15,7 +16,7 @@ import {
   standalone: false
 })
 export class TalentTooltipDirective {
-  private _appTalentTooltip: TalenTooltipOptions;
+  private _appTalentTooltip: TalenTooltipOptions | PetTalentTooltipOptions;
 
   private overlayRef: OverlayRef;
 
@@ -53,7 +54,7 @@ export class TalentTooltipDirective {
     this.destory();
   }
 
-  @Input() set appTalentTooltip(value: TalenTooltipOptions) {
+  @Input() set appTalentTooltip(value: TalenTooltipOptions | PetTalentTooltipOptions) {
     this._appTalentTooltip = value;
     if (this.componentInstance) {
       this.componentInstance.options = value;

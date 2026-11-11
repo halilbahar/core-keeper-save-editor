@@ -24,6 +24,7 @@ import { InventoryComponent } from './pages/items/components/inventory/inventory
 import { ItemComponent } from './pages/items/components/item/item.component';
 import { ItemBrowserComponent } from './pages/items/components/item-browser/item-browser.component';
 import { ItemDetailComponent } from './pages/items/components/item-detail/item-detail.component';
+import { PetInfoComponent } from './pages/items/components/pet-info/pet-info.component';
 import { ItemsComponent } from './pages/items/items.page.component';
 import { SkillComponent } from './pages/skill-page/components/skill/skill.component';
 import { SkillListComponent } from './pages/skill-page/components/skill-list/skill-list.component';
@@ -49,6 +50,7 @@ import { InventoryPipe } from './pipes/inventory.pipe';
     SkillPageComponent,
     CharacterComponent,
     ItemDetailComponent,
+    PetInfoComponent,
     TalentComponent,
     TalentTreeComponent,
     SkillListComponent,
