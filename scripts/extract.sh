@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exports ./game into ./dump/CoreKeeper with AssetRipper (headless), then clears the stale parse caches.
 # AssetRipper is fetched into ./.tools on first run (Free edition, Linux/macOS).
-# Usage: ./extract.sh
+# Usage: ./extract.sh   (FORCE=1 ./extract.sh to re-export unchanged game files)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -30,6 +30,14 @@ if [ ! -x "$BIN" ]; then
   chmod +x "$BIN"
 fi
 
+# Skip the export when the game files are unchanged since the last one (FORCE=1 overrides).
+STAMP="$PWD/dump/.game.sha256"
+GAME_SHA=$(find game -type f -not -path 'game/.DepotDownloader/*' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+if [ -z "${FORCE:-}" ] && [ -d "$OUT" ] && [ "$(cat "$STAMP" 2>/dev/null)" = "$GAME_SHA" ]; then
+  echo "Game files unchanged, dump is up to date (FORCE=1 to re-export)"
+  exit 0
+fi
+
 "$BIN" --headless --port "$PORT" >/dev/null 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null || true' EXIT
@@ -45,4 +53,5 @@ curl -fs -X POST "localhost:$PORT/Export/UnityProject" --data-urlencode "path=$O
 
 # Parsed pickles of the previous dump would mask the new one.
 rm -rf .cache
+echo "$GAME_SHA" > "$STAMP"
 echo "Exported to $OUT"
