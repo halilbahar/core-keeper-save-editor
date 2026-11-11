@@ -1,1 +1,1 @@
-export * from './item-tooltip.directive';
+export * from './item-tooltip-trigger';

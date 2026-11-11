@@ -4,14 +4,14 @@ import { enableProdMode, provideZoneChangeDetection, importProvidersFrom } from 
 import { FormsModule } from '@angular/forms';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 
-import { AppComponent } from './app/app.component';
+import { App } from './app/app';
 import { environment } from './environments/environment';
 
 if (environment.production) {
   enableProdMode();
 }
 
-bootstrapApplication(AppComponent, {
+bootstrapApplication(App, {
   providers: [
     provideZoneChangeDetection(),
     importProvidersFrom(BrowserModule, FormsModule, OverlayModule, DragDropModule)
