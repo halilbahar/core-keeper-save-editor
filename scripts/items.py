@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+import hashlib
+import inspect
 import json
 import logging
 import math
@@ -18,9 +20,12 @@ from util import get_translations
 
 
 def get_objectinfo_monobehaviour() -> [dict]:
-    objectinfo_monobehaviour = util.load_cache('objectinfo_monobehaviour')
-    if objectinfo_monobehaviour is not None:
-        return objectinfo_monobehaviour
+    # The cache holds this function's parse results, so it is only valid for this exact code (and for the dump,
+    # which extract.sh clears it for).
+    code_hash = hashlib.sha1(inspect.getsource(get_objectinfo_monobehaviour).encode()).hexdigest()
+    cached = util.load_cache('objectinfo_monobehaviour')
+    if isinstance(cached, dict) and cached.get('code') == code_hash:
+        return cached['data']
 
     logger = logging.getLogger('get_objectinfo_monobehaviour')
     # The PugDatabase prefab is empty nowadays, so every prefab that carries an objectInfo is a candidate.
@@ -102,7 +107,7 @@ def get_objectinfo_monobehaviour() -> [dict]:
 
         objectinfo_monobehaviour.append(prefab_objectinfo)
 
-    util.set_cache('objectinfo_monobehaviour', objectinfo_monobehaviour)
+    util.set_cache('objectinfo_monobehaviour', {'code': code_hash, 'data': objectinfo_monobehaviour})
     return objectinfo_monobehaviour
 
 

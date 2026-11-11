@@ -1,0 +1,387 @@
+{
+ "condition/description/156": {
+  "fingerprint": "ae9f56005dde",
+  "reason": "ours equals I2 translation Conditions/ChanceToApplyPoisonOnBlock verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/19": {
+  "fingerprint": "cc752e16efcb",
+  "reason": "ours equals I2 translation Conditions/LifeOnHit verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/193": {
+  "fingerprint": "5d8f1e450ae7",
+  "reason": "wiki id 193 is old condition name; game enum 193 is another condition. ours matches I2 text for current enum (ConditionsTable.asset)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/254": {
+  "fingerprint": "392f9f2e82d3",
+  "reason": "ours equals I2 translation Conditions/ChanceToPreserveBait verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/258": {
+  "fingerprint": "7f8c3572c981",
+  "reason": "wiki id 258 is old condition name; game enum 258 is another condition. ours matches I2 text for current enum (ConditionsTable.asset)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/269": {
+  "fingerprint": "e0b32cac7ee1",
+  "reason": "wiki id 269 is old condition name; game enum 269 is another condition. ours matches I2 text for current enum (ConditionsTable.asset)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/293": {
+  "fingerprint": "fb9e6fa3befb",
+  "reason": "ours equals I2 translation Conditions/GainMeleeDamageAsLongAsNotTakenDamage verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/307": {
+  "fingerprint": "9526b150a0f1",
+  "reason": "ours equals I2 translation Conditions/IncreasedExplosivesRadiusPercentage verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/311": {
+  "fingerprint": "bc2c0bdc35c9",
+  "reason": "wiki id 311 is old condition name; game enum 311 is another condition. ours matches I2 text for current enum (ConditionsTable.asset)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/336": {
+  "fingerprint": "80ce95ee7274",
+  "reason": "ours equals I2 translation Conditions/DrenchedInOil verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/338": {
+  "fingerprint": "c37a6afdb123",
+  "reason": "ours equals I2 translation Conditions/ApplyDrenchedInOil verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/347": {
+  "fingerprint": "8f1de0772933",
+  "reason": "ours equals I2 translation Conditions/GainSleepFromStandingStill verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/351": {
+  "fingerprint": "a552d57f7f21",
+  "reason": "ours equals I2 translation Conditions/IncreaseManaCostAndMagicDamagePercentage verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/357": {
+  "fingerprint": "f287d1f09b0e",
+  "reason": "ours equals I2 translation Conditions/TakeMoreDamageFromMinionsCurse verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/57": {
+  "fingerprint": "53f914d76c6a",
+  "reason": "ours equals I2 translation Conditions/IncreasedExplosivesDamage verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/description/76": {
+  "fingerprint": "939f9e1090eb",
+  "reason": "ours equals I2 translation Conditions/DamageIncreaseFromRunning verbatim; wiki is reworded/context-added text (no semantic conflict)",
+  "verdict": "wiki_stale"
+ },
+ "condition/isUnique/193": {
+  "fingerprint": "8201e4b8afed",
+  "reason": "ConditionsTable.asset Id 193 isUnique: 0 (ours false); wiki module id 193 = ChanceForOreOnMiningWall, id reassigned in game (enum 193=GardeningLevelAsArmorPercentage)",
+  "verdict": "wiki_stale"
+ },
+ "condition/isUnique/311": {
+  "fingerprint": "01da2800ec5c",
+  "reason": "ConditionsTable.asset Id 311 isUnique: 1 (IncreaseLegendaryMiningPickAoeOnHit, ours true); wiki id 311 is old ChanceToSpawnMinionOnExplosion, id reassigned",
+  "verdict": "wiki_stale"
+ },
+ "condition/missing_in_ours/234": {
+  "fingerprint": "7651bd4e1088",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/241": {
+  "fingerprint": "9ce11e3898d0",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/246": {
+  "fingerprint": "136d4e070497",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/247": {
+  "fingerprint": "757d5d42956e",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/248": {
+  "fingerprint": "ac197efe1d3a",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/250": {
+  "fingerprint": "750a3971959e",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/251": {
+  "fingerprint": "5e134bb58563",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/265": {
+  "fingerprint": "e32edf3fce04",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/276": {
+  "fingerprint": "ad5125d54877",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/281": {
+  "fingerprint": "465932d2fe0a",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/283": {
+  "fingerprint": "628e5224497f",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/288": {
+  "fingerprint": "8d1986044aad",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/308": {
+  "fingerprint": "3e5b348e8014",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/319": {
+  "fingerprint": "2d4be1580986",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_ours/322": {
+  "fingerprint": "2dfc043d3a94",
+  "reason": "ConditionsTable has it but no I2 translation Conditions/<name>; conditions.py skips untranslated",
+  "verdict": "intended"
+ },
+ "condition/missing_in_wiki/343": {
+  "fingerprint": "6495d3769b44",
+  "reason": "game enum+I2 translation exist (ConditionID 343); absent from wiki module (header 1.1.2.1)",
+  "verdict": "wiki_stale"
+ },
+ "condition/missing_in_wiki/361": {
+  "fingerprint": "ce22aa7dea10",
+  "reason": "game enum+I2 translation exist (ConditionID 361); absent from wiki module (header 1.1.2.1)",
+  "verdict": "wiki_stale"
+ },
+ "condition/missing_in_wiki/365": {
+  "fingerprint": "0b4e5667f094",
+  "reason": "game enum+I2 translation exist (ConditionID 365); absent from wiki module (header 1.1.2.1)",
+  "verdict": "wiki_stale"
+ },
+ "condition/missing_in_wiki/372": {
+  "fingerprint": "73d2e5693fae",
+  "reason": "game enum+I2 translation exist (ConditionID 372); absent from wiki module (header 1.1.2.1)",
+  "verdict": "wiki_stale"
+ },
+ "item/missing_in_ours/5526": {
+  "fingerprint": "4c4ccdd063d3",
+  "reason": "no I2 Items translation, icon fileID 0 so items.py skips it (boss hazard/placeable type 800)",
+  "verdict": "intended"
+ },
+ "item/missing_in_ours/5637": {
+  "fingerprint": "82d02a21236e",
+  "reason": "no I2 Items translation so items.py skips it (boss hazard/placeable type 800)",
+  "verdict": "intended"
+ },
+ "item/missing_in_ours/5851": {
+  "fingerprint": "5482b00a15b2",
+  "reason": "no I2 Items translation so items.py skips it (boss hazard/placeable type 800)",
+  "verdict": "intended"
+ },
+ "item/missing_in_ours/5927": {
+  "fingerprint": "c42325a728ee",
+  "reason": "no I2 Items translation, icon fileID 0 so items.py skips it (boss hazard/placeable type 800)",
+  "verdict": "intended"
+ },
+ "item/missing_in_ours/5984": {
+  "fingerprint": "c8f26dfab789",
+  "reason": "no I2 Items translation so items.py skips it (boss hazard/placeable type 800)",
+  "verdict": "intended"
+ },
+ "item/missing_in_ours/6506": {
+  "fingerprint": "529cff5bbb12",
+  "reason": "prefab icon fileID 0 so items.py drops it (has translation but no inventory icon)",
+  "verdict": "intended"
+ },
+ "item/missing_in_wiki/2405": {
+  "fingerprint": "5654ce2cfbbc",
+  "reason": "dump prefab InvisibleTrailerWallThinEntity.prefab + I2 translation exist; wiki lacks it (debug-ish placeable; candidate for blacklist)",
+  "verdict": "wiki_stale"
+ },
+ "item/missing_in_wiki/2406": {
+  "fingerprint": "aeb3ea8817a0",
+  "reason": "dump prefab InvisibleTrailerWallFullEntity.prefab + I2 translation exist; wiki lacks it (debug-ish placeable; candidate for blacklist)",
+  "verdict": "wiki_stale"
+ },
+ "item/name/194": {
+  "fingerprint": "aa4aad915010",
+  "reason": "I2 Items/ translation equals ours (typo/format naming on wiki)",
+  "verdict": "wiki_stale"
+ },
+ "item/name/5625": {
+  "fingerprint": "a9ae5cc4f25a",
+  "reason": "I2 Items/ translation equals ours (typo/format naming on wiki)",
+  "verdict": "wiki_stale"
+ },
+ "item/name/5821": {
+  "fingerprint": "94b226fc95e6",
+  "reason": "I2 Items/ translation equals ours (typo/format naming on wiki)",
+  "verdict": "wiki_stale"
+ },
+ "item/name/5822": {
+  "fingerprint": "57b5448865d8",
+  "reason": "I2 Items/ translation equals ours (typo/format naming on wiki)",
+  "verdict": "wiki_stale"
+ },
+ "item/name/5823": {
+  "fingerprint": "510b2cc91e47",
+  "reason": "I2 Items/ translation equals ours (typo/format naming on wiki)",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/3500": {
+  "fingerprint": "216cb2e12a8f",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/3501": {
+  "fingerprint": "355e0ce5ef7b",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/3502": {
+  "fingerprint": "26f5f93e0273",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/3503": {
+  "fingerprint": "c7a52d2ffeae",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/3504": {
+  "fingerprint": "32102dd9deb4",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9800": {
+  "fingerprint": "dcb0f1d3b14b",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9801": {
+  "fingerprint": "044df2720b8b",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9802": {
+  "fingerprint": "c4688839058e",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9803": {
+  "fingerprint": "864e9fcab8f8",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9804": {
+  "fingerprint": "1c2588d2a1ce",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9805": {
+  "fingerprint": "37ea067a4f4c",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9806": {
+  "fingerprint": "0a3ae7146787",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9807": {
+  "fingerprint": "c2c5e662b005",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9808": {
+  "fingerprint": "240399b2185d",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9809": {
+  "fingerprint": "7faae4be5ded",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9810": {
+  "fingerprint": "029979725419",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9811": {
+  "fingerprint": "899f7ead0797",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9812": {
+  "fingerprint": "67a19ebab4c8",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9813": {
+  "fingerprint": "9aac86a07135",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9814": {
+  "fingerprint": "1a40a93320f8",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9815": {
+  "fingerprint": "9886d19654e8",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9816": {
+  "fingerprint": "b5ca92cc5164",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9817": {
+  "fingerprint": "ea92d02f744b",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9818": {
+  "fingerprint": "2df0fd0d449a",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "item/stackable/9819": {
+  "fingerprint": "49b3334e7d95",
+  "reason": "prefab objectInfo isStackable: 1 (objectType 801 critter/bug) = ours; wiki says false",
+  "verdict": "wiki_stale"
+ },
+ "talent/name/0/5": {
+  "fingerprint": "378ca1315612",
+  "reason": "I2 SkillTalents/ExplosivesImprovement = \"Explosions engineer\" (ours); wiki uses older/other name",
+  "verdict": "wiki_stale"
+ },
+ "talent/name/7/5": {
+  "fingerprint": "e7ecbc027cda",
+  "reason": "I2 SkillTalents/ChanceToPreserveBait = \"Secure lures\" (ours); wiki uses older/other name",
+  "verdict": "wiki_stale"
+ }
+}

@@ -10,6 +10,9 @@
 
 === Pipeline
 
+After a game update `STEAM_USER=<steam name> ./update.sh` runs all of the steps below; each one skips itself when its input is unchanged.
+The steps one by one:
+
 [source,bash]
 ----
 ./setup.sh                              # venv + pip packages (once)
@@ -18,7 +21,7 @@ STEAM_USER=<steam name> ./download.sh   # Windows build -> game/
 ./decompile.sh                          # ILSpy: Pug*.dll -> C# in dump/src/ (hash-cached per DLL)
 venv/bin/python items.py && venv/bin/python conditions.py && venv/bin/python talents.py   # -> out/
 venv/bin/python deploy.py               # copy out/ into src/app/data and assets
-wiki/run.sh                             # cross-check against the wiki, see wiki/AGENT.md
+wiki/run.sh                             # cross-check against the wiki; open findings -> wiki/AGENT.md
 ----
 
 `setup.sh` is the source of truth for dependencies: `unityparser` has to be installed with `--no-deps`, so `pip install -r requirements.txt` does not work.

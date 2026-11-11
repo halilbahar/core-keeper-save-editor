@@ -7,6 +7,7 @@ Every finding has a stable key so reports can be diffed between runs. Nothing he
 """
 import argparse
 from collections import Counter
+import hashlib
 import json
 import os
 import re
@@ -79,7 +80,9 @@ def compare_items(ours: dict, oi: dict) -> list:
             continue  # not expected in the editor
         if i in blacklist.ITEM_BLACKLIST:
             continue  # dropped on purpose by items.py
-        f.append(dict(area='item', kind='missing_in_ours', key=str(i), wiki=w[i].get('name'), wiki_type=w[i].get('type')))
+        if not w[i].get('name'):
+            continue  # nameless wiki placeholder, not a real item
+        f.append(dict(area='item', kind='missing_in_ours', key=str(i), wiki=w[i]['name'], wiki_type=w[i].get('type')))
     for i in sorted(set(mine) & set(w)):
         m, x = mine[i], w[i]
         if x.get('name') and norm_text(m['name']) != norm_text(x['name']):
@@ -236,10 +239,43 @@ def compare_set_bonuses(ours: dict, sb: dict, ci: dict, oi: dict) -> list:
     return f
 
 
+TRIAGED = os.path.join(HERE, 'triaged.json')
+ACCEPTED_VERDICTS = ('wiki_stale', 'intended')  # `ours_wrong` and `unknown` always stay open
+
+
+def fingerprint(x: dict) -> str:
+    """Identity of a finding including its values: a triaged finding reopens when ours or the wiki changes."""
+    body = {k: v for k, v in x.items() if k not in ('new', 'triaged')}
+    return hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def finding_id(x: dict) -> str:
+    return '%s/%s/%s' % (x['area'], x['kind'], x['key'])
+
+
+def accept(findings: list, agent_file: str) -> int:
+    """Merge verdicts from an agent triage ([{area, kind, key, verdict, evidence}]) into triaged.json."""
+    triaged = json.load(open(TRIAGED)) if os.path.exists(TRIAGED) else {}
+    by_id = {finding_id(x): x for x in findings}
+    by_area_key = {(x['area'], x['key']): x for x in findings if x['kind'] == 'id_reassigned'}
+    n = 0
+    for v in json.load(open(agent_file)):
+        if v['verdict'] not in ACCEPTED_VERDICTS:
+            continue
+        x = by_id.get('%s/%s/%s' % (v['area'], v['kind'], v['key'])) or by_area_key.get((v['area'], v['key']))
+        if x is not None:
+            triaged[finding_id(x)] = {'fingerprint': fingerprint(x), 'verdict': v['verdict'], 'reason': v['evidence']}
+            n += 1
+    json.dump(triaged, open(TRIAGED, 'w'), indent=1, sort_keys=True)
+    return n
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--ours', default='../src/app/data')
     p.add_argument('--out', default=HERE, help='where report.json/report.md go')
+    p.add_argument('--accept', metavar='TRIAGE.json',
+                   help='record wiki_stale/intended verdicts of an agent triage in triaged.json (review the diff, commit it)')
     a = p.parse_args()
     load = lambda n: json.load(open(os.path.join(a.ours, n)))
     findings = (compare_items(load('item-data.json'), load_module('ObjectInfo/data'))
@@ -248,22 +284,32 @@ def main():
                                   load_module('ConditionInfo/data'))
                 + compare_set_bonuses(load('item-data.json')['setBonuses'], load_module('SetBonusInfo/data'),
                                       load_module('ConditionInfo/data'), load_module('ObjectInfo/data')))
+    if a.accept:
+        print('accepted %d verdicts into %s' % (accept(findings, a.accept), os.path.relpath(TRIAGED)))
     manifest = json.load(open(os.path.join(HERE, 'cache', 'manifest.json')))
-    # Mark findings that were not in the previous run, so an agent (or a human) only looks at what changed
+    triaged = json.load(open(TRIAGED)) if os.path.exists(TRIAGED) else {}
+    # `new`: not in the previous run. `triaged`: a human-reviewed verdict still matches this exact finding.
     prev_path = os.path.join(a.out, 'report.json')
     prev = set()
     if os.path.exists(prev_path):
         prev = {(x['area'], x['kind'], x['key']) for x in json.load(open(prev_path))['findings']}
     for x in findings:
         x['new'] = (x['area'], x['kind'], x['key']) not in prev
+        t = triaged.get(finding_id(x))
+        if t and t['fingerprint'] == fingerprint(x):
+            x['triaged'] = {'verdict': t['verdict'], 'reason': t['reason']}
     report = {'wiki_manifest': manifest, 'ours': os.path.abspath(a.ours), 'findings': findings}
     json.dump(report, open(os.path.join(a.out, 'report.json'), 'w'), indent=1)
 
+    open_ = [x for x in findings if 'triaged' not in x]
     counts = {}
-    for x in findings:
+    for x in open_:
         counts.setdefault((x['area'], x['kind']), []).append(x)
-    new = sum(x['new'] for x in findings)
-    lines = ['# Wiki vs ours', '', '%d findings, %d new since the previous run.' % (len(findings), new), '', 'Wiki data fetched %s.' % manifest.get('fetched_at'), '',
+    new = sum(x['new'] for x in open_)
+    lines = ['# Wiki vs ours', '',
+             '%d open findings (%d new since the previous run), %d already triaged (wiki/triaged.json).'
+             % (len(open_), new, len(findings) - len(open_)), '',
+             'Wiki data fetched %s.' % manifest.get('fetched_at'), '',
              '| area | kind | count |', '|---|---|---|']
     lines += ['| %s | %s | %d |' % (k[0], k[1], len(v)) for k, v in sorted(counts.items())]
     for k, v in sorted(counts.items()):
