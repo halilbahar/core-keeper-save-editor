@@ -19,12 +19,14 @@ describe('InventoryView', () => {
   });
 
   it.each([
-    [Bag.CavePouch, 25],
+    [Bag.CaveBag, 30],
+    [Bag.JuteBag, 30],
     [Bag.ExplorerBackpack, 30],
     [Bag.GhormsStomachBag, 32],
     [Bag.ScarletShellBackpack, 35],
     [Bag.MorphasBubbleBag, 40],
-    [Bag.OctarineBag, 40]
+    [Bag.OctarineBag, 40],
+    [Bag.ScholarBag, 40]
   ])('bag %s gives %s slots', (bag, size) => {
     const result = pipe.transform(inventory, bag);
     expect(result).toHaveLength(size);

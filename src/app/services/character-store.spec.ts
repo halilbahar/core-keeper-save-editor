@@ -83,6 +83,14 @@ describe('CharacterStore', () => {
       expect(character.skillTalentTreeDatas[0].points).toEqual([2, 0, 0, 0, 0, 0, 0]);
     });
 
+    it.each([Bag.JuteBag, Bag.ScholarBag])('recognizes bag %s in slot 58', bag => {
+      const service = create();
+      const character = service.$character.value;
+      character.inventory[58].objectID = bag;
+      service.setCharacter(character, 0);
+      expect(service.$bag.value).toBe(bag);
+    });
+
     it('derives the bag from slot 58, unknown items count as no bag', () => {
       const service = create();
       const character = service.$character.value;
@@ -99,12 +107,14 @@ describe('CharacterStore', () => {
   describe('getBagSize', () => {
     it.each([
       [Bag.None, 0],
-      [Bag.CavePouch, 5],
+      [Bag.CaveBag, 10],
+      [Bag.JuteBag, 10],
       [Bag.ExplorerBackpack, 10],
       [Bag.GhormsStomachBag, 12],
       [Bag.ScarletShellBackpack, 15],
       [Bag.MorphasBubbleBag, 20],
       [Bag.OctarineBag, 20],
+      [Bag.ScholarBag, 20],
       [999999 as Bag, 0]
     ])('bag %s has %s slots', (bag, size) => {
       expect(create().getBagSize(bag)).toBe(size);
@@ -167,8 +177,8 @@ describe('CharacterStore', () => {
 
     it('resets the bag when the bag slot is emptied', () => {
       const service = create();
-      service.$character.value.inventory[58].objectID = Bag.CavePouch;
-      service.$bag.next(Bag.CavePouch);
+      service.$character.value.inventory[58].objectID = Bag.CaveBag;
+      service.$bag.next(Bag.CaveBag);
       service.removeItemFromInventory(58);
       expect(service.$bag.value).toBe(Bag.None);
     });

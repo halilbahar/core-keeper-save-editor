@@ -234,13 +234,13 @@ describe('CookFood', () => {
     for (let i = 0; i < 30; i++) {
       inventory[i] = { objectID: 1, amount: 1, variation: 0, variationUpdateCount: 0 };
     }
-    store.$bag.next(Bag.CavePouch);
+    store.$bag.next(Bag.CaveBag);
     component.select(component.results()[0]);
 
     component.add();
 
     expect(inventory[30].objectID).not.toBe(0);
-    expect(inventory[35].objectID).toBe(0);
+    expect(inventory[40].objectID).toBe(0);
   });
 
   it('adds nothing without a selected dish', () => {

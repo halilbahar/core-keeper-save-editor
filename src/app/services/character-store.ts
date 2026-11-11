@@ -142,6 +142,7 @@ export class CharacterStore {
   }
 
   /**
+   * The game derives a bag's size from its item level (ExtraInventorySizeAuthoring.GetSizeFromLevel).
    * @param bag
    * @returns how many slot the given bag has.
    */
@@ -151,8 +152,8 @@ export class CharacterStore {
     }
 
     switch (bag) {
-      case Bag.CavePouch:
-        return 5;
+      case Bag.CaveBag:
+      case Bag.JuteBag:
       case Bag.ExplorerBackpack:
         return 10;
       case Bag.GhormsStomachBag:
@@ -161,6 +162,7 @@ export class CharacterStore {
         return 15;
       case Bag.MorphasBubbleBag:
       case Bag.OctarineBag:
+      case Bag.ScholarBag:
         return 20;
     }
   }
