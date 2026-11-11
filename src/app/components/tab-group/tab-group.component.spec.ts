@@ -1,5 +1,6 @@
-import { QueryList } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { CharacterService, DialogService, TabService } from '~services';
 
@@ -12,9 +13,6 @@ describe('TabGroupComponent', () => {
   let dialog: DialogService;
   let tabService: TabService;
 
-  const tab = (title: string, active = false) =>
-    ({ navItemTitle: () => title, active }) as unknown as TabComponent;
-
   beforeEach(() => {
     localStorage.clear();
     character = TestBed.inject(CharacterService);
@@ -24,24 +22,54 @@ describe('TabGroupComponent', () => {
   });
 
   describe('tabs', () => {
+    @Component({
+      imports: [TabGroupComponent, TabComponent],
+      template: `
+        <app-tab-group>
+          <app-tab navItemTitle="A" [active]="true" />
+          <app-tab navItemTitle="B" />
+        </app-tab-group>
+      `
+    })
+    class HostComponent {}
+
+    const render = () => {
+      const fixture = TestBed.createComponent(HostComponent);
+      fixture.detectChanges();
+      const tabGroup: TabGroupComponent = fixture.debugElement.query(
+        By.directive(TabGroupComponent)
+      ).componentInstance;
+      const [a, b] = tabGroup.tabs();
+      return { fixture, tabGroup, a, b };
+    };
+
     it('selecting a tab deactivates all others', () => {
-      const [a, b] = [tab('A', true), tab('B')];
-      group.tabs = [a, b] as unknown as QueryList<TabComponent>;
-      group.tabs.forEach = Array.prototype.forEach.bind([a, b]);
-      group.selectTab(b);
-      expect([a.active, b.active]).toEqual([false, true]);
+      const { tabGroup, a, b } = render();
+      expect([a.active(), b.active()]).toEqual([true, false]);
+      tabGroup.selectTab(b);
+      expect([a.active(), b.active()]).toEqual([false, true]);
     });
 
     it('opens a tab by title through the TabService and ignores unknown titles', () => {
-      const [a, b] = [tab('A', true), tab('B')];
-      const list = [a, b];
-      group.tabs = Object.assign(list, {
-        find: list.find.bind(list)
-      }) as unknown as QueryList<TabComponent>;
+      const { a, b } = render();
       tabService.$open.next('B');
-      expect(b.active).toBe(true);
+      expect(b.active()).toBe(true);
+      expect(a.active()).toBe(false);
       tabService.$open.next('Nope');
-      expect(b.active).toBe(true);
+      expect(b.active()).toBe(true);
+    });
+
+    it('shows only the active tab through its host classes', () => {
+      const { fixture, tabGroup, b } = render();
+      const hosts = fixture.debugElement
+        .queryAll(By.directive(TabComponent))
+        .map(d => d.nativeElement as HTMLElement);
+      expect(hosts[0].classList).toContain('block');
+      expect(hosts[1].classList).toContain('hidden');
+      tabGroup.selectTab(b);
+      fixture.detectChanges();
+      expect(hosts[0].classList).toContain('hidden');
+      expect(hosts[1].classList).toContain('block');
     });
   });
 

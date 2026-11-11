@@ -1,10 +1,4 @@
-import {
-  Component,
-  ContentChildren,
-  QueryList,
-  ChangeDetectionStrategy,
-  inject
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, contentChildren, inject } from '@angular/core';
 
 import { InaccessibleItemsComponent } from '~components/dialog/inaccessible-items/inaccessible-items.component';
 import { CharacterService, DialogService, TabService } from '~services';
@@ -21,13 +15,13 @@ export class TabGroupComponent {
   private characterService = inject(CharacterService);
   private dialogService = inject(DialogService);
 
-  @ContentChildren(TabComponent) tabs: QueryList<TabComponent>;
+  readonly tabs = contentChildren(TabComponent);
 
   constructor() {
     const tabService = inject(TabService);
 
     tabService.$open.subscribe(title => {
-      const tab = this.tabs?.find(t => t.navItemTitle() === title);
+      const tab = this.tabs().find(t => t.navItemTitle() === title);
       if (tab) {
         this.selectTab(tab);
       }
@@ -35,10 +29,8 @@ export class TabGroupComponent {
   }
 
   selectTab(tab: TabComponent): void {
-    this.tabs.forEach(t => {
-      t.active = false;
-    });
-    tab.active = true;
+    this.tabs().forEach(t => t.active.set(false));
+    tab.active.set(true);
   }
 
   /**

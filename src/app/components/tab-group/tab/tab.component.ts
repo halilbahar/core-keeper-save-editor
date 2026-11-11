@@ -1,29 +1,17 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, input } from '@angular/core';
-
-import { InventoryComponent } from '~pages/items/components/inventory/inventory.component';
+import { Component, ChangeDetectionStrategy, input, model } from '@angular/core';
 
 @Component({
   selector: 'app-tab',
   host: {
-    '[class]': 'classes'
+    '[class.block]': 'active()',
+    '[class.hidden]': '!active()'
   },
   templateUrl: './tab.component.html',
   styleUrls: ['./tab.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [InventoryComponent]
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class TabComponent {
-  private _active = false;
-
-  classes = 'hidden';
   readonly navItemTitle = input<string>();
-
-  @Input() set active(value: boolean) {
-    this._active = value;
-    this.classes = value ? 'block' : 'hidden';
-  }
-
-  get active(): boolean {
-    return this._active;
-  }
+  /** Whether this tab is shown. The tab group switches it, so it is a model. */
+  readonly active = model(false);
 }
