@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { Bag } from '~enums';
 import { CharacterStore, DialogRef, FoodCatalog, FoodRecipe } from '~services';
 
 import { CookFood, effectName } from './cook-food';
@@ -213,6 +214,33 @@ describe('CookFood', () => {
       variationUpdateCount: 0
     });
     expect(component.message()).toContain(`slot ${slot + 1}`);
+  });
+
+  it('does not use slots hidden by a missing bag', () => {
+    const inventory = store.$character.value.inventory;
+    for (let i = 0; i < 30; i++) {
+      inventory[i] = { objectID: 1, amount: 1, variation: 0, variationUpdateCount: 0 };
+    }
+    component.select(component.results()[0]);
+
+    component.add();
+
+    expect(component.message()).toBe('The inventory is full.');
+    expect(inventory.slice(30).every(s => s.objectID === 0)).toBe(true);
+  });
+
+  it('uses the slots of the equipped bag', () => {
+    const inventory = store.$character.value.inventory;
+    for (let i = 0; i < 30; i++) {
+      inventory[i] = { objectID: 1, amount: 1, variation: 0, variationUpdateCount: 0 };
+    }
+    store.$bag.next(Bag.CavePouch);
+    component.select(component.results()[0]);
+
+    component.add();
+
+    expect(inventory[30].objectID).not.toBe(0);
+    expect(inventory[35].objectID).toBe(0);
   });
 
   it('adds nothing without a selected dish', () => {

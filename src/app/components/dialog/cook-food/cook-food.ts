@@ -20,8 +20,8 @@ import {
 
 import { DishIcon } from './dish-icon';
 
-/** First slot of the inventory that is not part of the bag, and the number of them. */
-const INVENTORY_SLOTS = 50;
+/** Slots of the inventory without a bag, toolbar included; the equipped bag adds its own. */
+const BASE_INVENTORY_SLOTS = 30;
 /** Best matches shown at first and added by each "Show more". */
 const PAGE_SIZE = 12;
 /** The second bar every dish fills; it is no effect worth filtering by. */
@@ -295,7 +295,9 @@ export class CookFood {
       return;
     }
     const inventory = this.characterStore.$character.value.inventory;
-    const slot = inventory.findIndex((s, i) => i < INVENTORY_SLOTS && s.objectID === 0);
+    const usable =
+      BASE_INVENTORY_SLOTS + this.characterStore.getBagSize(this.characterStore.$bag.value);
+    const slot = inventory.findIndex((s, i) => i < usable && s.objectID === 0);
     if (slot === -1) {
       this.message.set('The inventory is full.');
       return;
