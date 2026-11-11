@@ -5,9 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { debounceTime, Subject } from 'rxjs';
 
 import { Card } from '~components/card/card';
+import { CookFood } from '~components/dialog/cook-food/cook-food';
 import { ItemCategoryData } from '~data';
 import { ItemIcon } from '~pages/items/components/item/item-icon';
-import { ItemCatalog } from '~services';
+import { Dialog, isCookedFoodId, ItemCatalog } from '~services';
 
 @Component({
   selector: 'app-item-browser',
@@ -17,6 +18,7 @@ import { ItemCatalog } from '~services';
 })
 export class ItemBrowser {
   private itemDataService = inject(ItemCatalog);
+  private dialog = inject(Dialog);
 
   private $modelChanged: Subject<string> = new Subject();
 
@@ -30,14 +32,19 @@ export class ItemBrowser {
     const term = this.filterTerm();
     const category = this.selectedCategory();
     const isANumber = !isNaN(Number(term));
-    return Object.values(this.itemDataService.items).map(itemData => {
-      // If the item is not from the selected category, hide it (-1 for excluding this mechanism)
-      const inCategory = category === -1 || category === itemData.objectType;
-      const matches =
-        itemData.name.toLowerCase().includes(term.toLowerCase()) ||
-        (isANumber && itemData.objectID === Number(term));
-      return { itemData, hide: !inCategory || !matches };
-    });
+    return (
+      Object.values(this.itemDataService.items)
+        // Cooked food is only made through the cook dialog
+        .filter(itemData => !isCookedFoodId(itemData.objectID))
+        .map(itemData => {
+          // If the item is not from the selected category, hide it (-1 for excluding this mechanism)
+          const inCategory = category === -1 || category === itemData.objectType;
+          const matches =
+            itemData.name.toLowerCase().includes(term.toLowerCase()) ||
+            (isANumber && itemData.objectID === Number(term));
+          return { itemData, hide: !inCategory || !matches };
+        })
+    );
   });
 
   /** Drop targets: inventory (0-49) and equipment (51-58). */
@@ -51,6 +58,11 @@ export class ItemBrowser {
     this.$modelChanged
       .pipe(debounceTime(150), takeUntilDestroyed())
       .subscribe(data => this.filterTerm.set(data));
+  }
+
+  /** Opens the dialog that cooks a dish from two ingredients. */
+  openCookFood(): void {
+    this.dialog.open(CookFood);
   }
 
   /**

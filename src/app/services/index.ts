@@ -10,3 +10,4 @@ export * from './condition-catalog';
 export * from './item-sets';
 export * from './tab-navigation';
 export * from './food-catalog';
+export * from './food-icon';

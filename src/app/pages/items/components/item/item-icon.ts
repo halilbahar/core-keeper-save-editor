@@ -1,15 +1,17 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
-import { Component, computed, input, inject } from '@angular/core';
+import { Component, computed, input, inject, resource } from '@angular/core';
 
 import { ItemTooltipTrigger } from '~directives/item-tooltip-trigger';
 import { ItemData } from '~models';
-import { ItemCatalog, SelectedItem } from '~services';
+import { FoodCatalog, FoodIcons, isCookedFoodId, ItemCatalog, SelectedItem } from '~services';
 
 export interface ItemOptions {
   scale?: number;
   objectID: number;
   amount?: number;
   skin?: number;
+  /** Saved variation; for cooked food it identifies the recipe the icon is recolored for. */
+  variation?: number;
   placeholder?: number;
   isSelected?: boolean;
 }
@@ -25,6 +27,8 @@ export interface ItemOptions {
 })
 export class ItemIcon {
   private itemDataService = inject(ItemCatalog);
+  private foodCatalog = inject(FoodCatalog);
+  private foodIcons = inject(FoodIcons);
   selectedItemService = inject(SelectedItem);
 
   readonly options = input.required<ItemOptions>();
@@ -45,6 +49,23 @@ export class ItemIcon {
     const { skin, objectID } = this.options();
     return skin == null ? null : `assets/pets/skins/${objectID}_${skin}.png`;
   });
+
+  /** Cooked food in the colors of its recipe; undefined until it is drawn or when not applicable. */
+  private readonly dishUrl = resource({
+    params: () => {
+      const { objectID, variation } = this.options();
+      return variation && isCookedFoodId(objectID) ? { objectID, variation } : undefined;
+    },
+    loader: async ({ params }) => {
+      const data = await this.foodCatalog.load();
+      const recipe = await this.foodCatalog.recipeByVariation(params.variation);
+      const version = recipe?.versions.find(v => v.objectID === params.objectID);
+      return recipe && version ? this.foodIcons.url(data, recipe, version) : undefined;
+    }
+  });
+
+  /** Image shown instead of the spritesheet icon. */
+  readonly customUrl = computed(() => this.skinUrl() ?? this.dishUrl.value() ?? null);
 
   /** Durability and the reinforcement above 100% as percentages, null when not applicable. */
   private readonly progress = computed(() => {

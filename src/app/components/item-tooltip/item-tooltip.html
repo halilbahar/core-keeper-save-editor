@@ -1,7 +1,7 @@
 @if (!this.isInvalidItem) {
   <div class="flex gap-1 items-center">
     <h3 [style.color]="this.itemDetail.rarityColor">
-      {{ this.itemDetail.name }}
+      {{ this.dish()?.name ?? this.itemDetail.name }}
     </h3>
     <span class="text-base text-gray-400">#{{ this.itemDetail.paddedObjectId }}</span>
   </div>
@@ -24,6 +24,12 @@
         <span [style.color]="'#00ff00'">{{ condition[2] }}</span>
       }
     </p>
+  }
+  @if (this.dish(); as dish) {
+    @for (effect of dish.effects; track $index) {
+      <p>{{ effect }}</p>
+    }
+    <p class="text-gray-400">{{ dish.ingredients }}</p>
   }
   @for (condition of this.setBonusDetail?.conditions; track condition) {
     <p [style.color]="condition.isHighlighted ? '#fdfb2c' : '#726b00'">

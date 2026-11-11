@@ -75,4 +75,39 @@ describe('generated game data', () => {
     expect(Object.keys(PetTalentData).length).toBeGreaterThan(0);
     expect(PetLevelData).toBeDefined();
   });
+
+  it('has cooked food recipes that only reference existing items and conditions', async () => {
+    // Lazy json, like the cook dialog loads it.
+    const food = (await import('./food-data.json')).default as any;
+    expect(food.recipes.length).toBeGreaterThan(0);
+    for (const [id, ingredient] of Object.entries<any>(food.ingredients)) {
+      expect(items[id], `ingredient ${id}`).toBeDefined();
+      expect(ingredient.colors.length, `ingredient ${id} colors`).toBe(4);
+    }
+    const variations = new Set<number>();
+    for (const recipe of food.recipes) {
+      expect(variations.has(recipe.variation), `duplicate variation ${recipe.variation}`).toBe(
+        false
+      );
+      variations.add(recipe.variation);
+      expect(food.ingredients[recipe.primary], `recipe ${recipe.variation} primary`).toBeDefined();
+      expect(
+        food.ingredients[recipe.secondary],
+        `recipe ${recipe.variation} secondary`
+      ).toBeDefined();
+      expect(recipe.versions.length).toBeGreaterThan(0);
+      for (const version of recipe.versions) {
+        expect(items[version.objectID], `dish ${version.objectID}`).toBeDefined();
+        expect(food.dishColors[version.objectID]?.length, `dish ${version.objectID} palette`).toBe(
+          8
+        );
+        for (const condition of version.conditions) {
+          expect(
+            conditions[condition.id],
+            `${version.name}: condition ${condition.id}`
+          ).toBeDefined();
+        }
+      }
+    }
+  }, 30_000);
 });

@@ -56,6 +56,8 @@ if __name__ == '__main__':
 
     if os.path.isdir('out/conditions'):
         copy_to_data('condition-data.json', 'conditions')
+        rmtree('../src/assets/conditions', ignore_errors=True)
+        copy_to_assets('icon', 'conditions', dst='conditions')
 
     if os.path.isdir('out/pets'):
         # One json per table, the icons next to the talent icons.
@@ -64,3 +66,7 @@ if __name__ == '__main__':
         rmtree('../src/assets/pets', ignore_errors=True)
         copy_to_assets('image', 'pets', dst='pets')
         copy_to_assets('skins', 'pets', dst='pets/skins')
+
+    if os.path.isdir('out/food'):
+        # Lazy-loaded by the cook dialog, so it stays out of data/index.ts.
+        copy_to_data('food-data.json', 'food')

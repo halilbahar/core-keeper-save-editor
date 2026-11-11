@@ -15,6 +15,9 @@ import { InventorySlot, ItemData } from '~models';
 import { CharacterStore } from './character-store';
 import { ItemCatalog } from './item-catalog';
 
+/** What an item dragged out of the browser carries. Cooked food adds the variation (its two ingredients). */
+export type DraggedItem = ItemData & { variation?: number };
+
 @Service()
 export class DragAndDrop {
   private itemDataService = inject(ItemCatalog);
@@ -43,7 +46,7 @@ export class DragAndDrop {
    * This mean when the old item-slot is not empty, the 2 items will swap places.
    * @param event CdkDragDrop Event
    */
-  onDrop(event: CdkDragDrop<InventorySlot, InventorySlot, ItemData>): void {
+  onDrop(event: CdkDragDrop<InventorySlot, InventorySlot, DraggedItem>): void {
     let objectID: number;
     let amount: number;
     let variation: number;
@@ -70,7 +73,7 @@ export class DragAndDrop {
       // If the item came from the item-browser, get the data from the item as ItemData
       objectID = event.item.data.objectID;
       amount = event.item.data.initialAmount;
-      variation = 0;
+      variation = event.item.data.variation ?? 0;
       variationUpdateCount = 0;
     }
 

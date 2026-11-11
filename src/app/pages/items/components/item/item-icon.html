@@ -6,14 +6,15 @@
     [cdkDragDisabled]="!this.drag()"
     [appItemTooltip]="{
       objectId: this.objectID(),
+      variation: this.options().variation,
       displayReinforcementBonus: this.isReinforced()
     }"
     [class.hidden]="this.hide()"
-    [class.skinned]="this.skinUrl()"
+    [class.skinned]="this.customUrl()"
     (cdkDragStarted)="this.selectedItemService.$selectedItem.next(-1)"
     style="--index:{{ this.itemData()?.iconIndex }}; --individual-scale: {{ this.scale() }};">
-    @if (this.skinUrl()) {
-      <img class="skin" [src]="this.skinUrl()" />
+    @if (this.customUrl()) {
+      <img class="skin" [src]="this.customUrl()" />
     }
     @if (this.amount() && !this.durabilityProgress() && this.itemData().isStackable === 1) {
       <div class="relative w-full h-full">
@@ -43,6 +44,7 @@
     (cdkDragStarted)="this.selectedItemService.$selectedItem.next(-1)"
     [appItemTooltip]="{
       objectId: this.objectID(),
+      variation: this.options().variation,
       displayReinforcementBonus: this.isReinforced()
     }"
     [class.hidden]="this.hide()"

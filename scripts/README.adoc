@@ -19,7 +19,7 @@ The steps one by one:
 STEAM_USER=<steam name> ./download.sh   # Windows build -> game/
 ./extract.sh                            # AssetRipper headless export -> dump/CoreKeeper/
 ./decompile.sh                          # ILSpy: Pug*.dll -> C# in dump/src/ (hash-cached per DLL)
-venv/bin/python items.py && venv/bin/python item_categories.py && venv/bin/python conditions.py && venv/bin/python talents.py && venv/bin/python pets.py   # -> out/
+venv/bin/python items.py && venv/bin/python item_categories.py && venv/bin/python conditions.py && venv/bin/python talents.py && venv/bin/python pets.py && venv/bin/python food.py   # -> out/
 venv/bin/python deploy.py               # copy out/ into src/app/data and assets
 wiki/run.sh                             # cross-check against the wiki; open findings -> wiki/AGENT.md
 ----
@@ -34,6 +34,12 @@ Parsed dump data is cached in `.cache/`; `extract.sh` clears it, delete it by ha
 They resolve guids, find prefabs by objectID, search the export, search and read the decompiled C# (`code`, `class`, `read`) and list enums and types of the game assemblies, so the dump does not need to be grepped by hand.
 
 The game is a Mono build: its assemblies contain the full IL, so `decompile.sh` gives readable source and no native decompiler (Ghidra, Il2CppDumper) is needed. `ilspycmd` is pinned to 10.1.1.8388 because 11.x ships only as a native binary that needs a newer glibc.
+
+=== Cooked food
+
+`food.py` derives every food the cooking pot can make (all ingredient pairs, about 3,100 recipes) into `out/food/food-data.json` plus a recoloured icon per recipe and rarity in `out/food/image/<dish objectID>/<variation>.png`.
+A cooked food is only its two ingredients, stored in the item's `variation` (`primary << 16 | secondary`); the dish comes from the primary ingredient, the icon is the dish's palette swapped for both ingredients' colors, and the effects are the dish's plus both ingredients' "when cooked" conditions.
+It is not part of `deploy.py` yet.
 
 === How it works
 
@@ -57,7 +63,7 @@ When they rebalance, use https://www.cheatengine.org/[Cheat Engine] to extract t
 === Conditions which are off of a factor of 10
 
 Nothing to maintain by hand any more: the game shows a condition divided by 10 when its `showDecimal` flag is set in `ConditionsTable.asset` (`ConditionUI.GetConditionValueString`, readable with `venv/bin/python ck.py code showDecimal --assembly Pug.Other`).
-link:./conditions.py[conditions.py] writes `{0:1}` for those conditions into the description and link:./talents.py[talents.py] sets `tenth` from the same flag.
+link:./conditions.py[conditions.py] also crops every condition's status icon (14x14) to `out/conditions/icon/<id>.png`, which deploy copies to `src/assets/conditions`. It writes `{0:1}` for those conditions into the description and link:./talents.py[talents.py] sets `tenth` from the same flag.
 
 === Items.py Warning
 

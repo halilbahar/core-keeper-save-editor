@@ -8,6 +8,7 @@ import { ItemTooltip } from '~components/item-tooltip/item-tooltip';
 
 interface ItemTooltipOptions {
   objectId: number;
+  variation?: number;
   displayReinforcementBonus: boolean;
 }
 
@@ -56,8 +57,9 @@ export class ItemTooltipTrigger implements OnDestroy {
 
     const portal = new ComponentPortal(ItemTooltip);
     const componentRef = this.overlayRef.attach(portal);
-    const { objectId, displayReinforcementBonus } = this.appItemTooltip();
+    const { objectId, variation, displayReinforcementBonus } = this.appItemTooltip();
     componentRef.setInput('objectId', objectId);
+    componentRef.setInput('variation', variation);
     componentRef.setInput('displayReinforcementBonus', displayReinforcementBonus);
   }
 

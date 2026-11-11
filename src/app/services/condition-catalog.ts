@@ -6,7 +6,7 @@ import { ConditionWhenEquipped } from '~models';
 @Service()
 export class ConditionCatalog {
   readonly conditionLabels = ConditionDataJson as {
-    [key: string]: { description: string; isUnique: boolean };
+    [key: string]: { description: string; isUnique: boolean; hasIcon?: boolean };
   };
 
   /**

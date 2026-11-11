@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ItemCatalog } from '~services';
+import { isCookedFoodId, ItemCatalog } from '~services';
 
 import { ItemBrowser } from './item-browser';
 
@@ -22,8 +22,11 @@ describe('ItemBrowser', () => {
     items = TestBed.inject(ItemCatalog);
   });
 
-  it('lists all items and the drop targets (inventory + equipment, not the bag slot)', () => {
-    expect(component.itemData()).toHaveLength(Object.keys(items.items).length);
+  it('lists all items except cooked food, and the drop targets (inventory + equipment, not the bag slot)', () => {
+    const cooked = Object.keys(items.items).filter(id => isCookedFoodId(+id));
+    expect(cooked.length).toBeGreaterThan(0);
+    expect(component.itemData()).toHaveLength(Object.keys(items.items).length - cooked.length);
+    expect(component.itemData().some(i => isCookedFoodId(i.itemData.objectID))).toBe(false);
     expect(component.inventory_ids).toHaveLength(58);
     expect(component.inventory_ids).toContain('inventory-51');
     expect(component.inventory_ids).not.toContain('inventory-50');

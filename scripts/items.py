@@ -91,19 +91,34 @@ def get_objectinfo_monobehaviour() -> [dict]:
         if len(monobehaviour_turns_into_food) > 1:
             logging.warning('Multiple TurnsIntoFood MonoBehaviour found in %s', prefab_path)
 
-        if len(monobehaviour_turns_into_food) > 0:
+        monobehaviour_cooked_food = prefab_doc.filter(class_names=('MonoBehaviour',), attributes=('rareVersion',))
+        if len(monobehaviour_turns_into_food) > 0 or len(monobehaviour_cooked_food) > 0:
             monobehaviour_values = prefab_doc.filter(class_names=('MonoBehaviour',), attributes=('Values',))
             if len(monobehaviour_values) > 1:
                 logging.warning('Multiple Values MonoBehaviour found in %s', prefab_path)
+            # What the item gives when consumed (conditionData raw, conditionDataWhenCooked inside the pot)
+            values = monobehaviour_values[0].Values if monobehaviour_values else []
 
-            prefab_objectinfo['ingredient'] = {
-                'brightColor': monobehaviour_turns_into_food[0].brightColor,
-                'brightestColor': monobehaviour_turns_into_food[0].brightestColor,
-                'darkColor': monobehaviour_turns_into_food[0].darkColor,
-                'darkestColor': monobehaviour_turns_into_food[0].darkestColor,
-                'turnsIntoFood': monobehaviour_turns_into_food[0].turnsIntoFood,
-                'values': monobehaviour_values[0].Values
-            }
+            if len(monobehaviour_turns_into_food) > 0:
+                prefab_objectinfo['ingredient'] = {
+                    'brightColor': monobehaviour_turns_into_food[0].brightColor,
+                    'brightestColor': monobehaviour_turns_into_food[0].brightestColor,
+                    'darkColor': monobehaviour_turns_into_food[0].darkColor,
+                    'darkestColor': monobehaviour_turns_into_food[0].darkestColor,
+                    'turnsIntoFood': monobehaviour_turns_into_food[0].turnsIntoFood,
+                    'ingredientType': monobehaviour_turns_into_food[0].ingredientType,
+                    'values': values
+                }
+            if len(monobehaviour_cooked_food) > 0:
+                cooked_food = monobehaviour_cooked_food[0]
+                prefab_objectinfo['cookedFood'] = {
+                    'rareVersion': cooked_food.rareVersion,
+                    'epicVersion': cooked_food.epicVersion,
+                    # Palette of the icon: ingredient 1 (primary) bright->dark, then ingredient 2
+                    'colors': [getattr(cooked_food, 'ingredient%d%sColor' % (n, shade))
+                               for n in (1, 2) for shade in ('Brightest', 'Bright', 'Dark', 'Darkest')],
+                    'values': values
+                }
 
         objectinfo_monobehaviour.append(prefab_objectinfo)
 
@@ -205,6 +220,83 @@ def get_set_bonuses():
     return set_bonuses
 
 
+def get_icon(objectinfo: dict, textures: dict) -> Image.Image | None:
+    """Crops the 16x16 icon of an objectInfo out of its texture; None if it cannot be resolved."""
+    logger = logging.getLogger('get_icon')
+    object_id = objectinfo['objectID']
+    icon_offset = objectinfo['iconOffset']
+    icon_offset_x = icon_offset['x']
+    icon_offset_y = icon_offset['y']
+    icon = objectinfo['icon']
+
+    # Get the texture file based on the icon object
+    texture = textures.get(icon['guid'])
+    if texture is None:
+        # AssetRipper 2.0 exports each sprite as its own asset pointing at a (atlas) texture
+        sprite = dump.read_sprite(icon['guid'])
+        if sprite is None:
+            logger.warning("Skipping %d: unresolved icon guid %s" % (object_id, icon['guid']))
+            return None
+        texture = {
+            'metadata': {'TextureImporter': {
+                'spritePixelsToUnits': sprite['pixels_per_unit'],
+                'spriteSheet': {'sprites': [{'internalID': icon['fileID'], 'rect': sprite['rect']}]}}},
+            'filepath': textures[sprite['texture_guid']]['filepath']}
+    # Loop over all the icons of the spritesheet and find the correct one
+    found_image = False
+    cropped_image = None
+    for sprite in texture['metadata']['TextureImporter']['spriteSheet']['sprites']:
+        if sprite['internalID'] == icon['fileID']:
+            found_image = True
+            rect = sprite['rect']
+            x = rect['x']
+            y = rect['y']
+            width = rect['width']
+            height = rect['height']
+            sprite_pixels_to_units = texture['metadata']['TextureImporter']['spritePixelsToUnits']
+            offset_x = icon_offset_x * sprite_pixels_to_units
+            offset_y = icon_offset_y * sprite_pixels_to_units
+
+            # The coordinate system of the games starts from bottem left,
+            # so we have to reverse the y
+            # The spritesheet is perfectly uniform with 16x16 icons
+            # The tool sprites (which is also used for animation) on the other hand are not
+            # We have found x / y values of 40, 50, ...
+            # But the width is still 16 pixel of that icon
+            # We just have to crop it right
+            # We need to width - 16 and split that in 2
+            # For example: 40 - 16 = 24. We make the crop 12 pixel in both directions smaller
+            # This would mean for cropped_x to add 12 and cropped_x2 to remove 12
+            # ------------------- cropped_y to add 12 and cropped_y2 to remove 12
+            # For perfect values of 16 the result will be 0 and the crop won't be effected
+            # For some objectInfo the iconOffset is set to something other than 0
+            # We need to apply this offset to center the icon. Just multiply the offset with the pixel ratio
+            # and apply it on
+            image = Image.open(texture['filepath'])
+            diff = (width - 16) / 2
+            cropped_x = x + diff
+            cropped_y = image.height - y - width + diff + offset_y
+            cropped_x2 = x + width - diff + offset_x
+            cropped_y2 = image.height - y - diff
+
+            area = (cropped_x, cropped_y, cropped_x2, cropped_y2)
+            cropped_image = image.crop(area)
+
+    # Edge case for texture files that are not spritesheets
+    if not found_image and cropped_image is None:
+        if object_id not in blacklist.TEXTURE_WHOLE_IMAGE_BLACKLIST:
+            logger.warning("Edge case: %d. Using whole image" % object_id)
+        found_image = True
+        image = Image.open(texture['filepath'])
+        cropped_image = image.crop((1, 0, 17, 16))
+
+    # If we found no image we skip this and don't add anything
+    if not found_image or cropped_image is None:
+        logger.warning("Skipping %d due to no image" % object_id)
+        return None
+    return cropped_image
+
+
 if __name__ == '__main__':
     logging.basicConfig()
     logger = logging.getLogger(__name__)
@@ -282,75 +374,8 @@ if __name__ == '__main__':
         if set_bonus_id is not None:
             single_data['setBonusId'] = set_bonus_id
 
-        icon = objectinfo['icon']
-        icon_offset = objectinfo['iconOffset']
-        icon_offset_x = icon_offset['x']
-        icon_offset_y = icon_offset['y']
-
-        # Get the texture file based on the icon object
-        texture = textures.get(icon['guid'])
-        if texture is None:
-            # AssetRipper 2.0 exports each sprite as its own asset pointing at a (atlas) texture
-            sprite = dump.read_sprite(icon['guid'])
-            if sprite is None:
-                logger.warning("Skipping %d: unresolved icon guid %s" % (object_id, icon['guid']))
-                continue
-            texture = {
-                'metadata': {'TextureImporter': {
-                    'spritePixelsToUnits': sprite['pixels_per_unit'],
-                    'spriteSheet': {'sprites': [{'internalID': icon['fileID'], 'rect': sprite['rect']}]}}},
-                'filepath': textures[sprite['texture_guid']]['filepath']}
-        # Loop over all the icons of the spritesheet and find the correct one
-        found_image = False
-        cropped_image = None
-        for sprite in texture['metadata']['TextureImporter']['spriteSheet']['sprites']:
-            if sprite['internalID'] == icon['fileID']:
-                found_image = True
-                rect = sprite['rect']
-                x = rect['x']
-                y = rect['y']
-                width = rect['width']
-                height = rect['height']
-                sprite_pixels_to_units = texture['metadata']['TextureImporter']['spritePixelsToUnits']
-                offset_x = icon_offset_x * sprite_pixels_to_units
-                offset_y = icon_offset_y * sprite_pixels_to_units
-
-                # The coordinate system of the games starts from bottem left,
-                # so we have to reverse the y
-                # The spritesheet is perfectly uniform with 16x16 icons
-                # The tool sprites (which is also used for animation) on the other hand are not
-                # We have found x / y values of 40, 50, ...
-                # But the width is still 16 pixel of that icon
-                # We just have to crop it right
-                # We need to width - 16 and split that in 2
-                # For example: 40 - 16 = 24. We make the crop 12 pixel in both directions smaller
-                # This would mean for cropped_x to add 12 and cropped_x2 to remove 12
-                # ------------------- cropped_y to add 12 and cropped_y2 to remove 12
-                # For perfect values of 16 the result will be 0 and the crop won't be effected
-                # For some objectInfo the iconOffset is set to something other than 0
-                # We need to apply this offset to center the icon. Just multiply the offset with the pixel ratio
-                # and apply it on
-                image = Image.open(texture['filepath'])
-                diff = (width - 16) / 2
-                cropped_x = x + diff
-                cropped_y = image.height - y - width + diff + offset_y
-                cropped_x2 = x + width - diff + offset_x
-                cropped_y2 = image.height - y - diff
-
-                area = (cropped_x, cropped_y, cropped_x2, cropped_y2)
-                cropped_image = image.crop(area)
-
-        # Edge case for texture files that are not spritesheets
-        if not found_image and cropped_image is None:
-            if object_id not in blacklist.TEXTURE_WHOLE_IMAGE_BLACKLIST:
-                logger.warning("Edge case: %d. Using whole image" % object_id)
-            found_image = True
-            image = Image.open(texture['filepath'])
-            cropped_image = image.crop((1, 0, 17, 16))
-
-        # If we found no image we skip this and don't add anything
-        if not found_image or cropped_image is None:
-            logger.warning("Skipping %d due to no image" % object_id)
+        cropped_image = get_icon(objectinfo, textures)
+        if cropped_image is None:
             continue
 
         # If there is already an entry with the given object_id we skip it and increment a number so we can later

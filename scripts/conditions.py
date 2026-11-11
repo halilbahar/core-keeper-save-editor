@@ -3,14 +3,30 @@
 import json
 import os
 
+from PIL import Image
 from unityparser import UnityDocument
 
 import logging
 
 import blacklist
+import dump
+import items
 import util
 
 logger = logging.getLogger(__name__)
+
+
+def get_icon(condition: dict, textures: dict):
+    """The status icon (a 14x14 sprite) of a condition; None if it has none."""
+    icon = condition['icon']
+    sprite = dump.read_sprite(icon['guid']) if icon.get('guid') else None
+    if sprite is None:
+        return None
+    rect = sprite['rect']
+    image = Image.open(textures[sprite['texture_guid']]['filepath'])
+    # Unity's origin is the bottom left corner
+    top = image.height - rect['y'] - rect['height']
+    return image.crop((rect['x'], top, rect['x'] + rect['width'], top + rect['height']))
 
 
 def get_condition_ids() -> dict:
@@ -42,6 +58,8 @@ if __name__ == '__main__':
     )
     mono_behaviour = condition_table_doc.data[0]
     condition_results = {}
+    textures = items.get_textures()
+    os.makedirs('out/conditions/icon', exist_ok=True)
 
     # Now that we have the ids -> text we can loop over the conditionsTable
     for conditions_category in mono_behaviour.conditionCategories:
@@ -65,10 +83,15 @@ if __name__ == '__main__':
             result = 1 if condition['showDecimal'] == 1 else 0
 
             condition_description = condition_description.replace("{0}", "{0:%d}" % result)
+            icon = get_icon(condition, textures)
+            if icon is not None:
+                icon.save('out/conditions/icon/%d.png' % condition_id)
             condition_results[condition_id] = {
                 'description': condition_description,
                 'isUnique': condition['isUnique'] == 1
             }
+            if icon is not None:
+                condition_results[condition_id]['hasIcon'] = True
 
     os.makedirs('out/conditions', exist_ok=True)
 

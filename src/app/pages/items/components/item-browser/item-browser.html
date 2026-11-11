@@ -14,18 +14,20 @@
       (ngModelChange)="this.onCategorySelect($event)">
       <option value="-1">all</option>
       @for (category of this.categories; track category) {
-        <option value="{{ category.id }}">{{ category.name }}</option>
+      <option value="{{ category.id }}">{{ category.name }}</option>
       }
     </select>
   </div>
 
+  <button class="w-full mb-4" (click)="this.openCookFood()">Cook food…</button>
+
   <div class="item-grid">
     @for (item of this.itemData(); track item) {
-      <app-item
-        cdkDropList
-        [cdkDropListConnectedTo]="this.inventory_ids"
-        [options]="{ objectID: item.itemData.objectID }"
-        [class.!hidden]="item.hide" />
+    <app-item
+      cdkDropList
+      [cdkDropListConnectedTo]="this.inventory_ids"
+      [options]="{ objectID: item.itemData.objectID }"
+      [class.!hidden]="item.hide" />
     }
   </div>
 </app-card>

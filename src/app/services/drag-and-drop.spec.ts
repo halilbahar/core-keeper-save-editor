@@ -68,6 +68,17 @@ describe('DragAndDrop', () => {
       expect(character.inventoryAuxData[83].data).not.toBe('');
     });
 
+    it('keeps the variation of a dragged item, e.g. cooked food', () => {
+      const item = { objectID: PET_ID, initialAmount: 3, variation: 107808365 };
+      service.onDrop(dropEvent('browser', 5, item));
+
+      expect(characterService.$character.value.inventory[5]).toMatchObject({
+        objectID: PET_ID,
+        amount: 3,
+        variation: 107808365
+      });
+    });
+
     it('updates the bag subject when the bag slot is involved, in both directions', () => {
       const inv = characterService.$character.value.inventory;
       inv[5] = { objectID: Bag.OctarineBag, amount: 1, variation: 0, variationUpdateCount: 0 };
