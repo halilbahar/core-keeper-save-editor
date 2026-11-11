@@ -10,6 +10,7 @@ cd "$(dirname "$0")"
 ./extract.sh
 ./decompile.sh
 venv/bin/python items.py
+venv/bin/python item_categories.py
 venv/bin/python conditions.py
 venv/bin/python talents.py
 venv/bin/python pets.py

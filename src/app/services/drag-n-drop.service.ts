@@ -27,7 +27,8 @@ export class DragNDropService {
     55: ItemCategories.Ring,
     56: ItemCategories.Ring,
     57: ItemCategories.Offhand,
-    58: ItemCategories.Bag
+    58: ItemCategories.Bag,
+    83: ItemCategories.Pet
   };
 
   $indexToHide: BehaviorSubject<number> = new BehaviorSubject(-1);

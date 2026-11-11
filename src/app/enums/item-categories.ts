@@ -17,6 +17,7 @@ export enum ItemCategories {
   PaintTool = 604,
   FishingRod = 605,
   PlaceablePrefab = 800,
+  Pet = 802,
   Creature = 900,
   Eatable = 1100,
   WaterCan = 1200,

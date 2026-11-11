@@ -32,6 +32,7 @@ if __name__ == '__main__':
     # Copy items
     if os.path.isdir('out/item'):
         copy_to_data('item-data.json', 'item')
+        copy_to_data('item-categories.json', 'item')
         copy_to_assets('item-spritesheet.png', 'item')
         # Replace variables
         with open('../src/variables.scss', 'r') as file:

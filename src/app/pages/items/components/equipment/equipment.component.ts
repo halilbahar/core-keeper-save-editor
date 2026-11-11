@@ -14,6 +14,8 @@ import { CharacterService, DragNDropService, SelectedItemService } from '~servic
 })
 export class EquipmentComponent implements OnInit {
   equipmentSlots: InventorySlot[];
+  petSlot: InventorySlot;
+  readonly petSlotIndex = 83;
   indexToHide: number = -1;
   indexToSelect: number = -1;
   placeholder = [0, 1, 2, 3, 4, 4, 5, 6];
@@ -25,9 +27,10 @@ export class EquipmentComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.characterService.$character
-      .pipe(untilDestroyed(this))
-      .subscribe(character => (this.equipmentSlots = character.inventory.slice(51, 58 + 1)));
+    this.characterService.$character.pipe(untilDestroyed(this)).subscribe(character => {
+      this.equipmentSlots = character.inventory.slice(51, 58 + 1);
+      this.petSlot = character.inventory[this.petSlotIndex];
+    });
 
     this.dragNDropService.$indexToHide
       .pipe(untilDestroyed(this))
