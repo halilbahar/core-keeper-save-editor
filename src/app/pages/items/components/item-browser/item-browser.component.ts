@@ -81,7 +81,7 @@ export class ItemBrowserComponent implements OnInit {
   filterItems() {
     for (const item of this.itemData) {
       const itemData = item.itemData;
-      const isANumber = isNaN(Number(this.filterTerm));
+      const isANumber = !isNaN(Number(this.filterTerm));
 
       // If the item is not from the selected categories, go to the next item
       if (this.selectedCategory !== -1 && this.selectedCategory !== item.itemData.objectType) {

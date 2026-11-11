@@ -100,6 +100,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "tsconfig.spec.json",
+            "setupFiles": ["src/test-setup.ts"],
             "runner": "vitest",
             "buildTarget": "::development"
           }

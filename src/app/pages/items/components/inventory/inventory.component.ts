@@ -67,7 +67,7 @@ export class InventoryComponent implements OnInit {
     // if there is any input-element that has focus we don't want to remove the item, since pressing Delete or Backspace would be intendet for editing the value of the input
     if (document.activeElement.tagName === 'INPUT') return;
 
-    if (this.indexToSelect !== -1) {
+    if (this.indexToSelect != null && this.indexToSelect !== -1) {
       this.characterService.removeItemFromInventory(this.indexToSelect);
       this.selectedItemService.setSelectedItem(-1);
     }

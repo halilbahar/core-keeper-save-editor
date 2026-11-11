@@ -27,6 +27,6 @@ export class ItemTooltipComponent implements OnInit {
   ngOnInit(): void {
     this.itemDetail = this.itemDataService.getItemDetail(this.objectId);
     this.isInvalidItem = this.itemDetail == null;
-    this.setBonusDetail = this.itemSetService.getSetBonusDetail(this.itemDetail.objectId);
+    this.setBonusDetail = this.itemSetService.getSetBonusDetail(this.objectId);
   }
 }

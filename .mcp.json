@@ -2,7 +2,17 @@
   "mcpServers": {
     "core-keeper-dump": {
       "command": "scripts/venv/bin/python",
-      "args": ["scripts/mcp_server.py"]
+      "args": [
+        "scripts/mcp_server.py"
+      ]
+    },
+    "angular-cli": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@angular/cli",
+        "mcp"
+      ]
     }
   }
 }
