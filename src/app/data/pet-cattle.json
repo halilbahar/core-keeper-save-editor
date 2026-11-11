@@ -1,0 +1,37 @@
+{
+ "1300": {
+  "mountObjectId": 3750,
+  "name": "Cow",
+  "text": "Moolin"
+ },
+ "1302": {
+  "mountObjectId": 3751,
+  "name": "Goat",
+  "text": "Bambuck"
+ },
+ "1303": {
+  "mountObjectId": 3752,
+  "name": "RolyPoly",
+  "text": "Strolly Poly"
+ },
+ "1307": {
+  "mountObjectId": 3753,
+  "name": "Turtle",
+  "text": "Kelple"
+ },
+ "1309": {
+  "mountObjectId": 3754,
+  "name": "Dodo",
+  "text": "Dodo"
+ },
+ "1311": {
+  "mountObjectId": 3755,
+  "name": "Camel",
+  "text": "Drohmble"
+ },
+ "1313": {
+  "mountObjectId": 3756,
+  "name": "Raptor",
+  "text": "Orex"
+ }
+}

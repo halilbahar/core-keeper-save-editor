@@ -1,0 +1,58 @@
+{
+ "3750": {
+  "alwaysAttackDestructible": false,
+  "damage": 10,
+  "defaultSaddleObjectId": 3680,
+  "name": "CowMount",
+  "speedMultiplier": 1.3,
+  "text": "Moolin Mount"
+ },
+ "3751": {
+  "alwaysAttackDestructible": false,
+  "damage": 10,
+  "defaultSaddleObjectId": 3680,
+  "name": "GoatMount",
+  "speedMultiplier": 1.3,
+  "text": "Bambuck Mount"
+ },
+ "3752": {
+  "alwaysAttackDestructible": false,
+  "damage": 10,
+  "defaultSaddleObjectId": 3680,
+  "name": "RolyPolyMount",
+  "speedMultiplier": 1.3,
+  "text": "Strolly Poly Mount"
+ },
+ "3753": {
+  "alwaysAttackDestructible": false,
+  "damage": 10,
+  "defaultSaddleObjectId": 3680,
+  "name": "TurtleMount",
+  "speedMultiplier": 1.3,
+  "text": "Kelple Mount"
+ },
+ "3754": {
+  "alwaysAttackDestructible": false,
+  "damage": 10,
+  "defaultSaddleObjectId": 3680,
+  "name": "DodoMount",
+  "speedMultiplier": 1.3,
+  "text": "Dodo Mount"
+ },
+ "3755": {
+  "alwaysAttackDestructible": false,
+  "damage": 10,
+  "defaultSaddleObjectId": 3680,
+  "name": "CamelMount",
+  "speedMultiplier": 1.3,
+  "text": "Drohmble Mount"
+ },
+ "3756": {
+  "alwaysAttackDestructible": false,
+  "damage": 10,
+  "defaultSaddleObjectId": 3680,
+  "name": "RaptorMount",
+  "speedMultiplier": 1.3,
+  "text": "Orex Mount"
+ }
+}

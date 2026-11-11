@@ -1,0 +1,12 @@
+{
+ "3680": {
+  "mountSpeedMultiplier": 0.95,
+  "name": "Saddle",
+  "text": "Saddle"
+ },
+ "3681": {
+  "mountSpeedMultiplier": 1.1,
+  "name": "ImprovedSaddle",
+  "text": "Racing Saddle"
+ }
+}
