@@ -4,46 +4,30 @@
 
 === Requirements
 
-* Python 3.8+
-* Python venv
-* https://github.com/AssetRipper/AssetRipper[AssetRipper]
-* A Steam account that owns Core Keeper (`download.sh` fetches https://github.com/SteamRE/DepotDownloader[DepotDownloader] itself)
+* Python 3.10+
+* A Steam account that owns Core Keeper
+* `curl`, `unzip`, `tar` (https://github.com/SteamRE/DepotDownloader[DepotDownloader] and https://github.com/AssetRipper/AssetRipper[AssetRipper] are fetched into `.tools/` by the scripts)
 
-Before extracting any data, `venv` needs to be initialized and the needed `pip-packages` needs to be installed.
-
-.Init venv and install pip packages
-[source,bash]
-----
-python3 -m venv ./venv
-pip install -r requirements.txt
-----
-
-Download the latest game files (Windows build) into `/game`:
+=== Pipeline
 
 [source,bash]
 ----
-STEAM_USER=<your steam name> ./download.sh
+./setup.sh                              # venv + pip packages (once)
+STEAM_USER=<steam name> ./download.sh   # Windows build -> game/
+./extract.sh                            # AssetRipper headless export -> dump/CoreKeeper/
+venv/bin/python items.py && venv/bin/python conditions.py && venv/bin/python talents.py   # -> out/
+venv/bin/python deploy.py               # copy out/ into src/app/data and assets
+wiki/run.sh                             # cross-check against the wiki, see wiki/AGENT.md
 ----
 
-To extract the assets we need to be on Windows (`AssetRipper` is cross-platform but does not extract everything on linux)
-Open `AssetRipper`, File > Open Folder > `/game`.
-Export > Export all Files into the `/dump` folder. This can be done in 2 steps if you execute this program in linux.
+`setup.sh` is the source of truth for dependencies: `unityparser` has to be installed with `--no-deps`, so `pip install -r requirements.txt` does not work.
 
-Now you can execute:
+Parsed dump data is cached in `.cache/`; `extract.sh` clears it, delete it by hand if you change the dump otherwise.
 
-[source,bash]
-----
-./items.py && ./conditions.py && ./talents.py
-----
+=== Querying the dump
 
-The extracted data should be in `/out`.
-
-To override the old data in the projects do:
-
-[source,bash]
-----
-./deploy.py
-----
+`ck.py` (CLI) and `mcp_server.py` (MCP server `core-keeper-dump`, registered in `../.mcp.json`) share `dump.py`.
+They resolve guids, find prefabs by objectID, search the export and list enums and types of the game assemblies, so the dump does not need to be grepped by hand.
 
 === How it works
 
