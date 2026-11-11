@@ -13,14 +13,19 @@ interface ItemTooltipOptions {
 
 @UntilDestroy()
 @Directive({
-  selector: '[appItemTooltip]'
+  selector: '[appItemTooltip]',
+  standalone: false
 })
 export class ItemTooltipDirective implements OnDestroy {
   @Input() appItemTooltip: ItemTooltipOptions;
 
   private overlayRef: OverlayRef;
 
-  constructor(private overlay: Overlay, private elementRef: ElementRef, cdkDrag: CdkDrag) {
+  constructor(
+    private overlay: Overlay,
+    private elementRef: ElementRef,
+    cdkDrag: CdkDrag
+  ) {
     // Listen to the on start event. When dragging starts, dispose this tooltip
     cdkDrag.started.pipe(untilDestroyed(this)).subscribe(_ => this.destory());
   }

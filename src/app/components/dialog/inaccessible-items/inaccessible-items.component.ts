@@ -1,11 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { DialogRef } from '~services';
 
 @Component({
   selector: 'app-inaccessible-items',
   templateUrl: './inaccessible-items.component.html',
-  styleUrls: ['./inaccessible-items.component.scss']
+  styleUrls: ['./inaccessible-items.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class InaccessibleItemsComponent {
   constructor(private dialogRef: DialogRef) {}

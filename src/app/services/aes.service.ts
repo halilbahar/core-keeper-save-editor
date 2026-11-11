@@ -91,7 +91,7 @@ export class AesService {
    * @param file save file
    * @returns byte array of the save file
    */
-  private readBytes(file: File): Promise<Uint8Array> {
+  private readBytes(file: File): Promise<Uint8Array<ArrayBuffer>> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsArrayBuffer(file);

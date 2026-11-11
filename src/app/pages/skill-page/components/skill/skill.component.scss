@@ -4,20 +4,20 @@
   --size: calc(12px * var(--factor));
   background-color: #704b27;
   border: 2px solid;
-  border-image: url('~src/assets/border/skills/skill_border_base.png') 2;
+  border-image: url('../../../../../assets/border/skills/skill_border_base.png') 2;
   border-image-width: 6px;
   border-image-outset: 2px;
   image-rendering: pixelated;
   @apply flex items-center;
 
   &.selected:not(.maxed) {
-    border-image: url('~src/assets/border/skills/skill_border_selected.png') 1;
+    border-image: url('../../../../../assets/border/skills/skill_border_selected.png') 1;
     border-image-width: 3.5px;
     border-image-outset: 2px;
   }
 
   &.maxed:not(.selected) {
-    border-image: url('~src/assets/border/skills/skill_border_maxed.png') 2;
+    border-image: url('../../../../../assets/border/skills/skill_border_maxed.png') 2;
     border-image-width: 6px;
     border-image-outset: 2px;
     background-color: #e2a12a;
@@ -25,7 +25,7 @@
 
   &.maxed {
     &.selected {
-      border-image: url('~src/assets/border/skills/skill_border_selected_maxed.png') 2;
+      border-image: url('../../../../../assets/border/skills/skill_border_selected_maxed.png') 2;
       border-image-width: 6px;
       border-image-outset: 2px;
       background-color: #e2a12a;
@@ -47,7 +47,7 @@
 }
 
 .skill-maxed-icon {
-  background-image: url('~src/assets/skill_maxed.png');
+  background-image: url('../../../../../assets/skill_maxed.png');
   background-size: cover;
   width: calc(9px * var(--factor));
   height: calc(9px * var(--factor));

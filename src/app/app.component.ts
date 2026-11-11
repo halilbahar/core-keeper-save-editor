@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FirstVisitDisclaimerComponent } from '~components/dialog/first-visit-disclaimer/first-visit-disclaimer.component';
 import { environment } from '~env';
@@ -8,7 +8,9 @@ import { DialogService } from './services/dialog.service';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AppComponent implements OnInit {
   prod = environment.production;

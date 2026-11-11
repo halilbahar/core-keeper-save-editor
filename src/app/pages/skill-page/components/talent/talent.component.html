@@ -7,4 +7,6 @@
     index: this.options.index,
     points: this.options.points
   }" />
-<span class="points" *ngIf="!this.options.blocked">{{ this.options.points }}</span>
+@if (!this.options.blocked) {
+  <span class="points">{{ this.options.points }}</span>
+}

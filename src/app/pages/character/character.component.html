@@ -20,7 +20,7 @@
     type="checkbox"
     [(ngModel)]="this.hasSoulsUnlocked"
     (change)="this.onEnableSoulsChange($event)" />
-  <ng-container *ngIf="this.hasSoulsUnlocked">
+  @if (this.hasSoulsUnlocked) {
     <label for="azeos-soul" class="soul-label col-span-2">
       <img src="assets/souls/azeos_{{ this.hasAzeosUnlocked ? 2 : 1 }}.png" alt="Soul of Azeos" />
       <span>Soul of Azeos</span>
@@ -31,7 +31,6 @@
         [(ngModel)]="this.hasAzeosUnlocked"
         (change)="this.onSoulsChange($event, 1)" />
     </label>
-
     <label for="omoroth-soul" class="soul-label col-span-2">
       <img
         src="assets/souls/omoroth_{{ this.hasOmorothUnlocked ? 2 : 1 }}.png"
@@ -44,7 +43,6 @@
         [(ngModel)]="this.hasOmorothUnlocked"
         (change)="this.onSoulsChange($event, 2)" />
     </label>
-
     <label for="scarab-soul" class="soul-label col-span-2">
       <img
         src="assets/souls/ra_akar_{{ this.hasScarabUnlocked ? 2 : 1 }}.png"
@@ -57,7 +55,7 @@
         [(ngModel)]="this.hasScarabUnlocked"
         (change)="this.onSoulsChange($event, 3)" />
     </label>
-  </ng-container>
+  }
   <div class="col-span-2">
     <button class="px-4 pb-2" (click)="this.resetCharacter()">Reset character</button>
   </div>

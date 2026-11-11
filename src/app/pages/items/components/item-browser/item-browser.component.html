@@ -13,18 +13,21 @@
       [ngModel]="this.selectedCategory"
       (ngModelChange)="this.onCategorySelect($event)">
       <option value="-1">all</option>
-      <option *ngFor="let category of this.categories" value="{{ category.id }}">
-        {{ category.name }}
-      </option>
+      @for (category of this.categories; track category) {
+        <option value="{{ category.id }}">
+          {{ category.name }}
+        </option>
+      }
     </select>
   </div>
 
   <div class="item-grid">
-    <app-item
-      cdkDropList
-      *ngFor="let item of this.itemData"
-      [cdkDropListConnectedTo]="this.inventory_ids"
-      [options]="{ objectID: item.itemData.objectID }"
-      [class.!hidden]="item.hide"></app-item>
+    @for (item of this.itemData; track item) {
+      <app-item
+        cdkDropList
+        [cdkDropListConnectedTo]="this.inventory_ids"
+        [options]="{ objectID: item.itemData.objectID }"
+        [class.!hidden]="item.hide"></app-item>
+    }
   </div>
 </app-card>

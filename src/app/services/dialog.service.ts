@@ -7,7 +7,10 @@ import { Observable, Subject } from 'rxjs';
   providedIn: 'root'
 })
 export class DialogService {
-  constructor(private overlay: Overlay, private injector: Injector) {}
+  constructor(
+    private overlay: Overlay,
+    private injector: Injector
+  ) {}
 
   open<T>(component: ComponentType<T>) {
     // Globally centered position strategy
