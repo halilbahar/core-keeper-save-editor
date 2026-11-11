@@ -79,10 +79,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "core-keeper-save-editor:build:production"
+              "buildTarget": "core-keeper-save-editor:build:production"
             },
             "development": {
-              "browserTarget": "core-keeper-save-editor:build:development"
+              "buildTarget": "core-keeper-save-editor:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -90,7 +90,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "core-keeper-save-editor:build"
+            "buildTarget": "core-keeper-save-editor:build"
           }
         },
         "test": {
