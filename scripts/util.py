@@ -1,13 +1,13 @@
 import logging
 import os
 import pickle
-import re
 from typing import TypedDict
 
+import dnfile
 from unityparser import UnityDocument
 
 CACHE_FOLDER = '.cache'
-ENUM_PATTERN = re.compile(r'(\w+) = (\d*)')
+GAME_ASSEMBLIES = 'dump/CoreKeeper/AuxiliaryFiles/GameAssemblies'
 os.makedirs(CACHE_FOLDER, exist_ok=True)
 
 logger = logging.getLogger('util')
@@ -56,14 +56,18 @@ def get_translations() -> [Translation]:
     return translations
 
 
-def get_enum(path) -> dict:
+def get_enum(assembly: str, name: str) -> dict:
+    """Reads the enum `name` from a game assembly (AssetRipper no longer decompiles them to .cs)."""
+    metadata = dnfile.dnPE(os.path.join(GAME_ASSEMBLIES, assembly)).net.mdtables
+    constants = {(c.Parent.table.name, c.Parent.row_index): c.Value for c in metadata.Constant}
+    enum_type = next(t for t in metadata.TypeDef if t.TypeName == name)
+
     result = {}
-    # Get all the object ids from the enum file with regex
-    with open(os.path.join(path)) as file:
-        for match in ENUM_PATTERN.finditer(file.read()):
-            enum_name = match.group(1)
-            enum_value = match.group(2)
-            result[int(enum_value)] = enum_name
+    for field in enum_type.FieldList:
+        if field.row.Name == 'value__':
+            continue
+        value = constants[('Field', field.row_index)].value
+        result[int.from_bytes(value, 'little', signed=True)] = str(field.row.Name)
 
     return result
 

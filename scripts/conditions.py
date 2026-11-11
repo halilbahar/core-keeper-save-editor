@@ -5,11 +5,15 @@ import os
 
 from unityparser import UnityDocument
 
+import logging
+
 import util
+
+logger = logging.getLogger(__name__)
 
 
 def get_condition_ids() -> dict:
-    return util.get_enum('dump/CoreKeeper/ExportedProject/Assets/MonoScript/Pug.Base/ConditionID.cs')
+    return util.get_enum('Pug.Base.dll', 'ConditionID')
 
 
 def effect_id_needs_to_be_divided(effect_id) -> bool:
@@ -50,7 +54,10 @@ if __name__ == '__main__':
         translation_value = translation['value']
         if term.startswith('Conditions/'):
             _, condition_name = term.split('/')
-            condition_id = condition_ids_enum[condition_name]
+            condition_id = condition_ids_enum.get(condition_name)
+            if condition_id is None:
+                logger.warning('No ConditionID for translation: %s' % condition_name)
+                continue
             condition_id_to_translation[condition_id] = translation_value
 
     condition_table_doc = UnityDocument.load_yaml(
@@ -69,10 +76,11 @@ if __name__ == '__main__':
                 continue
 
             id_to_use_same_desc = condition['useSameDescAsId']
-            if id_to_use_same_desc != 0:
-                condition_description = condition_id_to_translation[id_to_use_same_desc]
-            else:
-                condition_description = condition_id_to_translation[condition_id]
+            condition_description = condition_id_to_translation.get(
+                id_to_use_same_desc if id_to_use_same_desc != 0 else condition_id)
+            if condition_description is None:
+                logger.warning('No translation for condition %d, skipping' % condition_id)
+                continue
 
             # We will use result like in chmod with the binary numbers
             # x2 x1

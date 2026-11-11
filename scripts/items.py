@@ -12,6 +12,7 @@ from PIL import Image
 from unityparser import UnityDocument
 
 import blacklist
+import dump
 import util
 from util import get_translations
 
@@ -22,37 +23,12 @@ def get_objectinfo_monobehaviour() -> [dict]:
         return objectinfo_monobehaviour
 
     logger = logging.getLogger('get_objectinfo_monobehaviour')
-    # Get the PugDatabase and read all the prefabs (objects)
-    pug_database_doc = UnityDocument.load_yaml(
-        'dump/CoreKeeper/ExportedProject/Assets/PrefabInstance/PugDatabase.prefab'
-    )
-    pug_database_mono_behaviour = pug_database_doc.filter(class_names=('MonoBehaviour',))[0]
-    object_id_guids: [str] = []
-    for prefab in pug_database_mono_behaviour.prefabList:
-        object_id_guids.append(prefab['guid'])
-
-    # Now read all meta files and find the objects with the guid This happens by looping over all the meta files and
-    # check their content. Read it and compare it to left_object_id_guids, if the file contains any of the elements:
-    # Save the path to the file without the .meta part (e.g. Chest.prefab.meta -> Chest.prefab) Remove the guid from
-    # the left_object_id_guids We add a little check by looking for the left_object_id_guids length. If it is not 0,
-    # we didn't find an object, even though it is in the database
-    left_object_id_guids = object_id_guids.copy()
+    # The PugDatabase prefab is empty nowadays, so every prefab that carries an objectInfo is a candidate.
     prefab_paths: [str] = []
-
-    for prefab_meta_path in glob("dump/CoreKeeper/ExportedProject/Assets/PrefabInstance/*.meta"):
-        with open(prefab_meta_path) as file:
-            content = file.read()
-            for i, guid in enumerate(left_object_id_guids):
-                if guid in content:
-                    # Remove .meta with [:-5]
-                    prefab_paths.append(prefab_meta_path[:-5])
-                    del left_object_id_guids[i]
-                    break
-
-    if len(left_object_id_guids) > 0:
-        logger.warning(
-            f'len(left_object_id_guids) = %s. This means that files are missing / corrupted' % len(left_object_id_guids)
-        )
+    for prefab_path in glob('dump/CoreKeeper/ExportedProject/Assets/GameObject/*.prefab'):
+        with open(prefab_path) as file:
+            if 'objectInfo:' in file.read():
+                prefab_paths.append(prefab_path)
 
     objectinfo_monobehaviour = []
     # Now we know all the paths to the prefabs, itterate and parse over all items.
@@ -177,7 +153,7 @@ def get_item_translations():
 
 
 def get_object_ids() -> dict:
-    enum = util.get_enum('dump/CoreKeeper/ExportedProject/Assets/MonoScript/Pug.Base/ObjectID.cs')
+    enum = util.get_enum('Pug.Base.dll', 'ObjectID')
     # Edges cases for AmberLarva2 and GiantMushroom2
     enum[5502] = 'GiantMushroom'
     enum[5503] = 'AmberLarva'
@@ -290,7 +266,7 @@ if __name__ == '__main__':
 
         # Add damage if there is a 'damage' property
         cooldown = objectinfo.get('cooldown')
-        if cooldown is not None:
+        if isinstance(cooldown, (int, float)) and cooldown:
             single_data['cooldown'] = round(1 / cooldown, 2)
 
         # Add setBonusId if these items belongs to one
@@ -304,7 +280,18 @@ if __name__ == '__main__':
         icon_offset_y = icon_offset['y']
 
         # Get the texture file based on the icon object
-        texture = textures[icon['guid']]
+        texture = textures.get(icon['guid'])
+        if texture is None:
+            # AssetRipper 2.0 exports each sprite as its own asset pointing at a (atlas) texture
+            sprite = dump.read_sprite(icon['guid'])
+            if sprite is None:
+                logger.warning("Skipping %d: unresolved icon guid %s" % (object_id, icon['guid']))
+                continue
+            texture = {
+                'metadata': {'TextureImporter': {
+                    'spritePixelsToUnits': sprite['pixels_per_unit'],
+                    'spriteSheet': {'sprites': [{'internalID': icon['fileID'], 'rect': sprite['rect']}]}}},
+                'filepath': textures[sprite['texture_guid']]['filepath']}
         # Loop over all the icons of the spritesheet and find the correct one
         found_image = False
         cropped_image = None

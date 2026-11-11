@@ -7,6 +7,7 @@ import yaml
 from PIL import Image
 from unityparser import UnityDocument
 
+import dump
 import util
 
 divide_by_ten = [
@@ -18,26 +19,17 @@ divide_by_ten = [
     [1, 0, 0, 1, 0, 0, 1, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 1, 0, 1, 0, 1]
+    [0, 0, 0, 1, 0, 1, 0, 1],
+    # Magic, summoning, explosives: committed data has no divided conditions for these
+    [0] * 8,
+    [0] * 8,
+    [0] * 8,
 ]
 
 
 if __name__ == '__main__':
     translations = util.get_translations()
     skill_talent_name_to_translation = {}
-
-    talent_icons = {}
-    with open('./dump/CoreKeeper/ExportedProject/Assets/Texture2D/talent_icons.png.meta', 'r') as file:
-        metadata = yaml.safe_load(file)
-        for sprite in metadata['TextureImporter']['spriteSheet']['sprites']:
-            internal_id = sprite['internalID']
-            rect = sprite['rect']
-            x = rect['x']
-            y = rect['y']
-            talent_icons[internal_id] = {
-                'x': x,
-                'y': y
-            }
 
     # Find all the translations that start with SkillTalents/' After that split them:
     # 'SkillTalents/ChanceForExtraOre' is split into _ = 'SkillTalents' and condition_name = 'ChanceForExtraOre'.
@@ -52,8 +44,8 @@ if __name__ == '__main__':
     # Create out/talents folder if it does not exist
     os.makedirs('out/talents/image', exist_ok=True)
     talent_data = {}
-    # Init data with 9 arrays. We group the data by their skillID, so we access the talents by skill
-    for i in range(9):
+    # Init data with one array per skill. We group the data by their skillID, so we access the talents by skill
+    for i in range(len(divide_by_ten)):
         talent_data[i] = []
     icons_image = Image.open('./dump/CoreKeeper/ExportedProject/Assets/Texture2D/talent_icons.png')
 
@@ -75,8 +67,8 @@ if __name__ == '__main__':
                 'iconIndex': icon_index
             })
 
-            icon_id = talent['icon']['fileID']
-            icon_x_y = talent_icons[icon_id]
+            # AssetRipper 2.0 exports each sprite as its own asset; resolve it via its guid
+            icon_x_y = dump.read_sprite(talent['icon']['guid'])['rect']
             x = icon_x_y['x']
             y = icon_x_y['y']
 
