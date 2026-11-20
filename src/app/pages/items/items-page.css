@@ -1,5 +1,5 @@
 @reference '../../../styles.css';
 
 :host {
-  @apply flex gap-8 h-full;
+  @apply flex flex-col xl:flex-row gap-8 xl:h-full;
 }

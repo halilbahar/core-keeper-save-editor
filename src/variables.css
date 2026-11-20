@@ -4,3 +4,10 @@
   --spritesheet-width: 30480px;
   --spritesheet-scaled-size: calc(var(--spritesheet-icon-width) * var(--spritesheet-scale-factor));
 }
+
+/* Half-size icons on phones so the 10 column grids fit */
+@media (width < 40rem) {
+  :root {
+    --spritesheet-scale-factor: 1;
+  }
+}

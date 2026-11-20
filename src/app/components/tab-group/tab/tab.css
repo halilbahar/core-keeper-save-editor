@@ -1,6 +1,6 @@
 @reference '../../../../styles.css';
 
 :host {
-  @apply flex-1;
+  @apply flex-1 overflow-y-auto p-3 -m-3;
   min-height: 0;
 }

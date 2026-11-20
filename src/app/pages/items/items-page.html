@@ -1,16 +1,16 @@
-<app-item-browser class="shrink-0" />
-<div class="flex flex-col gap-8" style="flex: 0" cdkDropListGroup>
-  <div class="flex gap-8">
+<app-item-browser class="block shrink-0 h-[60dvh] xl:h-auto" />
+<div class="flex flex-col gap-8 xl:flex-[0]" cdkDropListGroup>
+  <div class="flex flex-col lg:flex-row gap-8">
     <app-inventory />
-    <div class="flex flex-col gap-8 self-start">
+    <div class="flex flex-col gap-8 lg:self-start">
       <app-equipment />
       <app-pouches />
     </div>
   </div>
-  <div class="flex gap-8 items-start">
+  <div class="flex flex-col sm:flex-row gap-8 items-start">
     <app-pet-info />
     <app-item-detail class="flex-1" />
   </div>
 </div>
 <!-- Take remaining space so the middle part does not grow -->
-<div class="flex-1"></div>
+<div class="hidden xl:block flex-1"></div>
