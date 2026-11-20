@@ -1,4 +1,4 @@
-<div class="flex flex-row gap-2 mb-8">
+<div class="flex flex-row gap-2 mb-4 sm:mb-8 overflow-x-auto">
   @for (tab of tabs(); track tab) {
     <div class="p-2 nav-item {{ tab.active() ? 'active' : '' }}" (click)="selectTab(tab)">
       <span>{{ tab.navItemTitle() }}</span>

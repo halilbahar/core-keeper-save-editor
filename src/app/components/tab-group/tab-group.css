@@ -1,11 +1,11 @@
 @reference '../../../styles.css';
 
 :host {
-  @apply p-6 block h-full flex flex-col;
+  @apply p-2 sm:p-6 block h-full flex flex-col;
 }
 
 .nav-item {
-  @apply border-b-2 border-transparent transition-all text-gray-300;
+  @apply border-b-2 border-transparent transition-all text-gray-300 shrink-0 whitespace-nowrap;
 
   span {
     @apply block transition-transform;

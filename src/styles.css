@@ -42,7 +42,7 @@
 
 html,
 body {
-  @apply h-screen w-screen text-white;
+  @apply h-dvh w-full text-white;
   font-family: 'default', sans-serif;
   cursor: url('assets/cursor.png'), auto;
   background-image: url('assets/background.jpeg');
