@@ -17,9 +17,15 @@ export class CharacterPage {
   readonly character = this.characterService.character;
   readonly isHardcore = linkedSignal(() => this.character().characterType === 1);
   readonly hasSoulsUnlocked = linkedSignal(() => this.character().hasUnlockedSouls);
-  readonly hasAzeosUnlocked = linkedSignal(() => this.hasSoul(1));
-  readonly hasOmorothUnlocked = linkedSignal(() => this.hasSoul(2));
-  readonly hasScarabUnlocked = linkedSignal(() => this.hasSoul(3));
+  readonly souls = [
+    { id: Soul.Azeos, name: 'Soul of Azeos', icon: 'azeos' },
+    { id: Soul.Omoroth, name: 'Soul of Omoroth', icon: 'omoroth' },
+    { id: Soul.Scarab, name: 'Soul of Ra-Akar', icon: 'ra_akar' },
+    { id: Soul.NatureHydra, name: 'Soul of the Nature Hydra', icon: 'hydra_nature' },
+    { id: Soul.SeaHydra, name: 'Soul of the Sea Hydra', icon: 'hydra_sea' },
+    { id: Soul.DesertHydra, name: 'Soul of the Desert Hydra', icon: 'hydra_desert' }
+  ];
+  readonly collectedSouls = linkedSignal(() => [...this.character().collectedSouls]);
   /** Slot shown to the user, which starts at 1 while the files start at 0. */
   readonly index = linkedSignal(() => this.characterService.index() + 1);
   readonly currentName = linkedSignal(() => {
@@ -33,10 +39,6 @@ export class CharacterPage {
     }
     return new TextDecoder('utf-8').decode(Uint8Array.from(encodedBytes));
   });
-
-  private hasSoul(id: number): boolean {
-    return this.character().collectedSouls.find(soulId => soulId === id) != null;
-  }
 
   /**
    * When a change event happens, we save the name in the character json.
@@ -101,10 +103,8 @@ export class CharacterPage {
     this.character().hasUnlockedSouls = target.checked;
     // Reset the souls when disabling souls generally
     if (!target.checked) {
-      this.hasAzeosUnlocked.set(false);
-      this.hasOmorothUnlocked.set(false);
-      this.hasScarabUnlocked.set(false);
       this.character().collectedSouls = [];
+      this.collectedSouls.set([]);
     }
 
     this.characterService.store();
@@ -134,6 +134,7 @@ export class CharacterPage {
         collectedSouls.splice(indexOfSoul, 1);
       }
     }
+    this.collectedSouls.set([...collectedSouls]);
 
     this.characterService.store();
   }

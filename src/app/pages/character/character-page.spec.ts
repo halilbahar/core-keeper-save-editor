@@ -97,16 +97,26 @@ describe('CharacterPage', () => {
 
       component.onSoulsChange(input({ checked: false }), Soul.Azeos);
       expect(character.collectedSouls).toEqual([Soul.Omoroth]);
+      expect(component.collectedSouls()).toEqual([Soul.Omoroth]);
+    });
+
+    it('stores the Hydra souls with the game ids 4 to 6', () => {
+      const character = service.$character.value;
+      character.collectedSouls = [];
+      component.onSoulsChange(input({ checked: true }), Soul.DesertHydra);
+      component.onSoulsChange(input({ checked: true }), Soul.NatureHydra);
+      component.onSoulsChange(input({ checked: true }), Soul.SeaHydra);
+      expect(character.collectedSouls).toEqual([4, 5, 6]);
     });
 
     it('disabling souls clears every collected soul', () => {
       const character = service.$character.value;
-      character.collectedSouls = [1, 2, 3];
-      component.hasAzeosUnlocked.set(true);
+      character.collectedSouls = [1, 2, 3, 4, 5, 6];
+      component.collectedSouls.set([1, 2, 3, 4, 5, 6]);
       component.onEnableSoulsChange(input({ checked: false }));
       expect(character.hasUnlockedSouls).toBe(false);
       expect(character.collectedSouls).toEqual([]);
-      expect(component.hasAzeosUnlocked()).toBe(false);
+      expect(component.collectedSouls()).toEqual([]);
     });
   });
 
