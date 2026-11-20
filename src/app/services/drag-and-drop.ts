@@ -7,12 +7,21 @@ import {
 } from '@angular/cdk/drag-drop';
 import { inject, Service } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, finalize, map, of } from 'rxjs';
 
+import { PouchOverflow } from '~components/dialog/pouch-overflow/pouch-overflow';
 import { ItemCategories } from '~enums';
 import { InventorySlot, ItemData } from '~models';
+import {
+  POUCH_SLOTS,
+  PouchPlan,
+  contentSlotAccepts,
+  pouchNumber,
+  pouchSlotOfContent
+} from '~pouches';
 
 import { CharacterStore } from './character-store';
+import { Dialog } from './dialog';
 import { ItemCatalog } from './item-catalog';
 
 /** What an item dragged out of the browser carries. Cooked food adds the variation (its two ingredients). */
@@ -22,6 +31,7 @@ export type DraggedItem = ItemData & { variation?: number };
 export class DragAndDrop {
   private itemDataService = inject(ItemCatalog);
   private characterService = inject(CharacterStore);
+  private dialog = inject(Dialog);
 
   private readonly regex = /inventory-(\d+)/;
   private readonly indexAllowedObjectTypes = {
@@ -33,7 +43,8 @@ export class DragAndDrop {
     56: ItemCategories.Ring,
     57: ItemCategories.Offhand,
     58: ItemCategories.Bag,
-    83: ItemCategories.Pet
+    83: ItemCategories.Pet,
+    ...Object.fromEntries(POUCH_SLOTS.map(slot => [slot, ItemCategories.Pouch]))
   };
 
   $indexToHide: BehaviorSubject<number> = new BehaviorSubject(-1);
@@ -44,9 +55,85 @@ export class DragAndDrop {
    * When the item is droped from the item-browser, a new copy is made.
    * When the item is dropped from another item-slot, the data gets swapped.
    * This mean when the old item-slot is not empty, the 2 items will swap places.
+   * Taking a pouch out of its slot (or swapping in another one) moves the contents that no longer fit into free
+   * main inventory slots; when there is no room for all of them the user has to confirm the loss first.
    * @param event CdkDragDrop Event
    */
   onDrop(event: CdkDragDrop<InventorySlot, InventorySlot, DraggedItem>): void {
+    if (this.confirming) {
+      return;
+    }
+    const plan = this.planPouches(event);
+    if (plan.deleted.length === 0) {
+      this.drop(event, plan);
+      return;
+    }
+    // Drop now (the contents of the displaced pouch stay visible), then ask; cancel puts everything back
+    const before = this.characterService.snapshot();
+    this.drop(event, { moves: [], deleted: [] });
+    this.confirmPouchPlan(plan).subscribe(confirmed => {
+      if (confirmed) {
+        this.characterService.applyPouchPlan(plan);
+        this.characterService.store();
+        this.characterService.notifyChanged();
+      } else {
+        this.characterService.restore(before);
+      }
+    });
+  }
+
+  /** True while the overflow dialog is open: nothing else may change the inventory meanwhile. */
+  confirming = false;
+
+  /** Asks before items are lost: emits true right away when the plan deletes nothing. */
+  confirmPouchPlan(plan: PouchPlan): Observable<boolean> {
+    if (plan.deleted.length === 0) {
+      return of(true);
+    }
+    this.confirming = true;
+    return this.dialog
+      .open(PouchOverflow, { moved: plan.moves.length, deleted: plan.deleted.length })
+      .afterClosed()
+      .pipe(
+        map(Boolean),
+        finalize(() => (this.confirming = false))
+      );
+  }
+
+  /** What dropping does to pouch contents, judged before anything is changed. */
+  private planPouches(event: CdkDragDrop<InventorySlot, InventorySlot, DraggedItem>): PouchPlan {
+    const fromSlot = event.previousContainer.id.startsWith('inventory');
+    const target = +event.container.id.match(this.regex)[1];
+    if (this.swapsPouches(event)) {
+      return { moves: [], deleted: [] }; // the contents travel with their pouch
+    }
+    const edits = [
+      {
+        slot: target,
+        objectID: fromSlot ? event.previousContainer.data.objectID : event.item.data.objectID
+      }
+    ];
+    if (fromSlot) {
+      edits.push({
+        slot: +event.previousContainer.id.match(this.regex)[1],
+        objectID: event.container.data.objectID
+      });
+    }
+    return this.characterService.planPouchChanges(edits);
+  }
+
+  private swapsPouches(event: CdkDragDrop<InventorySlot, InventorySlot, DraggedItem>): boolean {
+    return (
+      event.previousContainer.id.startsWith('inventory') &&
+      pouchNumber(+event.previousContainer.id.match(this.regex)[1]) >= 0 &&
+      pouchNumber(+event.container.id.match(this.regex)[1]) >= 0
+    );
+  }
+
+  private drop(
+    event: CdkDragDrop<InventorySlot, InventorySlot, DraggedItem>,
+    plan: PouchPlan
+  ): void {
     let objectID: number;
     let amount: number;
     let variation: number;
@@ -103,6 +190,15 @@ export class DragAndDrop {
       this.characterService.$bag.next(event.previousContainer.data.objectID);
     }
 
+    // Two pouches swapped: their contents go with them. Otherwise sort out what was in a pouch that left its slot
+    if (this.swapsPouches(event)) {
+      this.characterService.swapPouchContents(
+        +event.previousContainer.id.match(this.regex)[1],
+        targetSlot
+      );
+    }
+    this.characterService.applyPouchPlan(plan);
+
     // Update the local storage
     this.characterService.store();
     this.characterService.notifyChanged();
@@ -131,30 +227,18 @@ export class DragAndDrop {
   }
 
   /**
-   * Predicate whether the item can be dropped into the equipment item slots.
+   * Predicate whether the item can be dropped into the equipment item slots and the pouch slots.
    * This way only the correct items can be dropped.
    * For example: Only rings can be dropped into the ring item slots.
    */
   equipmentEnterPredicate(): (drag: CdkDrag, drop: CdkDropList) => boolean {
     return (drag: CdkDrag<{ objectID: number }>, drop: CdkDropList<InventorySlot>) => {
-      const id = drop.id;
-      const match = id.match(this.regex);
-      const index = parseInt(match[1]);
-      const itemData = this.itemDataService.getData(drag.data.objectID);
+      const index = parseInt(drop.id.match(this.regex)[1]);
       // If it is a item we can't display, it is not allowed to go in
-      if (itemData == null) {
+      if (this.itemDataService.getData(drag.data.objectID) == null) {
         return false;
       }
-      const itemObjectType = itemData.objectType;
-
-      // If we find an index which is in indexAllowedObjectTypes that means we are handling a equipment predicate.
-      // We check if it is the correct objectType
-      if (this.indexAllowedObjectTypes[index] != null) {
-        return this.indexAllowedObjectTypes[index] === itemObjectType;
-      }
-
-      // Else it is an item for the inventory
-      return true;
+      return this.canPlace(index, drag.data.objectID, this.sourceIndex(drag));
     };
   }
 
@@ -166,20 +250,66 @@ export class DragAndDrop {
    */
   InventoryEnterPredicate(): (drag: CdkDrag, drop: CdkDropList) => boolean {
     return (drag: CdkDrag<{ objectID: number }>, drop: CdkDropList<InventorySlot>) => {
-      // If the item comes from the item-browser (0 <= index <= 49), allow everything
-      const index = parseInt(drag.dropContainer.id.split('-')[1]);
-      if (0 <= index && index <= 49) return true;
-      // If we are here this means that the item being dragged is from the Equipment slots.
-      // We can instantly allow it if the itemslot is empty.
-      if (drop.data.objectID === 0) return true;
-
-      // Otherwise we need to see if they are allowed to swap
-
-      const draggingItemType = this.indexAllowedObjectTypes[index];
-      const dropItemData = this.itemDataService.getData(drop.data.objectID);
-
-      // If the types are the same, you are allowed to swap the items
-      return draggingItemType === dropItemData?.objectType;
+      const index = parseInt(drop.id.match(this.regex)[1]);
+      const source = this.sourceIndex(drag);
+      // Unchanged behaviour: items from the browser only go into empty inventory slots
+      if (source == null && drop.data.objectID !== 0) {
+        return false;
+      }
+      return this.canPlace(index, drag.data.objectID, source);
     };
+  }
+
+  /**
+   * Predicate for the content slots of the pouches: only items the equipped pouch accepts, and the item that would
+   * swap back into the source slot has to be accepted there too (pouch to pouch keeps both filters).
+   */
+  pouchContentEnterPredicate(): (drag: CdkDrag, drop: CdkDropList) => boolean {
+    return (drag: CdkDrag<{ objectID: number }>, drop: CdkDropList<InventorySlot>) => {
+      const index = parseInt(drop.id.match(this.regex)[1]);
+      if (this.itemDataService.getData(drag.data.objectID) == null) {
+        return false;
+      }
+      return this.canPlace(index, drag.data.objectID, this.sourceIndex(drag));
+    };
+  }
+
+  /** Inventory slot a drag started in, null when it comes from the item browser. */
+  private sourceIndex(drag: CdkDrag): number | null {
+    const match = drag.dropContainer?.id?.match(this.regex);
+    return match ? +match[1] : null;
+  }
+
+  /**
+   * Whether `objectID` may be put into slot `target`. `source` is the slot being dragged from: its item swaps into
+   * the source slot, so that one has to accept the displaced item too.
+   */
+  canPlace(target: number, objectID: number, source: number | null = null): boolean {
+    const inventory = this.characterService.$character.value.inventory;
+    if (!this.slotAccepts(target, objectID)) {
+      return false;
+    }
+    if (source != null && source !== target) {
+      const displaced = inventory[target]?.objectID ?? 0;
+      if (!this.slotAccepts(source, displaced)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** The slot's own rule: equipment slots take their category, pouch content slots follow the pouch's filter. */
+  private slotAccepts(slot: number, objectID: number): boolean {
+    if (objectID === 0) {
+      return true;
+    }
+    const required = this.indexAllowedObjectTypes[slot];
+    if (required != null) {
+      return this.itemDataService.getData(objectID)?.objectType === required;
+    }
+    if (pouchSlotOfContent(slot) != null) {
+      return contentSlotAccepts(this.characterService.$character.value.inventory, slot, objectID);
+    }
+    return true;
   }
 }

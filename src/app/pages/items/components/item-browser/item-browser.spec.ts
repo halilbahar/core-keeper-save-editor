@@ -27,8 +27,10 @@ describe('ItemBrowser', () => {
     expect(cooked.length).toBeGreaterThan(0);
     expect(component.itemData()).toHaveLength(Object.keys(items.items).length - cooked.length);
     expect(component.itemData().some(i => isCookedFoodId(i.itemData.objectID))).toBe(false);
-    expect(component.inventory_ids).toHaveLength(58);
+    expect(component.inventory_ids).toHaveLength(58 + 44); // + 4 pouches with 10 content slots each
     expect(component.inventory_ids).toContain('inventory-51');
+    expect(component.inventory_ids).toContain('inventory-86');
+    expect(component.inventory_ids).toContain('inventory-129');
     expect(component.inventory_ids).not.toContain('inventory-50');
   });
 

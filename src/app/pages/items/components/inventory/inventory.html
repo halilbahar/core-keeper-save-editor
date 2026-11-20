@@ -20,6 +20,26 @@
       }" />
   }
 </div>
+@for (row of this.pouchRows(); track row.slot) {
+  <div role="group" [attr.aria-label]="'Pouch ' + row.number" style="padding: 0 9px 9px">
+    <div class="pouch-label">Pouch {{ row.number }}</div>
+    <div class="item-grid">
+      @for (index of row.contents; track index) {
+        <ng-container
+          [ngTemplateOutlet]="item"
+          [ngTemplateOutletContext]="{
+            $implicit: {
+              i: index,
+              inventorySlot: this.inventorySlot(index),
+              inventory: true,
+              predicate: this.contentPredicate,
+              hint: row.hint
+            }
+          }" />
+      }
+    </div>
+  </div>
+}
 
 <ng-template #item let-options>
   <app-item
@@ -30,12 +50,16 @@
       amount: options.inventorySlot.amount,
       variation: options.inventorySlot.variation,
       skin: this.skins()[options.i],
-      isSelected: this.indexToSelect() === options.i
+      isSelected: this.indexToSelect() === options.i,
+      hint: options.hint?.tag,
+      background: options.hint?.color
     }"
     [hide]="this.indexToHide() === options.i"
     cdkDropList
     [cdkDropListData]="options.inventorySlot"
-    [cdkDropListEnterPredicate]="this.dragNDropService.InventoryEnterPredicate()"
+    [cdkDropListEnterPredicate]="
+      options.predicate ?? this.dragNDropService.InventoryEnterPredicate()
+    "
     (cdkDropListDropped)="this.dragNDropService.onDrop($event)"
     (cdkDropListEntered)="this.dragNDropService.onEnter($event)"
     (cdkDropListExited)="this.dragNDropService.onExit($event)"

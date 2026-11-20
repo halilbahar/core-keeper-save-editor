@@ -5,5 +5,6 @@ export enum EquipmentPlaceholder {
   PantsArmor = 3,
   Ring = 4,
   Offhand = 5,
-  Bag = 6
+  Bag = 6,
+  Pouch = 7
 }

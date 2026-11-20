@@ -21,6 +21,7 @@ STEAM_USER=<steam name> ./download.sh   # Windows build -> game/
 ./decompile.sh                          # ILSpy: Pug*.dll -> C# in dump/src/ (hash-cached per DLL)
 venv/bin/python items.py && venv/bin/python item_categories.py && venv/bin/python conditions.py && venv/bin/python talents.py && venv/bin/python pets.py && venv/bin/python food.py   # -> out/
 venv/bin/python bags.py   # warnings only
+venv/bin/python pouches.py
 venv/bin/python deploy.py               # copy out/ into src/app/data and assets
 wiki/run.sh                             # cross-check against the wiki; open findings -> wiki/AGENT.md
 ----
@@ -40,8 +41,10 @@ The game is a Mono build: its assemblies contain the full IL, so `decompile.sh` 
 
 `food.py` derives every food the cooking pot can make (all ingredient pairs, about 3,100 recipes) into `out/food/food-data.json` plus a recoloured icon per recipe and rarity in `out/food/image/<dish objectID>/<variation>.png`.
 `bags.py` writes nothing. It compares the bags in the dump with `src/app/enums/bag.ts` and `CharacterStore.getBagSize` and warns about every bag the app does not know or sizes that differ, because an unknown bag counts as no bag and hides its slots. It runs as part of `update.sh`; fix the enum and `getBagSize` (and their specs) when it warns.
+
 A cooked food is only its two ingredients, stored in the item's `variation` (`primary << 16 | secondary`); the dish comes from the primary ingredient, the icon is the dish's palette swapped for both ingredients' colors, and the effects are the dish's plus both ingredients' "when cooked" conditions.
 It is not part of `deploy.py` yet.
+`pouches.py` writes `out/pouches/pouch-data.json` (deploy.py copies it to `src/app/data/pouch-data.json`): the 18 pouches with their size and accepted category tags, and for every item of the app which of those tags it carries. Tags are decoded like `ObjectCategoryTagsCD.ConvertToList` (a list of 4-byte ints, positions in the `ObjectCategoryTag` enum). `data-integrity.spec.ts` checks the result.
 
 === How it works
 

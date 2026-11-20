@@ -47,12 +47,12 @@ describe('CharacterStore', () => {
   });
 
   describe('setCharacter', () => {
-    it('pads old saves so the pet slot (83) exists', () => {
+    it('pads old saves to the full 130 slots so the pet (83) and pouch slots exist', () => {
       const service = create();
       const character = service.$character.value;
       character.inventory.length = 60;
       service.setCharacter(character, 1);
-      expect(character.inventory.length).toBe(84);
+      expect(character.inventory.length).toBe(130);
       expect(character.inventory[83]).toEqual({
         objectID: 0,
         amount: 0,
@@ -181,6 +181,127 @@ describe('CharacterStore', () => {
       service.$bag.next(Bag.CaveBag);
       service.removeItemFromInventory(58);
       expect(service.$bag.value).toBe(Bag.None);
+    });
+  });
+  describe('pouches', () => {
+    const LARGE_SEED = 8459;
+    const slot = (objectID: number) => ({
+      objectID,
+      amount: 1,
+      variation: 0,
+      variationUpdateCount: 0
+    });
+
+    it('pads aux data and locked flags to 130 when the save has them, and leaves absent ones absent', () => {
+      const service = create();
+      const character = service.$character.value;
+      character.inventory.length = 100;
+      character.inventoryAuxData = [{ index: 0, data: 'x' }];
+      character.lockedObjects = [true];
+      service.setCharacter(character, 0);
+      expect(character.inventory).toHaveLength(130);
+      expect(character.inventoryAuxData).toHaveLength(130);
+      expect(character.inventoryAuxData[0].data).toBe('x');
+      expect(character.lockedObjects).toHaveLength(130);
+      expect(character.lockedObjects[0]).toBe(true);
+      expect(character.lockedObjects[129]).toBe(false);
+
+      delete character.lockedObjects;
+      service.setCharacter(character, 0);
+      expect(character.lockedObjects).toBeUndefined();
+    });
+
+    it('keeps locked flags with their items when slots swap', () => {
+      const service = create();
+      const character = service.$character.value;
+      character.lockedObjects = Array(130).fill(false);
+      character.lockedObjects[90] = true;
+      service.swapInventoryAux(90, 3);
+      expect(character.lockedObjects[3]).toBe(true);
+      expect(character.lockedObjects[90]).toBe(false);
+    });
+
+    it('removing a pouch moves its contents into free main inventory slots', () => {
+      const service = create();
+      const inv = service.$character.value.inventory;
+      inv[86] = slot(LARGE_SEED);
+      inv[87] = slot(5);
+      inv[96] = slot(6);
+      inv[97] = slot(LARGE_SEED);
+      inv[98] = slot(7);
+      // the default character has free slots at the front of the usable inventory
+      const free = inv.slice(0, 30).flatMap((s, i) => (s.objectID === 0 ? [i] : []));
+      expect(free.length).toBeGreaterThanOrEqual(2);
+
+      service.removeItemFromInventory(86);
+
+      expect(inv[86].objectID).toBe(0);
+      expect(inv[87].objectID).toBe(0);
+      expect(inv[96].objectID).toBe(0);
+      expect([inv[free[0]].objectID, inv[free[1]].objectID]).toEqual([5, 6]);
+      expect(inv[97].objectID).toBe(LARGE_SEED); // other pouches are untouched
+      expect(inv[98].objectID).toBe(7);
+    });
+
+    it('deletes the contents that have no room when a plan says so', () => {
+      const service = create();
+      const inv = service.$character.value.inventory;
+      for (let i = 0; i < 30; i++) {
+        inv[i] = slot(3);
+      }
+      inv[3] = slot(0);
+      inv[86] = slot(LARGE_SEED);
+      inv[87] = slot(5);
+      inv[88] = slot(6);
+
+      service.removeItemFromInventory(86);
+
+      expect(inv[3].objectID).toBe(5);
+      expect([inv[87].objectID, inv[88].objectID]).toEqual([0, 0]);
+      expect(inv.slice(0, 30).some(s => s.objectID === 6)).toBe(false);
+    });
+
+    it('knows the usable inventory size from the bag', () => {
+      const service = create();
+      service.$bag.next(Bag.None);
+      expect(service.usableInventorySize()).toBe(30);
+      service.$bag.next(Bag.OctarineBag);
+      expect(service.usableInventorySize()).toBe(50);
+    });
+
+    it('moves an item with its aux data and locked flag when a plan is applied', () => {
+      const service = create();
+      const character = service.$character.value;
+      character.inventoryAuxData = Array.from({ length: 130 }, () => ({ index: 0, data: '' }));
+      character.lockedObjects = Array(130).fill(false);
+      character.inventory[90] = { ...slot(5), amount: 4 };
+      character.inventoryAuxData[90].data = 'aux';
+      character.lockedObjects[90] = true;
+      character.inventory[95] = slot(6);
+      character.inventoryAuxData[95].data = 'gone';
+      character.lockedObjects[95] = true;
+
+      service.applyPouchPlan({ moves: [{ from: 90, to: 2 }], deleted: [95] });
+
+      expect(character.inventory[2]).toMatchObject({ objectID: 5, amount: 4 });
+      expect(character.inventory[90].objectID).toBe(0);
+      expect(character.inventoryAuxData[2].data).toBe('aux');
+      expect(character.lockedObjects[2]).toBe(true);
+      expect(character.inventoryAuxData[90].data).toBe('');
+      expect(character.lockedObjects[90]).toBe(false);
+      expect(character.inventory[95].objectID).toBe(0);
+      expect(character.inventoryAuxData[95].data).toBe('');
+      expect(character.lockedObjects[95]).toBe(false);
+    });
+
+    it('removing a pouch content item leaves the pouch', () => {
+      const service = create();
+      const inv = service.$character.value.inventory;
+      inv[86] = slot(LARGE_SEED);
+      inv[87] = slot(5);
+      service.removeItemFromInventory(87);
+      expect(inv[86].objectID).toBe(LARGE_SEED);
+      expect(inv[87].objectID).toBe(0);
     });
   });
 });

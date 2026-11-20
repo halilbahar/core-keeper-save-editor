@@ -1,14 +1,17 @@
 import { ComponentType, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Injector, inject, Service } from '@angular/core';
+import { InjectionToken, Injector, inject, Service } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
+
+/** What `Dialog.open` was given as `data`, for dialogs that show something. */
+export const DIALOG_DATA = new InjectionToken<unknown>('DIALOG_DATA');
 
 @Service()
 export class Dialog {
   private overlay = inject(Overlay);
   private injector = inject(Injector);
 
-  open<T>(component: ComponentType<T>) {
+  open<T>(component: ComponentType<T>, data?: unknown) {
     // Globally centered position strategy
     const positionStrategy = this.overlay
       .position()
@@ -26,7 +29,10 @@ export class Dialog {
     const dialogRef = new DialogRef(overlayRef);
     const injector = Injector.create({
       parent: this.injector,
-      providers: [{ provide: DialogRef, useValue: dialogRef }]
+      providers: [
+        { provide: DialogRef, useValue: dialogRef },
+        { provide: DIALOG_DATA, useValue: data }
+      ]
     });
 
     // Attach component portal to the overlay

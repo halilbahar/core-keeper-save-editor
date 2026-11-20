@@ -1,0 +1,15 @@
+<app-card class="w-1/2">
+  <p>
+    There is not enough free room in your inventory for everything in the pouch.
+    @if (this.data.moved > 0) {
+      {{ this.data.moved }} of the items will move to free inventory slots and
+    }
+    {{ this.data.deleted }} {{ this.data.deleted === 1 ? 'item' : 'items' }} will be deleted.
+  </p>
+  <div class="flex justify-end gap-6">
+    <button (click)="this.cancel()">Cancel</button>
+    <button (click)="this.confirm()">
+      Delete {{ this.data.deleted === 1 ? 'item' : 'items' }}
+    </button>
+  </div>
+</app-card>

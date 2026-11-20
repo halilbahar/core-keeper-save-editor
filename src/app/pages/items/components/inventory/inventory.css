@@ -5,3 +5,7 @@
 .item-shadow {
   box-shadow: 0px 1px 5px 0px rgb(0, 0, 0, 75);
 }
+
+.pouch-label {
+  @apply mb-1 text-xs opacity-70;
+}

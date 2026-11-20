@@ -15,6 +15,8 @@ export interface Character {
   activatedCrystals: [];
   inventory: InventorySlot[];
   inventoryAuxData?: { index: number; data: string }[];
+  /** One flag per inventory slot, like the aux data. */
+  lockedObjects?: boolean[];
   conditionsList: Condition[];
   hasUnlockedSouls: boolean;
   coinAmount: number;
