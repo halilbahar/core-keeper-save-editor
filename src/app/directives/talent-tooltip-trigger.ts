@@ -1,7 +1,6 @@
 import { OverlayRef, Overlay } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { ComponentRef, Directive, ElementRef, effect, inject, input } from '@angular/core';
-import { UntilDestroy } from '@ngneat/until-destroy';
 
 import {
   PetTalentTooltipOptions,
@@ -9,7 +8,6 @@ import {
   TalentTooltip
 } from '~components/talent-tooltip/talent-tooltip';
 
-@UntilDestroy()
 @Directive({
   selector: '[appTalentTooltip]',
   host: {

@@ -12,16 +12,12 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/animations": "^22.2.5",
     "@angular/cdk": "^22.2.7",
     "@angular/common": "^22.2.5",
     "@angular/compiler": "^22.2.5",
     "@angular/core": "^22.2.5",
     "@angular/forms": "^22.2.5",
     "@angular/platform-browser": "^22.2.5",
-    "@angular/platform-browser-dynamic": "^22.2.5",
-    "@angular/router": "^22.2.5",
-    "@ngneat/until-destroy": "^10.0.0",
     "rxjs": "~7.8.2",
     "tslib": "^2.3.0"
   },

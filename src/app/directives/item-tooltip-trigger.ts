@@ -2,7 +2,7 @@ import { CdkDrag } from '@angular/cdk/drag-drop';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { Directive, ElementRef, OnDestroy, input, inject } from '@angular/core';
-import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ItemTooltip } from '~components/item-tooltip/item-tooltip';
 
@@ -12,7 +12,6 @@ interface ItemTooltipOptions {
   displayReinforcementBonus: boolean;
 }
 
-@UntilDestroy()
 @Directive({
   selector: '[appItemTooltip]',
   host: {
@@ -32,7 +31,7 @@ export class ItemTooltipTrigger implements OnDestroy {
     const cdkDrag = inject(CdkDrag);
 
     // Listen to the on start event. When dragging starts, dispose this tooltip
-    cdkDrag.started.pipe(untilDestroyed(this)).subscribe(_ => this.destory());
+    cdkDrag.started.pipe(takeUntilDestroyed()).subscribe(_ => this.destory());
   }
 
   ngOnDestroy(): void {
