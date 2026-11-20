@@ -41,7 +41,7 @@
       {{ piece.name }}
     </p>
   }
-  <p class="text-gray-500">{{ this.itemDetail.description }}</p>
+  <p class="text-gray-500">{{ description() }}</p>
 }
 @if (this.isInvalidItem) {
   <div>

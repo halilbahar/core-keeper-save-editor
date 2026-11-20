@@ -1,7 +1,8 @@
 :root {
   --spritesheet-scale-factor: 2;
   --spritesheet-icon-width: 16px;
-  --spritesheet-width: 30480px;
+  --spritesheet-columns: 64;
+  --spritesheet-rows: 30;
   --spritesheet-scaled-size: calc(var(--spritesheet-icon-width) * var(--spritesheet-scale-factor));
 }
 

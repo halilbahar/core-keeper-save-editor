@@ -47,7 +47,7 @@
     @for (piece of this.setBonusDetail()?.pieces; track piece) {
       <p [style.color]="piece.isHighlighted ? null : '#b7b6b6'">{{ piece.name }}</p>
     }
-    <p>{{ itemDetail.description }}</p>
+    <p>{{ description() }}</p>
     @if (itemDetail.isStackable || itemDetail.initialAmount > 1) {
       <div class="mt-4">
         {{ itemDetail.isStackable ? 'Amount' : 'Durability' }}

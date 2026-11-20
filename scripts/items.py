@@ -18,6 +18,8 @@ import dump
 import util
 from util import get_translations
 
+SPRITESHEET_COLUMNS = 64
+
 
 def get_objectinfo_monobehaviour() -> [dict]:
     # The cache holds this function's parse results, so it is only valid for this exact code (and for the dump,
@@ -307,6 +309,7 @@ if __name__ == '__main__':
     object_ids = get_object_ids()
     set_bonuses = get_set_bonuses()
     item_data = {}
+    item_descriptions = {}
     duplicate_entries = {}
     images: [Image] = []
     icon_index = 0
@@ -334,7 +337,6 @@ if __name__ == '__main__':
         single_data = {
             'objectID': object_id,
             'name': translation['text'],
-            'description': translation.get('description'),
             'initialAmount': objectinfo['initialAmount'],
             'objectType': objectinfo['objectType'],
             'rarity': objectinfo['rarity'],
@@ -390,15 +392,21 @@ if __name__ == '__main__':
             continue
 
         item_data[object_id] = single_data
+        description = translation.get('description')
+        if description:
+            item_descriptions[object_id] = description
         images.append(cropped_image)
         icon_index += 1
 
     os.makedirs('out/item', exist_ok=True)
     # Create spritesheet
-    image = Image.new('RGBA', (icon_index * 16, 16))
+    # A grid with a fixed number of columns, so an icon never moves when items are added. Keep
+    # SPRITESHEET_COLUMNS in sync with src/app/services/spritesheet.ts. A one row sheet would exceed the 16383px WebP limit.
+    rows = -(-icon_index // SPRITESHEET_COLUMNS)
+    image = Image.new('RGBA', (SPRITESHEET_COLUMNS * 16, rows * 16))
     for index, single_image in enumerate(images):
-        image.paste(single_image, (index * 16, 0))
-    image.save('out/item/item-spritesheet.png')
+        image.paste(single_image, (index % SPRITESHEET_COLUMNS * 16, index // SPRITESHEET_COLUMNS * 16))
+    image.save('out/item/item-spritesheet.webp', lossless=True, quality=100, method=6)
 
     # Sort by key (objectID)
     sorted_item_data = dict(sorted(item_data.items(), key=lambda x: x[0]))
@@ -410,6 +418,10 @@ if __name__ == '__main__':
             'setBonuses': set_bonuses,
         })
         file.write(result_json)
+
+    # Descriptions are only needed for tooltips, so the app loads them lazily from their own file
+    with open('out/item/item-descriptions.json', 'w') as file:
+        file.write(json.dumps(dict(sorted(item_descriptions.items()))))
 
     # Display which object id was multiple times found but added 1 time
     for duplicate_object_id, duplicate_count in duplicate_entries.items():

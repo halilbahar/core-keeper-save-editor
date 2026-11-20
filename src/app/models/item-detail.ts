@@ -4,7 +4,6 @@ export interface ItemDetail {
   objectId: number;
   paddedObjectId: string;
   name: string;
-  description: string;
   initialAmount: number;
   isStackable: number;
   rarity: ItemRarity;

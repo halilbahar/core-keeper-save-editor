@@ -2,6 +2,7 @@ import { inject, Service } from '@angular/core';
 
 import { FoodData, FoodRecipe, FoodVersion } from './food-catalog';
 import { ItemCatalog } from './item-catalog';
+import { spritesheetCell } from './spritesheet';
 
 const ICON_SIZE = 16;
 
@@ -52,7 +53,7 @@ export class FoodIcons {
       const image = new Image();
       image.onload = () => resolve(image);
       image.onerror = reject;
-      image.src = 'assets/item-spritesheet.png';
+      image.src = 'assets/item-spritesheet.webp';
     });
     return this.sheet;
   }
@@ -65,6 +66,7 @@ export class FoodIcons {
       const sheet = await this.load();
       const iconIndex = this.items.getData(version.objectID)?.iconIndex;
       const canvas = document.createElement('canvas');
+      const cell = spritesheetCell(iconIndex ?? 0);
       canvas.width = canvas.height = ICON_SIZE;
       const context = canvas.getContext('2d');
       if (!context || iconIndex === undefined) {
@@ -72,8 +74,8 @@ export class FoodIcons {
       }
       context.drawImage(
         sheet as HTMLImageElement,
-        iconIndex * ICON_SIZE,
-        0,
+        cell.column * ICON_SIZE,
+        cell.row * ICON_SIZE,
         ICON_SIZE,
         ICON_SIZE,
         0,

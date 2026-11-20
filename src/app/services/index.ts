@@ -2,6 +2,7 @@ export * from './aes';
 export * from './dialog';
 export * from './character-store';
 export * from './item-catalog';
+export * from './spritesheet';
 export * from './drag-and-drop';
 export * from './talent-catalog';
 export * from './skill-talents';

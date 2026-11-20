@@ -44,6 +44,10 @@ export class ItemDetailPanel {
     };
   });
 
+  readonly description = computed(() => {
+    const itemDetail = this.itemDetail();
+    return itemDetail ? this.itemDataService.description(itemDetail.objectId) : '';
+  });
   readonly itemDetail = computed(() => this.selection()?.itemDetail ?? null);
   readonly inventorySlot = computed(() => this.selection()?.inventorySlot ?? null);
   readonly setBonusDetail = computed(() => this.selection()?.setBonusDetail);

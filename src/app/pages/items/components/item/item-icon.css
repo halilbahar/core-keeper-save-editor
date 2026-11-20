@@ -19,12 +19,10 @@
   --factor: calc(var(--individual-scale) * var(--spritesheet-scale-factor));
   height: var(--size);
   width: var(--size);
-  background-image: url('../../../../../assets/item-spritesheet.png');
-  background-position: calc(var(--index) * var(--size) * -1) 0px;
-  background-size: calc(
-      var(--spritesheet-width) * var(--spritesheet-scale-factor) * var(--individual-scale)
-    )
-    var(--size);
+  background-image: url('../../../../../assets/item-spritesheet.webp');
+  background-position: calc(var(--column) * var(--size) * -1) calc(var(--row) * var(--size) * -1);
+  background-size: calc(var(--spritesheet-columns) * var(--size))
+    calc(var(--spritesheet-rows) * var(--size));
   image-rendering: pixelated;
 
   &.skinned {

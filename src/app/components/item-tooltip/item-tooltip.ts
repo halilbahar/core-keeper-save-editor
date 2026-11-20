@@ -1,4 +1,4 @@
-import { Component, OnInit, input, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, input, inject, signal } from '@angular/core';
 
 import { ItemDetail, SetBonusDetail } from '~models';
 import { FoodCatalog, isCookedFoodId, ItemCatalog, ItemSets } from '~services';
@@ -26,6 +26,7 @@ export class ItemTooltip implements OnInit {
   readonly dish = signal<{ name: string; effects: string[]; ingredients: string } | undefined>(
     undefined
   );
+  readonly description = computed(() => this.itemDataService.description(this.objectId()));
   readonly displayReinforcementBonus = input<boolean>(false);
 
   tooltip = true;

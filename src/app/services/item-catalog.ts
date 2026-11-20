@@ -1,4 +1,4 @@
-import { inject, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 
 import { ItemData as ItemDataJson } from '~data';
 import { ItemRarity } from '~enums';
@@ -13,7 +13,13 @@ export class ItemCatalog {
   readonly setBonus: { [key: string]: SetBonus };
   readonly items: { [key: number]: ItemData };
 
+  /** Item descriptions by objectID. They are a separate lazy chunk, so they arrive after the first paint. */
+  private readonly descriptions = signal<Record<string, string>>({});
+
   constructor() {
+    void import('../data/item-descriptions.json').then(module =>
+      this.descriptions.set(module.default as Record<string, string>)
+    );
     this.setBonus = ItemDataJson.setBonuses as unknown as { [key: string]: SetBonus };
     this.items = ItemDataJson.items as unknown as { [key: number]: ItemData };
   }
@@ -27,6 +33,11 @@ export class ItemCatalog {
     return this.items[objectID] || null;
   }
 
+  /** The description of an item, or an empty string while the descriptions load or if it has none. */
+  description(objectID: number): string {
+    return this.descriptions()[objectID] ?? '';
+  }
+
   /**
    * Get all the needed information of a item to display it. If the item does not exist, return null.
    * @param objectId of the needed item
@@ -38,7 +49,7 @@ export class ItemCatalog {
       return null;
     }
     const paddedObjectId = objectId.toString().padStart(4, '0');
-    const { name, description, rarity, initialAmount, isStackable, damage, cooldown } = item;
+    const { name, rarity, initialAmount, isStackable, damage, cooldown } = item;
     const rarityColor = this.getRarityColor(item.rarity);
     const whenEquipped = item.whenEquipped;
     const conditionsWhenEquipped = whenEquipped
@@ -55,7 +66,6 @@ export class ItemCatalog {
       objectId,
       paddedObjectId,
       name,
-      description,
       initialAmount,
       isStackable,
       rarity,

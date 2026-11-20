@@ -32,17 +32,16 @@ if __name__ == '__main__':
     # Copy items
     if os.path.isdir('out/item'):
         copy_to_data('item-data.json', 'item')
+        copy_to_data('item-descriptions.json', 'item')
         copy_to_data('item-categories.json', 'item')
-        copy_to_assets('item-spritesheet.png', 'item')
+        copy_to_assets('item-spritesheet.webp', 'item')
         # Replace variables
         with open('../src/variables.css', 'r') as file:
             file_data = file.read()
         # Replace the target string
-        item_spritesheet = Image.open('out/item/item-spritesheet.png')
-        file_data = sub(
-            r'--spritesheet-width: \d+px;', '--spritesheet-width: %dpx;' % item_spritesheet.size[0],
-            file_data
-        )
+        item_spritesheet = Image.open('out/item/item-spritesheet.webp')
+        for name, value in (('columns', item_spritesheet.size[0] // 16), ('rows', item_spritesheet.size[1] // 16)):
+            file_data = sub(r'--spritesheet-%s: \d+;' % name, '--spritesheet-%s: %d;' % (name, value), file_data)
         # Write the file out again
         with open('../src/variables.css', 'w') as file:
             file.write(file_data)

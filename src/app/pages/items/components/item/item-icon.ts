@@ -3,7 +3,14 @@ import { Component, computed, input, inject, resource } from '@angular/core';
 
 import { ItemTooltipTrigger } from '~directives/item-tooltip-trigger';
 import { ItemData } from '~models';
-import { FoodCatalog, FoodIcons, isCookedFoodId, ItemCatalog, SelectedItem } from '~services';
+import {
+  FoodCatalog,
+  FoodIcons,
+  isCookedFoodId,
+  ItemCatalog,
+  SelectedItem,
+  spritesheetCell
+} from '~services';
 
 export interface ItemOptions {
   scale?: number;
@@ -47,6 +54,9 @@ export class ItemIcon {
   readonly itemData = computed<ItemData>(() => this.itemDataService.getData(this.objectID()));
   /** If itemData is null and the objectID is not 0. If it is zero itemData is also null */
   readonly isItemInvalid = computed(() => this.itemData() == null && this.objectID() !== 0);
+
+  /** Where the icon sits in the spritesheet grid. */
+  readonly iconCell = computed(() => spritesheetCell(this.itemData()?.iconIndex ?? 0));
 
   /** Preview of the pet's skin, shown instead of the default icon. */
   readonly skinUrl = computed(() => {

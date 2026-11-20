@@ -14,6 +14,12 @@ describe('ItemCatalog', () => {
     expect(service.getItemDetail(-5)).toBeNull();
   });
 
+  it('description is empty until the lazy chunk loads, then returns the text', async () => {
+    expect(service.description(1)).toBe('');
+    await vi.waitFor(() => expect(service.description(1)).not.toBe(''));
+    expect(service.description(-5)).toBe('');
+  });
+
   it('getData returns the item for a known id', () => {
     const item = Object.values(service.items)[0];
     expect(service.getData(item.objectID)).toBe(item);
