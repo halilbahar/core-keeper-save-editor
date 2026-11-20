@@ -197,6 +197,17 @@ describe('CookFood', () => {
     expect(recipes.every(r => r.versions[2].conditions.length > 0)).toBe(true);
   });
 
+  it('limits the amount of an added dish to 999', () => {
+    component.select(component.results()[0]);
+    component.amount.set(5000);
+    const inventory = store.$character.value.inventory;
+    const slot = inventory.findIndex(s => s.objectID === 0);
+
+    component.add();
+
+    expect(inventory[slot].amount).toBe(999);
+  });
+
   it('puts the selected dish with its variation into the first empty slot', () => {
     const recipe = component.results()[0];
     component.select(recipe);

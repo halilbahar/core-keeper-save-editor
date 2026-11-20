@@ -22,6 +22,8 @@ import { DishIcon } from './dish-icon';
 
 /** Slots of the inventory without a bag, toolbar included; the equipped bag adds its own. */
 const BASE_INVENTORY_SLOTS = 30;
+/** Largest stack of a dish the dialog adds. */
+const MAX_AMOUNT = 999;
 /** Best matches shown at first and added by each "Show more". */
 const PAGE_SIZE = 12;
 /** The second bar every dish fills; it is no effect worth filtering by. */
@@ -111,6 +113,7 @@ export class CookFood {
   readonly picking = signal<0 | 1 | undefined>(undefined);
 
   // Result and selection
+  readonly maxAmount = MAX_AMOUNT;
   readonly amount = signal(1);
   readonly message = signal('');
   private readonly limit = linkedSignal<unknown, number>({
@@ -304,7 +307,7 @@ export class CookFood {
     }
     inventory[slot] = {
       objectID: version.objectID,
-      amount: Math.max(1, Math.floor(this.amount())),
+      amount: Math.min(MAX_AMOUNT, Math.max(1, Math.floor(this.amount()))),
       variation: recipe.variation,
       variationUpdateCount: 0
     };

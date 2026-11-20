@@ -1,4 +1,4 @@
-<app-card class="cook-food" style="width: 94vw; max-width: 1600px; height: 86vh">
+<app-card class="cook-food w-[94vw] max-w-[1600px] h-[86dvh]">
   <div class="flex flex-col h-full gap-3">
     <header class="flex items-center gap-4">
       <h2>Cook food</h2>
@@ -7,11 +7,10 @@
     </header>
 
     @if (this.data(); as data) {
-    <div class="flex gap-4 min-h-0 flex-1">
+    <div class="flex flex-col lg:flex-row gap-4 min-h-0 flex-1 overflow-y-auto lg:overflow-visible">
       <!-- Effects -->
       <section
-        class="flex flex-col gap-3 min-h-0 shrink-0"
-        style="width: 26rem"
+        class="flex flex-col gap-3 min-h-0 shrink-0 h-80 lg:h-auto w-full lg:w-[26rem]"
         aria-label="Effects">
         <input
           type="text"
@@ -45,7 +44,9 @@
       </section>
 
       <!-- Dishes -->
-      <section class="flex flex-col min-w-0 flex-1" aria-label="Dishes">
+      <section
+        class="flex flex-col min-w-0 flex-1 shrink-0 h-[32rem] lg:h-auto"
+        aria-label="Dishes">
         <div class="flex gap-2 items-end mb-2">
           <input
             class="flex-1"
@@ -110,8 +111,7 @@
 
       <!-- The dish -->
       <section
-        class="flex flex-col gap-3 overflow-y-auto shrink-0 p-2"
-        style="width: 22rem"
+        class="flex flex-col gap-3 lg:overflow-y-auto shrink-0 p-2 w-full lg:w-[22rem]"
         aria-label="Dish">
         <div class="flex gap-3 items-stretch" role="group" aria-label="Ingredients">
           @for (slot of [0, 1]; track slot) {
@@ -176,6 +176,7 @@
           <input
             type="number"
             min="1"
+            [max]="this.maxAmount"
             [ngModel]="this.amount()"
             (ngModelChange)="this.amount.set(+$event)" />
         </label>
