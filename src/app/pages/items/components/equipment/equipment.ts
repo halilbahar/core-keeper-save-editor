@@ -2,6 +2,7 @@ import { CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, computed, inject } from '@angular/core';
 
 import { Card } from '~components/card/card';
+import { EquipmentPlaceholder } from '~enums';
 import { ItemIcon } from '~pages/items/components/item/item-icon';
 import { CharacterStore, DragAndDrop, SelectedItem } from '~services';
 
@@ -17,6 +18,7 @@ export class Equipment {
   dragNDropService = inject(DragAndDrop);
 
   readonly petSlotIndex = 83;
+  readonly petPlaceholder = EquipmentPlaceholder.Pet;
   readonly placeholder = [0, 1, 2, 3, 4, 4, 5, 6];
 
   readonly equipmentSlots = computed(() =>

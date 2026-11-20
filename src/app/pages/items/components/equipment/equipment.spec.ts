@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { EquipmentPlaceholder } from '~enums';
 import { CharacterStore, SelectedItem } from '~services';
 
 import { Equipment } from './equipment';
@@ -25,6 +26,11 @@ describe('Equipment', () => {
     expect(component.equipmentSlots()[0]).toBe(inv[51]);
     expect(component.equipmentSlots()[7]).toBe(inv[58]);
     expect(component.petSlot()).toBe(inv[83]);
+  });
+
+  it('shows the pet silhouette (8) in the empty pet slot', () => {
+    expect(component.petPlaceholder).toBe(EquipmentPlaceholder.Pet);
+    expect(EquipmentPlaceholder.Pet).toBe(8);
   });
 
   it('toggles selection on click', () => {

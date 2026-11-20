@@ -12,6 +12,9 @@ so the tile is flattened to the same colour (opaque where the sheet is at least 
 (UIManager.categoryTagSprites, table in the same prefab, see InventorySlotUI.cs ~l.566) as src/assets/pouch-hint/<tag>.png.
 Their background colour is in pouch-data.json (pouches.py).
 
+3. The pet slot: 8.png, the `backgroundIcon` of the PetSlot InventorySlotUI (sprite guid 23a87613500ea2044bb19572fc209159),
+the tile at x=48, y=0 of the same sheet, flattened the same way.
+
 Run it after a game update, it overwrites the pngs in place. Needs only Pillow and the dump.
 """
 import glob
@@ -22,14 +25,15 @@ import re
 from PIL import Image
 
 SHEET = 'dump/CoreKeeper/ExportedProject/Assets/Texture2D/equipment_slot_silhouettes.png'
-OUT = '../src/assets/equipment-placeholder/7.png'
+OUT_DIR = '../src/assets/equipment-placeholder'
 ASSETS = 'dump/CoreKeeper/ExportedProject/Assets'
 MANAGER = f'{ASSETS}/Resources/Global Objects (Main Manager).prefab'
 HINT_DIR = '../src/assets/pouch-hint'
 POUCH_DATA = '../src/app/data/pouch-data.json'
 TILE = 16
 COLOR = (57, 52, 31, 255)  # the flat colour of placeholders 0-6
-X, Y_FROM_BOTTOM = 64, 0
+Y_FROM_BOTTOM = 0
+TILES = {7: 64, 8: 48}  # placeholder number -> x of its tile in the sheet (7 pouch, 8 pet)
 
 def find_guid(folder: str, guid: str, ext: str) -> str:
     """Path of the asset with this guid (its .meta sits next to it)."""
@@ -71,8 +75,9 @@ def cut_pouch_hints() -> None:
 if __name__ == '__main__':
     sheet = Image.open(SHEET).convert('RGBA')
     top = sheet.height - Y_FROM_BOTTOM - TILE
-    tile = sheet.crop((X, top, X + TILE, top + TILE))
-    tile.putdata([COLOR if a >= 180 else (0, 0, 0, 0) for _, _, _, a in tile.getdata()])
-    tile.save(OUT)
-    print('wrote', OUT)
+    for number, x in TILES.items():
+        tile = sheet.crop((x, top, x + TILE, top + TILE))
+        tile.putdata([COLOR if a >= 180 else (0, 0, 0, 0) for _, _, _, a in tile.getdata()])
+        tile.save(f'{OUT_DIR}/{number}.png')
+        print('wrote', f'{OUT_DIR}/{number}.png')
     cut_pouch_hints()
