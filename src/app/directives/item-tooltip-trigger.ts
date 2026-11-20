@@ -31,7 +31,7 @@ export class ItemTooltipTrigger implements OnDestroy {
     const cdkDrag = inject(CdkDrag);
 
     // Listen to the on start event. When dragging starts, dispose this tooltip
-    cdkDrag.started.pipe(takeUntilDestroyed()).subscribe(_ => this.destory());
+    cdkDrag.started.pipe(takeUntilDestroyed()).subscribe(() => this.destory());
   }
 
   ngOnDestroy(): void {

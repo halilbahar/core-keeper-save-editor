@@ -92,7 +92,7 @@ export class Aes {
    * @returns byte array of the save file
    */
   private readBytes(file: File): Promise<Uint8Array<ArrayBuffer>> {
-    return new Promise((resolve, reject) => {
+    return new Promise(resolve => {
       const reader = new FileReader();
       reader.readAsArrayBuffer(file);
       reader.onloadend = function (evt) {

@@ -222,7 +222,8 @@ export class DragAndDrop {
    * Unset the indexToHide variable so all items are shown.
    * @param event CdkDragEnter Event
    */
-  onExit(event: CdkDragExit<unknown>) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- templates pass $event
+  onExit(_event: CdkDragExit<unknown>) {
     this.$indexToHide.next(-1);
   }
 

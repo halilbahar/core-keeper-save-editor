@@ -19,6 +19,7 @@ export class ConditionCatalog {
   transformConditionIdsToLabel(
     conditions: ConditionWhenEquipped[],
     mode: 'item' | 'skill',
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- flag is not read yet
     calculateReinforcementBonus?: boolean
   ): [string, boolean, string | undefined][] {
     const conditionStrings: [string, boolean, string | undefined][] = [];

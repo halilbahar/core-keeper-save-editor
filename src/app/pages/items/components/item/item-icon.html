@@ -12,7 +12,9 @@
     [class.hidden]="this.hide()"
     [class.skinned]="this.customUrl()"
     (cdkDragStarted)="this.selectedItemService.$selectedItem.next(-1)"
-    style="--column:{{ this.iconCell().column }}; --row:{{ this.iconCell().row }}; --individual-scale: {{ this.scale() }};">
+    style="--column:{{ this.iconCell().column }}; --row:{{
+      this.iconCell().row
+    }}; --individual-scale: {{ this.scale() }};">
     @if (this.customUrl()) {
       <img class="skin" [src]="this.customUrl()" />
     }
