@@ -1,3 +1,5 @@
+@reference '../../../../../styles.css';
+
 :host {
   --individual-scale: 1.5;
   --factor: calc(var(--individual-scale) * var(--spritesheet-scale-factor));

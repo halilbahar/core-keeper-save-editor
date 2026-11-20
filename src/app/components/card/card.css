@@ -1,3 +1,5 @@
+@reference '../../../styles.css';
+
 :host {
   @apply relative inline-block max-h-full p-4 overflow-y-auto;
   background-color: #915b26;

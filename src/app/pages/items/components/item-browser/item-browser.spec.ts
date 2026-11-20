@@ -88,6 +88,6 @@ describe('ItemBrowser rendering', () => {
 
     expect(after).toHaveLength(before.length);
     expect(after.every((node, i) => node === before[i])).toBe(true);
-    expect(after.filter(node => node.classList.contains('!hidden')).length).toBeGreaterThan(0);
+    expect(after.filter(node => node.classList.contains('hidden!')).length).toBeGreaterThan(0);
   });
 });

@@ -1,3 +1,5 @@
+@reference '../../../styles.css';
+
 input[type='checkbox'] {
   @apply w-min;
 }

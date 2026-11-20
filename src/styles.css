@@ -1,10 +1,26 @@
-@import '@angular/cdk/overlay-prebuilt.css';
+@import '@angular/cdk/overlay-prebuilt.css' layer(base);
 
-@import './variables.css';
+@import './variables.css' layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 @font-face {
   font-family: 'default';
@@ -88,7 +104,7 @@ cdk-drop-list-dragging :not(.cdk-drag-placeholder) {
 input[type='text'],
 input[type='number']:not(.current-level),
 select {
-  @apply appearance-none outline-none border leading-7;
+  @apply appearance-none outline-hidden border leading-7;
   font-family: Arial, Helvetica, sans-serif;
   padding-left: 5px;
   background-color: #32220d;

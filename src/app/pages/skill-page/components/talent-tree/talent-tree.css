@@ -1,3 +1,5 @@
+@reference '../../../../../styles.css';
+
 .talent-row {
   @apply flex justify-center mb-4;
 }

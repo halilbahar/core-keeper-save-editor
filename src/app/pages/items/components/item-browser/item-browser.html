@@ -27,7 +27,7 @@
       cdkDropList
       [cdkDropListConnectedTo]="this.inventory_ids"
       [options]="{ objectID: item.itemData.objectID }"
-      [class.!hidden]="item.hide" />
+      [class.hidden!]="item.hide" />
     }
   </div>
 </app-card>

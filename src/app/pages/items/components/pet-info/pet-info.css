@@ -1,3 +1,5 @@
+@reference '../../../../../styles.css';
+
 .pet-info {
   @apply flex flex-col items-center;
 }

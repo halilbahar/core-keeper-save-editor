@@ -1,3 +1,5 @@
+@reference '../../../styles.css';
+
 .character-json {
     @apply font-mono text-xs;
 }
