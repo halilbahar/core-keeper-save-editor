@@ -55,8 +55,8 @@
             [ngModel]="this.text()"
             (ngModelChange)="this.text.set($event)" />
         </div>
-        <div class="flex gap-4 mb-2">
-          <div class="flex items-center gap-2" role="group" aria-label="Rarity">
+        <div class="flex flex-wrap gap-x-4 gap-y-2 mb-2">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Rarity">
             <span>Rarity</span>
             @for (name of this.tiers; track name; let i = $index) {
             <button
@@ -67,7 +67,7 @@
             </button>
             }
           </div>
-          <div class="flex items-center gap-2" role="group" aria-label="Sort by">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Sort by">
             <span>Sort by</span>
             @for (sort of this.sorts; track sort.id) {
             <button
