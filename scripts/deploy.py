@@ -67,6 +67,9 @@ if __name__ == '__main__':
         copy_to_assets('image', 'pets', dst='pets')
         copy_to_assets('skins', 'pets', dst='pets/skins')
 
+    if os.path.isdir('out/pouches'):
+        copy_to_data('pouch-data.json', 'pouches')
+
     if os.path.isdir('out/food'):
         # Lazy-loaded by the cook dialog, so it stays out of data/index.ts.
         copy_to_data('food-data.json', 'food')

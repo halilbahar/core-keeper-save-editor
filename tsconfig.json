@@ -16,7 +16,8 @@
       "~data": ["./src/app/data/index.ts"],
       "~pages/*": ["./src/app/pages/*"],
       "~pipes/*": ["./src/app/pipes/*"],
-      "~pets": ["./src/app/pets/pet-logic.ts"]
+      "~pets": ["./src/app/pets/pet-logic.ts"],
+      "~pouches": ["./src/app/pouches/pouch-logic.ts"]
     },
     "forceConsistentCasingInFileNames": true,
     "strict": false,

@@ -8,6 +8,7 @@ import { Card } from '~components/card/card';
 import { CookFood } from '~components/dialog/cook-food/cook-food';
 import { ItemCategoryData } from '~data';
 import { ItemIcon } from '~pages/items/components/item/item-icon';
+import { POUCH_CONTENT_CAPACITY, POUCH_SLOTS } from '~pouches';
 import { Dialog, isCookedFoodId, ItemCatalog } from '~services';
 
 @Component({
@@ -47,10 +48,13 @@ export class ItemBrowser {
     );
   });
 
-  /** Drop targets: inventory (0-49) and equipment (51-58). */
+  /** Drop targets: inventory (0-49), equipment (51-58) and the pouch slots with their contents. */
   readonly inventory_ids = [
     ...Array.from({ length: 50 }, (_, i) => `inventory-${i}`),
-    ...Array.from({ length: 8 }, (_, i) => `inventory-${i + 51}`)
+    ...Array.from({ length: 8 }, (_, i) => `inventory-${i + 51}`),
+    ...POUCH_SLOTS.flatMap(slot =>
+      Array.from({ length: POUCH_CONTENT_CAPACITY + 1 }, (_, i) => `inventory-${slot + i}`)
+    )
   ];
 
   constructor() {

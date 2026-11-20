@@ -94,4 +94,18 @@ describe('ItemIcon', () => {
       component.placeholder()
     ]).toEqual([5, 9, 2, 3]);
   });
+
+  it('shows the pouch silhouette on the tag colour only while the slot is empty', () => {
+    setOptions({ objectID: 0, hint: 22, background: '#23293a' });
+    expect(component.hint()).toBe(22);
+    expect(component.style()).toContain('--background: #23293a');
+
+    setOptions({ objectID: 0 });
+    expect(component.hint()).toBeNull();
+    expect(component.style()).toContain('--background: #3d260d');
+
+    // placeholders (equipment) keep priority: transparent background
+    setOptions({ objectID: 0, placeholder: 7, hint: 22, background: '#23293a' });
+    expect(component.style()).toContain('--background: transparent');
+  });
 });

@@ -15,6 +15,8 @@ venv/bin/python conditions.py
 venv/bin/python talents.py
 venv/bin/python pets.py
 venv/bin/python bags.py
+venv/bin/python pouches.py
+venv/bin/python placeholders.py
 venv/bin/python deploy.py
 wiki/run.sh
 echo

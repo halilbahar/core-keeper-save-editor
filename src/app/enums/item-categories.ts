@@ -8,6 +8,8 @@ export enum ItemCategories {
   Ring = 104,
   Offhand = 105,
   Bag = 106,
+  Lantern = 107,
+  Pouch = 108,
   MeleeWeapon = 500,
   RangeWeapon = 501,
   Shovel = 600,

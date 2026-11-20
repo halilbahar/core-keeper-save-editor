@@ -57,3 +57,10 @@
     src="assets/equipment-placeholder/{{ this.placeholder() }}.png"
     alt="" />
 }
+@if (this.hint() != null && !this.itemData()) {
+  <img
+    class="absolute h-full w-full p-1"
+    src="assets/pouch-hint/{{ this.hint() }}.png"
+    alt=""
+    style="image-rendering: pixelated; filter: brightness(0); opacity: 0.64" />
+}

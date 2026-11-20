@@ -5,6 +5,7 @@ import {
   PetData,
   PetLevelData,
   PetTalentData,
+  PouchData,
   TalentData
 } from '~data';
 import { Bag, ItemCategories } from '~enums';
@@ -62,6 +63,43 @@ describe('generated game data', () => {
       expect(items[bag as number]?.objectType, `bag ${bag}`).toBe(ItemCategories.Bag);
     }
     expect(Object.keys(ItemCategoryData).length).toBeGreaterThan(0);
+  });
+
+  it('has 18 pouch items of the Pouch category with a size and only known filter tags', () => {
+    const pouches = Object.entries(PouchData.pouches as Record<string, any>);
+    expect(pouches).toHaveLength(18);
+    for (const [id, pouch] of pouches) {
+      expect(items[id]?.objectType, `pouch ${id}`).toBe(ItemCategories.Pouch);
+      expect([5, 8, 10], `pouch ${id} size`).toContain(pouch.slots);
+      expect(pouch.tags.length, `pouch ${id} tags`).toBeGreaterThan(0);
+      // The empty slots show the first tag's silhouette on its colour
+      expect(
+        (PouchData.tagColors as Record<string, string>)[pouch.tags[0]],
+        `pouch ${id} colour`
+      ).toMatch(/^#[0-9a-f]{6}$/);
+      for (const tag of pouch.tags) {
+        expect(
+          (PouchData.tags as Record<string, string>)[tag],
+          `pouch ${id} tag ${tag}`
+        ).toBeDefined();
+      }
+    }
+    for (const [id, tags] of Object.entries(PouchData.itemTags as Record<string, number[]>)) {
+      expect(items[id], `tagged item ${id}`).toBeDefined();
+      for (const tag of tags) {
+        expect(
+          (PouchData.tags as Record<string, string>)[tag],
+          `item ${id} tag ${tag}`
+        ).toBeDefined();
+      }
+    }
+    // Every tag a pouch accepts is carried by at least one item, otherwise the filter would be empty
+    for (const tag of Object.keys(PouchData.tags)) {
+      expect(
+        Object.values(PouchData.itemTags as Record<string, number[]>).some(t => t.includes(+tag)),
+        `tag ${tag}`
+      ).toBe(true);
+    }
   });
 
   it('has pet items that are in the Pet category and have a usable talent pool', () => {

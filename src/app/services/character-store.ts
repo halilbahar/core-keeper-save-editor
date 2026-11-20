@@ -4,13 +4,27 @@ import { BehaviorSubject } from 'rxjs';
 
 import { PetData } from '~data';
 import { Bag } from '~enums';
-import { Character } from '~models';
+import { Character, InventorySlot } from '~models';
 import { PetTable, createDefaultAux, getPetSkin, parseAux, serializeAux } from '~pets';
+import {
+  INVENTORY_SIZE,
+  POUCH_CONTENT_CAPACITY,
+  PouchPlan,
+  planPouchChanges,
+  pouchNumber
+} from '~pouches';
 
 // eslint-disable-next-line no-restricted-imports
 import DefaultCharacter from '../../assets/default_character.json';
 
-const PET_SLOT_INDEX = 83;
+export interface InventorySnapshot {
+  inventory: InventorySlot[];
+  inventoryAuxData?: { index: number; data: string }[];
+  lockedObjects?: boolean[];
+  bag: Bag;
+}
+
+const EMPTY_SLOT = { objectID: 0, amount: 0, variation: 0, variationUpdateCount: 0 };
 
 @Service()
 export class CharacterStore {
@@ -38,9 +52,16 @@ export class CharacterStore {
    * Set the current Character which the application will edit and the index how the file was encrypted
    */
   setCharacter(character: Character, index: number): void {
-    // Older saves and the default character have fewer slots than the pet slot (83) needs
-    while (character.inventory.length <= PET_SLOT_INDEX) {
+    // Older saves and the default character have fewer slots than the pet (83) and pouch (up to 129) slots need.
+    // The aux data and locked flags are positional, so they grow with the inventory when the save has them.
+    while (character.inventory.length < INVENTORY_SIZE) {
       character.inventory.push({ objectID: 0, amount: 0, variation: 0, variationUpdateCount: 0 });
+    }
+    while (character.inventoryAuxData && character.inventoryAuxData.length < INVENTORY_SIZE) {
+      character.inventoryAuxData.push({ index: 0, data: '' });
+    }
+    while (character.lockedObjects && character.lockedObjects.length < INVENTORY_SIZE) {
+      character.lockedObjects.push(false);
     }
     this.$character.next(character);
     this.$index.next(index);
@@ -116,11 +137,15 @@ export class CharacterStore {
   }
 
   /**
-   * inventoryAuxData is positional (list index = inventory slot). Moves the aux data along with the items when two slots swap.
+   * inventoryAuxData and lockedObjects are positional (list index = inventory slot). Moves them along with the items when two slots swap.
    */
   swapInventoryAux(a: number, b: number): void {
     const aux = this.auxAt(Math.max(a, b));
     [aux[a].data, aux[b].data] = [aux[b].data, aux[a].data];
+    const locked = this.$character.value.lockedObjects;
+    if (locked) {
+      [locked[a], locked[b]] = [!!locked[b], !!locked[a]];
+    }
   }
 
   /** Sets the aux data of a slot. A new pet gets the aux data of a fresh pet, anything else gets none. */
@@ -130,6 +155,10 @@ export class CharacterStore {
     this.auxAt(slot)[slot].data = pet
       ? serializeAux(createDefaultAux(pet.talentPool, pet.skinCount))
       : '';
+    const locked = this.$character.value.lockedObjects;
+    if (locked) {
+      locked[slot] = false;
+    }
   }
 
   private auxAt(slot: number): { index: number; data: string }[] {
@@ -167,10 +196,77 @@ export class CharacterStore {
     }
   }
 
+  /** Swaps the contents of two pouch slots (all reserved slots, with aux data and locked flags): they travel with their pouch. */
+  swapPouchContents(a: number, b: number): void {
+    const inventory = this.$character.value.inventory;
+    for (let k = 1; k <= POUCH_CONTENT_CAPACITY; k++) {
+      const first = { ...inventory[a + k] };
+      Object.assign(inventory[a + k], inventory[b + k]);
+      Object.assign(inventory[b + k], first);
+      this.swapInventoryAux(a + k, b + k);
+    }
+  }
+
+  /** Copy of everything a drop can change, for `restore`. */
+  snapshot(): InventorySnapshot {
+    const { inventory, inventoryAuxData, lockedObjects } = this.$character.value;
+    return structuredClone({ inventory, inventoryAuxData, lockedObjects, bag: this.$bag.value });
+  }
+
+  /** Puts a snapshot back (in place, so slot objects held by the UI stay valid), stores and notifies. */
+  restore(snapshot: InventorySnapshot): void {
+    const character = this.$character.value;
+    const saved = structuredClone(snapshot);
+    saved.inventory.forEach((slot, i) => Object.assign(character.inventory[i], slot));
+    character.inventoryAuxData = saved.inventoryAuxData;
+    character.lockedObjects = saved.lockedObjects;
+    if (saved.inventoryAuxData === undefined) {
+      delete character.inventoryAuxData;
+    }
+    if (saved.lockedObjects === undefined) {
+      delete character.lockedObjects;
+    }
+    this.$bag.next(saved.bag);
+    this.store();
+    this.notifyChanged();
+  }
+
+  /** Slots of the main inventory that can hold items: 30, plus what the equipped bag adds. */
+  usableInventorySize(): number {
+    return 30 + this.getBagSize(this.$bag.value);
+  }
+
   /**
-   * Removes the item at the specified index from the inventory
+   * What happens to pouch contents when the given slots get another item (see `planPouchChanges`), judged against
+   * the current character. Nothing is changed.
    */
-  removeItemFromInventory(index: number): void {
+  planPouchChanges(edits: { slot: number; objectID: number }[]): PouchPlan {
+    const ids = this.$character.value.inventory.map(slot => slot.objectID);
+    return planPouchChanges(ids, edits, this.usableInventorySize());
+  }
+
+  /**
+   * Carries out a plan once the pouch slots hold their new items: moves the items (with aux data and locked flag)
+   * and deletes the ones without room. Does not store or notify.
+   */
+  applyPouchPlan(plan: PouchPlan): void {
+    const inventory = this.$character.value.inventory;
+    for (const { from, to } of plan.moves) {
+      Object.assign(inventory[to], inventory[from]);
+      Object.assign(inventory[from], EMPTY_SLOT);
+      this.swapInventoryAux(from, to);
+    }
+    for (const slot of plan.deleted) {
+      Object.assign(inventory[slot], EMPTY_SLOT);
+      this.resetInventoryAux(slot);
+    }
+  }
+
+  /**
+   * Removes the item at the specified index from the inventory. Removing a pouch moves its contents out, `plan` is
+   * what `planPouchChanges` returned (the user may have been asked about it), computed here when omitted.
+   */
+  removeItemFromInventory(index: number, plan?: PouchPlan): void {
     const inventory = this.$character.value.inventory;
     inventory[index].objectID = 0;
     inventory[index].amount = 0;
@@ -180,6 +276,10 @@ export class CharacterStore {
     // Reset bag so the inventory resizes
     if (index === 58) {
       this.$bag.next(Bag.None);
+    }
+    // What was inside the pouch moves into the main inventory (the rest is lost), like in the game
+    if (pouchNumber(index) >= 0) {
+      this.applyPouchPlan(plan ?? this.planPouchChanges([{ slot: index, objectID: 0 }]));
     }
     this.store();
     this.notifyChanged();

@@ -13,6 +13,9 @@ export interface ItemOptions {
   /** Saved variation; for cooked food it identifies the recipe the icon is recolored for. */
   variation?: number;
   placeholder?: number;
+  /** Category tag whose silhouette (assets/pouch-hint) an empty slot shows, with `background` as its colour. */
+  hint?: number;
+  background?: string;
   isSelected?: boolean;
 }
 
@@ -38,6 +41,7 @@ export class ItemIcon {
   readonly scale = computed(() => this.options().scale ?? 1);
   readonly objectID = computed(() => this.options().objectID);
   readonly amount = computed(() => this.options().amount);
+  readonly hint = computed(() => this.options().hint ?? null);
   readonly placeholder = computed(() => this.options().placeholder ?? -1);
 
   readonly itemData = computed<ItemData>(() => this.itemDataService.getData(this.objectID()));
@@ -100,7 +104,9 @@ export class ItemIcon {
       rarity = -1;
     }
 
-    const backgroundColor = this.placeholder() !== -1 ? 'transparent' : '#3d260d';
+    const { hint, background } = this.options();
+    const backgroundColor =
+      this.placeholder() !== -1 ? 'transparent' : (hint != null && background) || '#3d260d';
     const borderUrl = `url("assets/border/item/${rarity}.png")`;
     return `--individual-scale: ${this.scale()}; --background: ${backgroundColor}; --border: ${borderUrl}`;
   });
