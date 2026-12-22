@@ -9,7 +9,7 @@ import { CookFood } from '~components/dialog/cook-food/cook-food';
 import { ItemCategoryData } from '~data';
 import { ItemIcon } from '~pages/items/components/item/item-icon';
 import { POUCH_CONTENT_CAPACITY, POUCH_SLOTS } from '~pouches';
-import { CharacterStore, Dialog, DragAndDrop, isCookedFoodId, ItemCatalog } from '~services';
+import { Dialog, isCookedFoodId, ItemCatalog } from '~services';
 
 @Component({
   selector: 'app-item-browser',
@@ -20,8 +20,6 @@ import { CharacterStore, Dialog, DragAndDrop, isCookedFoodId, ItemCatalog } from
 export class ItemBrowser {
   private itemDataService = inject(ItemCatalog);
   private dialog = inject(Dialog);
-  private dragAndDrop = inject(DragAndDrop);
-  private characterStore = inject(CharacterStore);
 
   private $modelChanged: Subject<string> = new Subject();
 
@@ -30,17 +28,10 @@ export class ItemBrowser {
   readonly filterTerm = signal('');
   readonly selectedCategory = signal(-1);
 
-  /** False when the current save can not get new hatched pets, which are shown but not draggable then. */
-  readonly canAddPets = computed(() => {
-    this.characterStore.character();
-    return this.characterStore.canCreatePets();
-  });
-
   /** All items once, each with whether the current category and name / objectID filter hides it. */
   readonly itemData = computed(() => {
     const term = this.filterTerm();
     const category = this.selectedCategory();
-    const canAddPets = this.canAddPets();
     const isANumber = !isNaN(Number(term));
     return (
       Object.values(this.itemDataService.items)
@@ -52,8 +43,7 @@ export class ItemBrowser {
           const matches =
             itemData.name.toLowerCase().includes(term.toLowerCase()) ||
             (isANumber && itemData.objectID === Number(term));
-          const canAdd = canAddPets || this.dragAndDrop.canAdd(itemData.objectID);
-          return { itemData, hide: !inCategory || !matches, canAdd };
+          return { itemData, hide: !inCategory || !matches };
         })
     );
   });

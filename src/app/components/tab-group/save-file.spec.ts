@@ -3,10 +3,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TestBed } from '@angular/core/testing';
 
-import { ObjectNameData } from '~data';
+import { ObjectNameData, PetData } from '~data';
 import { InventorySlot } from '~models';
 import { PetsPage } from '~pages/pets-page/pets-page';
 import { TalentTree } from '~pages/skill-page/components/talent-tree/talent-tree';
+import { getPetTalents, parseAux, talentId } from '~pets';
 import { CharacterStore, Dialog, DragAndDrop, SelectedItem, SkillTalents } from '~services';
 
 import { TabGroup } from './tab-group';
@@ -249,14 +250,35 @@ describe.skipIf(!existsSync(`${FIXTURES}/save-with-pets.json`))('real save files
       expect(after.data).toBe(expected);
     });
 
-    it('eggs can be added, hatched pets can not', async () => {
+    it('are recognized: every talent is in the pool of its pet', async () => {
+      await importSave(read('save-with-pets'));
+      for (const [slot, skin] of [
+        [PET, 4],
+        [14, 6]
+      ]) {
+        const { inventory, inventoryAuxData } = store.$character.value;
+        const pool = (PetData as any)[inventory[slot].objectID].talentPool;
+        const ids = getPetTalents(parseAux(inventoryAuxData[slot].data)).map(talentId);
+        expect(ids).toHaveLength(9);
+        expect(ids.every(id => pool.includes(id))).toBe(true);
+        expect(store.getPetSkin(slot)).toBe(skin);
+      }
+    });
+
+    it('new ones have the same structure as those of the game, eggs have no data', async () => {
       await importSave(read('save-with-pets'));
       add(1234, 16);
-      expect(await exportSave()).toBe(asExported(read('save-with-pets')));
-      add(1232, 16);
-      const save = exact(await exportSave());
-      expect(save.inventoryObjectNames[16]).toBe('PetBunnyEgg');
-      expect(save.inventoryAuxData[16]).toEqual({ index: '#0', data: '' });
+      add(1232, 20);
+      const text = await exportSave();
+      expect(changedSlots(read('save-with-pets'), text)).toEqual([16, 20]);
+      expectNamesToMatch(text);
+      const save = exact(text);
+      expect(save.inventoryObjectNames[20]).toBe('PetBunnyEgg');
+      expect(save.inventoryAuxData[20]).toEqual({ index: '#0', data: '' });
+      const structure = (data: string) => data.replace(/(m_low|m_high)\\":-?\d+/g, '$1');
+      expect(structure(save.inventoryAuxData[16].data)).toBe(
+        structure(save.inventoryAuxData[14].data)
+      );
     });
   });
 

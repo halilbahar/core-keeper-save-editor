@@ -63,10 +63,6 @@ export class DragAndDrop {
     if (this.confirming) {
       return;
     }
-    const isNew = !event.previousContainer.id.startsWith('inventory');
-    if (isNew && !this.canAdd(event.item.data.objectID)) {
-      return;
-    }
     const plan = this.planPouches(event);
     if (plan.deleted.length === 0) {
       this.drop(event, plan);
@@ -294,9 +290,6 @@ export class DragAndDrop {
     if (!this.slotAccepts(target, objectID)) {
       return false;
     }
-    if (source == null && !this.canAdd(objectID)) {
-      return false;
-    }
     if (source != null && source !== target) {
       const displaced = inventory[target]?.objectID ?? 0;
       if (!this.slotAccepts(source, displaced)) {
@@ -304,14 +297,6 @@ export class DragAndDrop {
       }
     }
     return true;
-  }
-
-  /** Whether a new copy of an item can be made. Hatched pets need data the editor can not write for current saves. */
-  canAdd(objectID: number): boolean {
-    return (
-      this.itemDataService.getData(objectID)?.objectType !== ItemCategories.Pet ||
-      this.characterService.canCreatePets()
-    );
   }
 
   /** The slot's own rule: equipment slots take their category, pouch content slots follow the pouch's filter. */

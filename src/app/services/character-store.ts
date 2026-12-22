@@ -5,14 +5,7 @@ import { BehaviorSubject } from 'rxjs';
 import { PetData } from '~data';
 import { Bag } from '~enums';
 import { Character, InventorySlot } from '~models';
-import {
-  PetTable,
-  createDefaultAux,
-  getPetSkin,
-  parseAux,
-  serializeAux,
-  supportsLegacyPets
-} from '~pets';
+import { PetTable, createPetAux, getPetSkin, parseAux, serializeAux } from '~pets';
 import { POUCH_CONTENT_CAPACITY, PouchPlan, planPouchChanges, pouchNumber } from '~pouches';
 import {
   SaveLayout,
@@ -157,10 +150,7 @@ export class CharacterStore {
     const pet = (PetData as unknown as PetTable)[objectID];
     this.auxAt(slot)[slot] = {
       index: 0,
-      data:
-        pet && this.canCreatePets()
-          ? serializeAux(createDefaultAux(pet.talentPool, pet.skinCount))
-          : ''
+      data: pet ? serializeAux(createPetAux(objectID, pet, this.$character.value.version)) : ''
     };
     const { inventoryObjectNames: names, lockedObjects: locked } = this.$character.value;
     if (names) {
@@ -169,11 +159,6 @@ export class CharacterStore {
     if (locked) {
       locked[slot] = false;
     }
-  }
-
-  /** Whether the editor can write the data of a new pet in the format of the current save. */
-  canCreatePets(): boolean {
-    return supportsLegacyPets(this.$character.value.version);
   }
 
   private auxAt(slot: number): { index: number; data: string }[] {

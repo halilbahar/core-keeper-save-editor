@@ -1,6 +1,8 @@
 import {
   availablePoints,
-  createDefaultAux,
+  createPetAux,
+  talentId,
+  usesPetAddresses,
   getPetName,
   getPetSkin,
   setPetSkin,
@@ -80,10 +82,10 @@ describe('pet logic', () => {
   });
 });
 
-describe('createDefaultAux', () => {
+describe('createPetAux', () => {
   it('creates a parseable aux with 9 unspent talents from the pool', () => {
     const pool = [15, 2, 3];
-    const aux = parseAux(serializeAux(createDefaultAux(pool, 8)));
+    const aux = parseAux(serializeAux(createPetAux(1222, { talentPool: pool, skinCount: 8 }, 12)));
     const entries = getPetTalents(aux);
     expect(getPetName(aux)).toBe('');
     expect(entries.length).toBe(9);
@@ -93,9 +95,35 @@ describe('createDefaultAux', () => {
   it('edits skin and swaps a talent keeping points', () => {
     const parsed = parseAux(aux);
     expect(getPetSkin(parsed)).toBe(5);
-    setPetSkin(parsed, 2);
+    setPetSkin(parsed, 2, 1222);
     expect(getPetSkin(parseAux(serializeAux(parsed)))).toBe(2);
     expect(setTalent([{ Talent: 1, Points: 1 }], 0, 7)).toEqual([{ Talent: 7, Points: 1 }]);
+  });
+
+  it('creates the current format for current saves', () => {
+    const pet = { talentPool: [28], skinCount: 8 };
+    const json = serializeAux(createPetAux(1261, pet, 18, () => 0.5));
+    // Both IDs as the game wrote them for a pet of this kind
+    expect(json).toContain(
+      '3595814863308092300,"data":["{\\"skinID\\":{\\"m_low\\":-2574724458469510420,\\"m_high\\":-4242194837827793256}}"]'
+    );
+    expect(json).toContain(
+      '{\\"petTalentID\\":{\\"m_low\\":366007764819022775,\\"m_high\\":-2542137796346993397},\\"Points\\":0}'
+    );
+    const parsed = parseAux(json);
+    expect(usesPetAddresses(parsed)).toBe(true);
+    expect(getPetSkin(parsed)).toBe(4);
+    expect(getPetTalents(parsed).map(talentId)).toEqual(Array(9).fill(28));
+    expect(getPetSkin(setPetSkin(parsed, 7, 1261))).toBe(7);
+    expect(getPetSkin(setPetSkin(parsed, 99, 1261))).toBe(7);
+  });
+
+  it('keeps talents the editor does not know', () => {
+    const entry = { petTalentID: { m_low: 1, m_high: 2 }, Points: 1 };
+    expect(talentId(entry)).toBeUndefined();
+    expect(setTalent([entry], 0, 9999)).toEqual([entry]);
+    expect(talentId(setTalent([entry], 0, 3)[0])).toBe(3);
+    expect(setTalent([entry], 0, 3)[0].Points).toBe(1);
   });
 
   it('unlocks talent rows by total spent points', () => {

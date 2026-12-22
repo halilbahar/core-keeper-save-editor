@@ -55,8 +55,8 @@
             </div>
           } @else {
             <p class="hint">
-              Not editable in current saves: the game now stores skins with IDs the editor doesn't
-              know. The skin your pet has is kept.
+              This pet's skin can't be changed here: the editor doesn't know it. It is kept as it
+              is.
             </p>
           }
         </div>
@@ -92,8 +92,8 @@
         </div>
         @if (!this.canReplaceTalents()) {
           <p class="hint">
-            Talents can't be replaced or named in current saves, because the editor doesn't know
-            their new IDs. You can still spend and reset points.
+            This pet's talents can't be replaced, because its data is missing or in an outdated
+            format.
           </p>
         }
         @if (this.editing() != null) {

@@ -1,7 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
 import { PetLevelData } from '~data';
-import { PET_SLOT, getPetName, getPetSkin, getPetTalents, parseAux, xpForLevel } from '~pets';
+import {
+  PET_SLOT,
+  getPetName,
+  getPetSkin,
+  getPetTalents,
+  parseAux,
+  talentId,
+  xpForLevel
+} from '~pets';
 import { CharacterStore, SelectedItem } from '~services';
 
 import { PetsPage } from './pets-page';
@@ -237,25 +245,41 @@ describe('PetsPage', () => {
       expect(character().inventoryAuxData[PET_SLOT].data).toBe(data(0));
     });
 
-    it('has no skin choice and no talent replacement', () => {
+    it('shows and replaces skin and talents', () => {
+      character().inventory[PET_SLOT].objectID = 1261;
       create();
-      expect(component.canChooseSkin()).toBe(false);
-      expect(component.canReplaceTalents()).toBe(false);
-      expect(component.list()[0].skin).toBeUndefined();
+      expect(component.skin()).toBe(4);
+      expect(component.list()[0].skin).toBe(4);
+      expect(component.slots()[0].tooltip.name).not.toMatch(/^(Talent 1|\?)$/);
       component.onSkinSelect(3);
+      expect(component.skin()).toBe(3);
       component.onToggleEdit();
-      component.onPick(14);
-      expect(component.editing()).toBeNull();
+      component.onPick(31);
+      expect(talentId(component.entries()[0])).toBe(31);
+      component.onPick(28);
+      component.onSkinSelect(4);
       expect(character().inventoryAuxData[PET_SLOT].data).toBe(data(0));
     });
 
-    it('explains in the page what is not editable', () => {
+    it('keeps an unknown skin and says so', () => {
+      const unknown = data(0).replace('-2574724458469510420', '-2574724458469510421');
+      character().inventoryAuxData[PET_SLOT].data = unknown;
       const fixture = TestBed.createComponent(PetsPage);
       fixture.detectChanges();
-      const text = fixture.nativeElement.textContent;
-      expect(text).toContain('Not editable in current saves');
-      expect(text).toContain("Talents can't be replaced");
-      expect(fixture.nativeElement.querySelectorAll('.skin').length).toBe(0);
+      expect(fixture.nativeElement.textContent).toContain("skin can't be changed here");
+      fixture.componentInstance.onSkinSelect(3);
+      expect(character().inventoryAuxData[PET_SLOT].data).toBe(unknown);
+    });
+
+    it('does not edit old-format data the game would not convert', () => {
+      character().version = 12;
+      create();
+      character().inventoryAuxData[PET_SLOT].data = '';
+      characterService.resetInventoryAux(PET_SLOT);
+      character().version = 18;
+      characterService.notifyChanged();
+      expect(component.canChooseSkin()).toBe(false);
+      expect(component.canReplaceTalents()).toBe(false);
     });
 
     it('never writes old-format data into a pet without data', () => {

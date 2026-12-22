@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { CharacterStore, isCookedFoodId, ItemCatalog } from '~services';
+import { isCookedFoodId, ItemCatalog } from '~services';
 
 import { ItemBrowser } from './item-browser';
 
@@ -89,17 +89,5 @@ describe('ItemBrowser rendering', () => {
     expect(after).toHaveLength(before.length);
     expect(after.every((node, i) => node === before[i])).toBe(true);
     expect(after.filter(node => node.classList.contains('hidden!')).length).toBeGreaterThan(0);
-  });
-
-  it('offers hatched pets only for saves that can take them', () => {
-    const component = TestBed.runInInjectionContext(() => new ItemBrowser());
-    const store = TestBed.inject(CharacterStore);
-    const PET = 1234;
-    const EGG = 1232;
-    const canAdd = (id: number) =>
-      component.itemData().find(i => i.itemData.objectID === id).canAdd;
-    expect([component.canAddPets(), canAdd(PET), canAdd(EGG)]).toEqual([true, true, true]);
-    store.$character.next({ ...store.$character.value, version: 18 });
-    expect([component.canAddPets(), canAdd(PET), canAdd(EGG)]).toEqual([false, false, true]);
   });
 });

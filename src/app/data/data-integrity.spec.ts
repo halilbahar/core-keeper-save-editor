@@ -3,6 +3,7 @@ import {
   ItemCategoryData,
   ItemData,
   ObjectNameData,
+  PetAddressData,
   PetData,
   PetLevelData,
   PetTalentData,
@@ -21,6 +22,21 @@ describe('generated game data', () => {
   it('keys every item by its own objectID', () => {
     for (const [key, item] of Object.entries(items)) {
       expect(item.objectID, `item ${key}`).toBe(+key);
+    }
+  });
+
+  it('has a unique asset ID for every skin and talent of every pet', () => {
+    const skins = PetAddressData.skins as Record<string, string[][]>;
+    const talents = PetAddressData.talents as Record<string, string[]>;
+    for (const [id, pet] of Object.entries(PetData)) {
+      expect(skins[id], `skins of ${pet.name}`).toHaveLength(pet.skinCount);
+      for (const talent of pet.talentPool) {
+        expect(talents[talent], `${pet.name}: talent ${talent}`).toHaveLength(2);
+      }
+    }
+    expect(Object.keys(talents)).toEqual(Object.keys(PetTalentData));
+    for (const ids of [Object.values(skins).flat(), Object.values(talents)]) {
+      expect(new Set(ids.map(String)).size).toBe(ids.length);
     }
   });
 
