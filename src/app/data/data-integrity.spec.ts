@@ -2,6 +2,7 @@ import {
   ConditionData,
   ItemCategoryData,
   ItemData,
+  ObjectNameData,
   PetData,
   PetLevelData,
   PetTalentData,
@@ -21,6 +22,15 @@ describe('generated game data', () => {
     for (const [key, item] of Object.entries(items)) {
       expect(item.objectID, `item ${key}`).toBe(+key);
     }
+  });
+
+  it('has one unique internal name for every item', () => {
+    const names = ObjectNameData as Record<string, string>;
+    for (const [id, item] of Object.entries(items)) {
+      expect(names[id], `item ${id}: ${item.name}`).toMatch(/^\w+$/);
+    }
+    expect(new Set(Object.values(names)).size).toBe(Object.keys(names).length);
+    expect(names['0']).toBeUndefined();
   });
 
   it('only references conditions that exist', () => {

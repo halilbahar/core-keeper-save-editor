@@ -3,6 +3,7 @@ import { Component, computed, inject } from '@angular/core';
 import { Card } from '~components/card/card';
 import { ItemRarity } from '~enums';
 import { ItemIcon } from '~pages/items/components/item/item-icon';
+import { MAX_STACK } from '~save';
 import { CharacterStore, ItemCatalog, ItemSets, SelectedItem } from '~services';
 
 @Component({
@@ -44,6 +45,7 @@ export class ItemDetailPanel {
     };
   });
 
+  readonly maxStack = MAX_STACK;
   readonly description = computed(() => {
     const itemDetail = this.itemDetail();
     return itemDetail ? this.itemDataService.description(itemDetail.objectId) : '';
@@ -58,7 +60,7 @@ export class ItemDetailPanel {
 
   /**
    * Whenever the user is done editing the input field, this function will be called.
-   * It Will check if the value is between 0 and item-max-durability or 999 when it is a stackable item.
+   * It Will check if the value is between 0 and item-max-durability or the game's stack limit when it is a stackable item.
    * When the value of the input field is valid, we change the inventoryslot
    * @param event
    */
@@ -67,13 +69,18 @@ export class ItemDetailPanel {
     const amount = parseInt(traget.value);
 
     const { isStackable, initialAmount } = this.itemDetail();
-    const maxAmount = isStackable ? 999 : initialAmount;
+    // Never force down what the save already has
+    const maxAmount = Math.max(
+      isStackable ? MAX_STACK : initialAmount * 2,
+      this.inventorySlot().amount
+    );
 
-    if (Number.isNaN(amount) || amount <= 0 || amount > (isStackable ? maxAmount : maxAmount * 2)) {
+    if (Number.isNaN(amount) || amount <= 0 || amount > maxAmount) {
       // We can't cancel this event. So have to reset the value manually
       traget.value = '' + this.inventorySlot().amount;
     } else {
       this.inventorySlot().amount = amount;
+      this.characterService.store();
       this.characterService.notifyChanged();
     }
   }

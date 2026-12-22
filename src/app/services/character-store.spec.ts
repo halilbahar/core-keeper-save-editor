@@ -104,6 +104,55 @@ describe('CharacterStore', () => {
     });
   });
 
+  describe('characters stored by earlier editor versions', () => {
+    const storeOld = () => {
+      const old = structuredClone(create().$character.value) as any;
+      old.version = 18;
+      old.coinAmount = '%Infinity%';
+      old.characterCustomizationNew = {
+        ...old.characterCustomization,
+        body: { m_low: -7443251816652241000, m_high: 0 }
+      };
+      localStorage.clear();
+      localStorage.setItem(STORAGE_CHARACTER, JSON.stringify(old));
+      localStorage.setItem(STORAGE_INDEX, '2');
+      TestBed.resetTestingModule();
+      return create();
+    };
+
+    it('are marked as damaged until a file is imported, also after another reload', () => {
+      const service = storeOld();
+      expect(service.hasRoundedIds()).toBe(true);
+      service.store();
+      TestBed.resetTestingModule();
+      const again = create();
+      expect(again.hasRoundedIds()).toBe(true);
+      again.setCharacter(again.$character.value, 0);
+      again.store();
+      TestBed.resetTestingModule();
+      expect(create().hasRoundedIds()).toBe(false);
+    });
+
+    it('still export Infinity as a number', () => {
+      expect(storeOld().saveFileText()).toContain('"coinAmount":Infinity');
+    });
+  });
+
+  it('moves the whole aux entry, index included', () => {
+    const service = create();
+    const character = service.$character.value;
+    character.inventoryAuxData = [
+      { index: 2, data: 'pet' },
+      { index: 0, data: '' }
+    ];
+    service.swapInventoryAux(0, 1);
+    expect(character.inventoryAuxData[1]).toEqual({ index: 2, data: 'pet' });
+    expect(character.inventoryAuxData[0]).toEqual({ index: 0, data: '' });
+    character.inventory[1].objectID = 1;
+    service.resetInventoryAux(1);
+    expect(character.inventoryAuxData[1]).toEqual({ index: 0, data: '' });
+  });
+
   describe('getBagSize', () => {
     it.each([
       [Bag.None, 0],

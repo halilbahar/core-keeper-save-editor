@@ -213,6 +213,60 @@ describe('PetsPage', () => {
     });
   });
 
+  describe('current saves (version 17 and up)', () => {
+    const talent = (points: number) =>
+      `{"petTalentID":{"m_low":366007764819022775,"m_high":-2542137796346993397},"Points":${points}}`;
+    const data = (points: number) =>
+      `{"prefabs":[{"prefabHash":1145011307,"types":[{"stableTypeHash":3595814863308092300,"data":[${JSON.stringify(
+        '{"skinID":{"m_low":-2574724458469510420,"m_high":-4242194837827793256}}'
+      )}]},{"stableTypeHash":9074756815463791098,"data":[${JSON.stringify(talent(points))},${JSON.stringify(talent(0))}]}]},` +
+      `{"prefabHash":2811915185,"types":[{"stableTypeHash":9923282613123898873,"data":[""]}]}]}`;
+
+    beforeEach(() => {
+      character().version = 18;
+      character().inventoryAuxData[PET_SLOT] = { index: 1, data: data(0) };
+    });
+
+    it('reads talents and spends points, keeping the IDs exact', () => {
+      create();
+      expect(component.entries()).toHaveLength(2);
+      component.onLevelChange(PetLevelData.maxLevel);
+      component.onSlotClick(0);
+      expect(character().inventoryAuxData[PET_SLOT]).toEqual({ index: 1, data: data(1) });
+      component.onReset();
+      expect(character().inventoryAuxData[PET_SLOT].data).toBe(data(0));
+    });
+
+    it('has no skin choice and no talent replacement', () => {
+      create();
+      expect(component.canChooseSkin()).toBe(false);
+      expect(component.canReplaceTalents()).toBe(false);
+      expect(component.list()[0].skin).toBeUndefined();
+      component.onSkinSelect(3);
+      component.onToggleEdit();
+      component.onPick(14);
+      expect(component.editing()).toBeNull();
+      expect(character().inventoryAuxData[PET_SLOT].data).toBe(data(0));
+    });
+
+    it('explains in the page what is not editable', () => {
+      const fixture = TestBed.createComponent(PetsPage);
+      fixture.detectChanges();
+      const text = fixture.nativeElement.textContent;
+      expect(text).toContain('Not editable in current saves');
+      expect(text).toContain("Talents can't be replaced");
+      expect(fixture.nativeElement.querySelectorAll('.skin').length).toBe(0);
+    });
+
+    it('never writes old-format data into a pet without data', () => {
+      character().inventoryAuxData[PET_SLOT].data = '';
+      create();
+      component.onNameChange({ target: { value: 'Rex' } } as unknown as Event);
+      expect(component.canRename()).toBe(false);
+      expect(character().inventoryAuxData[PET_SLOT].data).toBe('');
+    });
+  });
+
   it('onSelect updates the selected item', () => {
     create();
     component.onSelect(7);

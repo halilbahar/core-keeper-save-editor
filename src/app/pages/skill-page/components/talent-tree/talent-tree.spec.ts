@@ -94,6 +94,13 @@ describe('TalentTree', () => {
     expect(stored.skillTalentTreeDatas[SKILL].points.every((p: number) => p === 0)).toBe(true);
   });
 
+  it('keeps a tree with more points than the level explains when it is only looked at', () => {
+    points().splice(0, 3, 5, 2, 1);
+    setLevel(30);
+    expect(points().slice(0, 3)).toEqual([5, 2, 1]);
+    expect(component.pointsToSpend()).toBe(0);
+  });
+
   it('resets spent points when the level is lowered below them', () => {
     setLevel(100);
     for (let i = 0; i < 5; i++) component.onTalentIncrease({ index: 0 });

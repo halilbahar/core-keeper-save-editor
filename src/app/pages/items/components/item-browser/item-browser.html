@@ -21,12 +21,21 @@
 
   <button class="w-full mb-4" (click)="this.openCookFood()">Cook food</button>
 
+  @if (!this.canAddPets()) {
+    <p class="mb-4 w-0 min-w-full shrink-0">
+      Hatched pets can't be added to current saves: the editor doesn't know the game's new skin and
+      talent IDs. Add a pet egg and hatch it in the game instead.
+    </p>
+  }
+
   <div class="item-grid">
     @for (item of this.itemData(); track item.itemData.objectID) {
       <app-item
         cdkDropList
         [cdkDropListConnectedTo]="this.inventory_ids"
         [options]="{ objectID: item.itemData.objectID }"
+        [drag]="item.canAdd"
+        [class.opacity-40]="!item.canAdd"
         [class.hidden!]="item.hide" />
     }
   </div>

@@ -16,6 +16,7 @@
       "~data": ["./src/app/data/index.ts"],
       "~pages/*": ["./src/app/pages/*"],
       "~pipes/*": ["./src/app/pipes/*"],
+      "~save": ["./src/app/save/index.ts"],
       "~pets": ["./src/app/pets/pet-logic.ts"],
       "~pouches": ["./src/app/pouches/pouch-logic.ts"]
     },

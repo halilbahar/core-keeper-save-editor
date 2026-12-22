@@ -13,6 +13,8 @@ Run: `npx ng test --no-watch` (see CLAUDE.md). Specs sit next to the code as `*.
 | ConditionDataService | `services/condition-data.service.spec.ts` |
 | SkillTalentService | `services/skill-talent.service.spec.ts` |
 | Generated JSON references | `data/data-integrity.spec.ts` |
+| Lossless save codec, file layout (names, padding) | `save/save-codec.spec.ts`, `save/save-layout.spec.ts` |
+| Import, edit, reload and export of real saves | `components/tab-group/save-file.spec.ts` (skipped without `local-fixtures/`, which holds private saves) |
 
 ## Also covered (second pass)
 Items page components, `InventoryPipe`, `ItemDataService`, `SelectedItemService`, pets page, skill page components, `TalentDataService`, character page, level stepper, tab group (import/export), tooltips, dialogs. Component specs mostly construct the component with `new` plus real services instead of rendering templates.
