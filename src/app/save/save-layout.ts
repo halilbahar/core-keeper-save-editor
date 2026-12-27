@@ -80,6 +80,9 @@ export function expandLayout(character: Character): SaveLayout {
 /**
  * The character as it belongs into the file: without the unused entries `expandLayout` added, in the order of the
  * original file, and with the item names matching the item IDs. The given character is not changed.
+ *
+ * The last session is cleared: while it matches the one in the world file, the game skips the inventory of the character
+ * file and keeps the world's copy, so edits would only show up after overwriting the file a second time.
  */
 export function collapseLayout(character: Character, layout: SaveLayout): Character {
   const { inventory, inventoryObjectNames, inventoryAuxData, lockedObjects } = character;
@@ -118,6 +121,9 @@ export function collapseLayout(character: Character, layout: SaveLayout): Charac
     }))
   };
 
+  if (character.lastActiveSession) {
+    result.lastActiveSession = { Value: { x: 0, y: 0, z: 0, w: 0 } };
+  }
   if (inventoryObjectNames) {
     result.inventoryObjectNames = Array.from(
       { length: Math.max(layout.names ?? 0, usedSlots) },

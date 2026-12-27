@@ -35,4 +35,6 @@ export interface Character {
   discoveredBiomes: [];
   discoveredObjects2: Pick<InventorySlot, 'objectID' | 'variation'>[];
   disabledSoulPowers: [];
+  /** Hash of the world session the character last played in, all zeros for none. Older saves do not have it. */
+  lastActiveSession?: { Value: { x: number; y: number; z: number; w: number } };
 }

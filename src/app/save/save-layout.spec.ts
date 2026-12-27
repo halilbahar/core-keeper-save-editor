@@ -47,6 +47,21 @@ describe('save layout', () => {
     expect('inventoryObjectNames' in collapseLayout(save, layout)).toBe(false);
   });
 
+  it('clears the last session, so the game does not keep the inventory of the world file', () => {
+    const lastActiveSession = {
+      Value: { x: 1111111111, y: 2222222222, z: 3333333333, w: 4000000000 }
+    };
+    const save = character({ lastActiveSession });
+    const result = collapseLayout(save, expandLayout(save));
+    expect(result.lastActiveSession).toEqual({ Value: { x: 0, y: 0, z: 0, w: 0 } });
+    expect(save.lastActiveSession.Value.x).toBe(1111111111);
+  });
+
+  it('never adds a last session to a save without one', () => {
+    const save = character();
+    expect('lastActiveSession' in collapseLayout(save, expandLayout(save))).toBe(false);
+  });
+
   it('grows all lists together up to the last used slot', () => {
     const save = current();
     const layout = expandLayout(save);

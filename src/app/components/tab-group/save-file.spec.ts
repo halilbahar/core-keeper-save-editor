@@ -17,6 +17,9 @@ import { TabGroup } from './tab-group';
  */
 const FIXTURES = 'local-fixtures';
 const read = (name: string) => readFileSync(`${FIXTURES}/${name}.json`, 'utf8');
+/** An export of `text`: the last session is cleared, so that the game takes the inventory from the file. */
+const asExported = (text: string) =>
+  text.replace(/("lastActiveSession":\{"Value":)\{[^}]*\}/, '$1{"x":0,"y":0,"z":0,"w":0}');
 const NAMES = ObjectNameData as Record<string, string>;
 const TORCH = 110;
 
@@ -82,7 +85,7 @@ describe.skipIf(!existsSync(`${FIXTURES}/save-with-pets.json`))('real save files
 
   /** Slots of `after` that differ from `before`, checking that nothing else in the file does. */
   function changedSlots(before: string, after: string): number[] {
-    const [a, b] = [exact(before), exact(after)];
+    const [a, b] = [exact(asExported(before)), exact(after)];
     const lists = ['inventory', 'inventoryObjectNames', 'inventoryAuxData', 'lockedObjects'];
     const rest = (save: any) =>
       Object.fromEntries(Object.entries(save).filter(([k]) => !lists.includes(k)));
@@ -104,17 +107,17 @@ describe.skipIf(!existsSync(`${FIXTURES}/save-with-pets.json`))('real save files
   }
 
   describe.each(['save-no-pets', 'save-with-pets'])('%s', name => {
-    it('is byte-identical after import and export', async () => {
+    it('is byte-identical except for the last session after import and export', async () => {
       await importSave(read(name));
-      expect(await exportSave()).toBe(read(name));
+      expect(await exportSave()).toBe(asExported(read(name)));
     });
 
-    it('is byte-identical after page reloads', async () => {
+    it('is byte-identical except for the last session after page reloads', async () => {
       await importSave(read(name));
       reload();
       store.store();
       reload();
-      expect(await exportSave()).toBe(read(name));
+      expect(await exportSave()).toBe(asExported(read(name)));
     });
 
     it('is not changed by looking at every skill and the pets page', async () => {
@@ -124,7 +127,7 @@ describe.skipIf(!existsSync(`${FIXTURES}/save-with-pets.json`))('real save files
         TestBed.inject(SkillTalents).setSelectedSkill(skill);
         TestBed.tick();
       }
-      expect(await exportSave()).toBe(read(name));
+      expect(await exportSave()).toBe(asExported(read(name)));
     });
 
     it('starts with a name for every item', () => expectNamesToMatch(read(name)));
@@ -176,7 +179,7 @@ describe.skipIf(!existsSync(`${FIXTURES}/save-with-pets.json`))('real save files
       move(0, 2);
       add(TORCH, 16);
       store.restore(before);
-      expect(await exportSave()).toBe(read(name));
+      expect(await exportSave()).toBe(asExported(read(name)));
     });
   });
 
@@ -197,7 +200,7 @@ describe.skipIf(!existsSync(`${FIXTURES}/save-with-pets.json`))('real save files
   it('does not add a name list to a save without one', async () => {
     const original = read('save-no-pets').replace(/"inventoryObjectNames":\[[^\]]*\],/, '');
     await importSave(original);
-    expect(await exportSave()).toBe(original);
+    expect(await exportSave()).toBe(asExported(original));
     add(TORCH, 16);
     expect(await exportSave()).not.toContain('inventoryObjectNames');
   });
@@ -249,7 +252,7 @@ describe.skipIf(!existsSync(`${FIXTURES}/save-with-pets.json`))('real save files
     it('eggs can be added, hatched pets can not', async () => {
       await importSave(read('save-with-pets'));
       add(1234, 16);
-      expect(await exportSave()).toBe(read('save-with-pets'));
+      expect(await exportSave()).toBe(asExported(read('save-with-pets')));
       add(1232, 16);
       const save = exact(await exportSave());
       expect(save.inventoryObjectNames[16]).toBe('PetBunnyEgg');
