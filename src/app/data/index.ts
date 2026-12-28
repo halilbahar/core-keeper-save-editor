@@ -6,3 +6,4 @@ export { default as PetLevelData } from './pet-levels.json';
 export { default as PetTalentData } from './pet-talents.json';
 export { default as PetData } from './pet-pets.json';
 export { default as PouchData } from './pouch-data.json';
+export { default as ObjectNameData } from './object-names.json';

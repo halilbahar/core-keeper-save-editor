@@ -60,6 +60,44 @@ describe('CharacterPage', () => {
     });
   });
 
+  describe('name in current saves (version 14 and up)', () => {
+    const block = (text: string) => {
+      const bytes = [...new TextEncoder().encode(text)];
+      const keys = Array.from({ length: 30 }, (_, i) => 'byte' + String(i).padStart(4, '0'));
+      const entries = keys.map((key, i) => [key, bytes[i] ?? 0]);
+      return {
+        utf8LengthInBytes: bytes.length,
+        bytes: {
+          offset0000: Object.fromEntries(entries.slice(0, 16)),
+          ...Object.fromEntries(entries.slice(16))
+        }
+      };
+    };
+
+    const load = (text: string) => {
+      const character = service.$character.value;
+      (character as any).characterCustomizationNew = { name: block(text), role: 9 };
+      service.notifyChanged();
+      return character;
+    };
+
+    it('reads and writes the new block and leaves the old one alone', () => {
+      const character = load('Myst');
+      const old = structuredClone(character.characterCustomization);
+      expect(component.currentName()).toBe('Myst');
+      component.onNameChange(input({ value: 'Äb' }));
+      expect(character.characterCustomizationNew.name).toEqual(block('Äb'));
+      expect(character.characterCustomization).toEqual(old);
+    });
+
+    it('shows names longer than 16 bytes and clears all of them', () => {
+      const character = load('A name of 22 character');
+      expect(component.currentName()).toBe('A name of 22 character');
+      component.onNameChange(input({ value: 'Short' }));
+      expect(character.characterCustomizationNew.name).toEqual(block('Short'));
+    });
+  });
+
   it('toggles hardcore through characterType and persists', () => {
     component.onHardcoreChange(input({ checked: true }));
     expect(service.$character.value.characterType).toBe(1);

@@ -1,6 +1,26 @@
+import {
+  SaveNumber,
+  parseSave,
+  saveNumberText,
+  saveStringText,
+  stringifySave,
+  toSaveNumber,
+  toSaveString
+} from '~save';
+
 export const PET_NAME_TYPE = '9923282613123898873';
+/** Skin and talents of saves before version 17 and 18: numbers the editor knows (data/pet-*.json). */
 export const PET_SKIN_TYPE = '13695103918181693450';
 export const PET_TALENT_TYPE = '16038764625220822319';
+/**
+ * Skin and talents of current saves. They refer to game assets by 128-bit IDs. The editor has no list of these, so it can
+ * keep them and change the points, but not tell which skin or talent they are.
+ */
+export const PET_SKIN_ADDRESS_TYPE = '3595814863308092300';
+export const PET_TALENT_ADDRESS_TYPE = '9074756815463791098';
+
+/** First save version with skins as asset IDs (talents followed in 18). The game only converts pets of older saves. */
+const PET_ADDRESS_VERSION = 17;
 
 /** Inventory slot the game stores the active pet in. */
 export const PET_SLOT = 83;
@@ -13,7 +33,10 @@ export interface PetLevelTable {
 }
 
 export interface PetTalentEntry {
-  Talent: number;
+  /** Talent ID, only in the old format. */
+  Talent?: number;
+  /** Asset ID of the talent, only in the current format. */
+  petTalentID?: { m_low: SaveNumber; m_high: SaveNumber };
   Points: number;
 }
 
@@ -43,12 +66,12 @@ export interface PetTalentInfo {
 }
 
 interface AuxType {
-  stableTypeHash: string;
+  stableTypeHash: SaveNumber;
   data: string[];
 }
 
 interface AuxPrefab {
-  prefabHash?: string;
+  prefabHash?: SaveNumber;
   types: AuxType[];
 }
 
@@ -100,20 +123,18 @@ export function parseAux(json: string | null | undefined): PetAux {
   if (!json) {
     return { prefabs: [] };
   }
-  // The hashes exceed 2^53, quote them so JSON.parse does not round them.
-  const safe = json.replace(/("(?:stableTypeHash|prefabHash)":)(\d+)/g, '$1"$2"');
-  const parsed = JSON.parse(safe) as PetAux;
+  const parsed = parseSave<PetAux>(json);
   return parsed.prefabs ? parsed : { prefabs: [] };
 }
 
 export function serializeAux(aux: PetAux): string {
-  return JSON.stringify(aux).replace(/("(?:stableTypeHash|prefabHash)":)"(\d+)"/g, '$1$2');
+  return stringifySave(aux);
 }
 
 function findType(aux: PetAux, hash: string): AuxType | undefined {
   for (const prefab of aux.prefabs) {
     for (const type of prefab.types) {
-      if (String(type.stableTypeHash) === hash) {
+      if (saveNumberText(type.stableTypeHash) === hash) {
         return type;
       }
     }
@@ -121,25 +142,44 @@ function findType(aux: PetAux, hash: string): AuxType | undefined {
   return undefined;
 }
 
+/** Whether a save of this version may get pet data in the old format, which the game converts when it loads the save. */
+export function supportsLegacyPets(version: number): boolean {
+  return version < PET_ADDRESS_VERSION;
+}
+
+/** The talents, in whichever format the pet has them. */
+function findTalents(aux: PetAux): AuxType | undefined {
+  return findType(aux, PET_TALENT_ADDRESS_TYPE) ?? findType(aux, PET_TALENT_TYPE);
+}
+
+/** Whether the pet has a place to store a name in. */
+export function hasPetName(aux: PetAux): boolean {
+  return findType(aux, PET_NAME_TYPE) !== undefined;
+}
+
 export function getPetName(aux: PetAux): string {
-  return findType(aux, PET_NAME_TYPE)?.data[0] ?? '';
+  return saveStringText(findType(aux, PET_NAME_TYPE)?.data[0] ?? '');
 }
 
 export function getPetTalents(aux: PetAux): PetTalentEntry[] {
-  return (findType(aux, PET_TALENT_TYPE)?.data ?? []).map(entry => JSON.parse(entry));
+  return (findTalents(aux)?.data ?? []).map(entry => parseSave<PetTalentEntry>(entry));
 }
 
 /** Returns the aux with the name replaced in place. Other entries stay untouched. */
 export function setPetName(aux: PetAux, name: string): PetAux {
   const type = findType(aux, PET_NAME_TYPE);
   if (type) {
-    type.data[0] = name;
+    type.data[0] = toSaveString(name);
   }
   return aux;
 }
 
-export function getPetSkin(aux: PetAux): number {
-  return Number(findType(aux, PET_SKIN_TYPE)?.data[0] ?? 0);
+/** Index of the skin, undefined when it is an asset ID the editor can not tell the skin of. */
+export function getPetSkin(aux: PetAux): number | undefined {
+  if (findType(aux, PET_SKIN_ADDRESS_TYPE)) {
+    return undefined;
+  }
+  return Number(saveNumberText(findType(aux, PET_SKIN_TYPE)?.data[0] ?? 0));
 }
 
 export function setPetSkin(aux: PetAux, skin: number): PetAux {
@@ -160,9 +200,9 @@ export function setTalent(
 }
 
 export function setPetTalents(aux: PetAux, entries: PetTalentEntry[]): PetAux {
-  const type = findType(aux, PET_TALENT_TYPE);
+  const type = findTalents(aux);
   if (type) {
-    type.data = entries.map(entry => JSON.stringify(entry));
+    type.data = entries.map(entry => stringifySave(entry));
   }
   return aux;
 }
@@ -215,11 +255,11 @@ export function resetTalents(entries: PetTalentEntry[]): PetTalentEntry[] {
   return entries.map(entry => ({ ...entry, Points: 0 }));
 }
 
-const PET_NAME_PREFAB = '2811915185';
-const PET_DATA_PREFAB = '1145011307';
+const PET_NAME_PREFAB = 2811915185;
+const PET_DATA_PREFAB = 1145011307;
 const TALENT_ENTRY_COUNT = 9;
 
-/** Aux data of a fresh pet like the game's PetInitSystem makes it: no name, a random skin and 9 talent entries rolled from the pet's pool like the game does. */
+/** Aux data (in the old format, see `supportsLegacyPets`) of a fresh pet like the game's PetInitSystem makes it: no name, a random skin and 9 talent entries rolled from the pet's pool like the game does. */
 export function createDefaultAux(
   talentPool: number[],
   skinCount: number,
@@ -231,12 +271,21 @@ export function createDefaultAux(
   }));
   return {
     prefabs: [
-      { prefabHash: PET_NAME_PREFAB, types: [{ stableTypeHash: PET_NAME_TYPE, data: [''] }] },
+      {
+        prefabHash: PET_NAME_PREFAB,
+        types: [{ stableTypeHash: toSaveNumber(PET_NAME_TYPE), data: [''] }]
+      },
       {
         prefabHash: PET_DATA_PREFAB,
         types: [
-          { stableTypeHash: PET_SKIN_TYPE, data: [String(Math.floor(random() * skinCount))] },
-          { stableTypeHash: PET_TALENT_TYPE, data: entries.map(entry => JSON.stringify(entry)) }
+          {
+            stableTypeHash: toSaveNumber(PET_SKIN_TYPE),
+            data: [String(Math.floor(random() * skinCount))]
+          },
+          {
+            stableTypeHash: toSaveNumber(PET_TALENT_TYPE),
+            data: entries.map(entry => JSON.stringify(entry))
+          }
         ]
       }
     ]

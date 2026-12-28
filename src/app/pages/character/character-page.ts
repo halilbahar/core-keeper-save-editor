@@ -3,7 +3,14 @@ import { FormsModule } from '@angular/forms';
 
 import { Card } from '~components/card/card';
 import { Soul } from '~enums';
+import { CharacterName } from '~models';
 import { CharacterStore } from '~services';
+
+/** Bytes of a name in the save: 16 in `offset0000`, the others next to it. */
+const NAME_BYTES = 30;
+const nameByteKey = (index: number): string => 'byte' + String(index).padStart(4, '0');
+const nameByteGroup = (bytes: CharacterName['bytes'], index: number): Record<string, number> =>
+  (index < 16 ? bytes.offset0000 : bytes) as unknown as Record<string, number>;
 
 @Component({
   selector: 'app-character',
@@ -25,20 +32,26 @@ export class CharacterPage {
     { id: Soul.SeaHydra, name: 'Soul of the Sea Hydra', icon: 'hydra_sea' },
     { id: Soul.DesertHydra, name: 'Soul of the Desert Hydra', icon: 'hydra_desert' }
   ];
-  readonly collectedSouls = linkedSignal(() => [...this.character().collectedSouls]);
+  readonly collectedSouls = linkedSignal(() => [...(this.character().collectedSouls ?? [])]);
   /** Slot shown to the user, which starts at 1 while the files start at 0. */
   readonly index = linkedSignal(() => this.characterService.index() + 1);
   readonly currentName = linkedSignal(() => {
-    const bytes = this.character().characterCustomization.name.bytes.offset0000;
+    const { bytes } = this.nameBlock();
     const encodedBytes = [];
-    for (let i = 0; i < 16; i++) {
-      const value = bytes['byte00' + String(i).padStart(2, '0')];
-      if (value !== 0) {
+    for (let i = 0; i < NAME_BYTES; i++) {
+      const value = nameByteGroup(bytes, i)[nameByteKey(i)];
+      if (value) {
         encodedBytes.push(value);
       }
     }
     return new TextDecoder('utf-8').decode(Uint8Array.from(encodedBytes));
   });
+
+  /** Since save version 14 the name is in the new customization block, the old one only has zeros. */
+  private nameBlock(): CharacterName {
+    const { characterCustomizationNew, characterCustomization } = this.character();
+    return (characterCustomizationNew ?? characterCustomization).name;
+  }
 
   /**
    * When a change event happens, we save the name in the character json.
@@ -52,15 +65,13 @@ export class CharacterPage {
     if (encoded.length > 16) {
       target.value = this.currentName();
     } else {
-      const name = this.character().characterCustomization.name;
+      const name = this.nameBlock();
       this.currentName.set(target.value);
       // Also set the length of the name
       name.utf8LengthInBytes = encoded.length;
-      // We need to apply all the bytes to the offset0000. If encoded.length < 16 we need to fill the rest with 0
-      for (let i = 0; i < 16; i++) {
-        const value = i < encoded.length ? encoded[i] : 0;
-        const lastDigits = String(i).padStart(2, '0');
-        name.bytes.offset0000['byte00' + lastDigits] = value;
+      // Fill the rest with 0, also behind the first 16 bytes: the game can store longer names
+      for (let i = 0; i < NAME_BYTES; i++) {
+        nameByteGroup(name.bytes, i)[nameByteKey(i)] = encoded[i] ?? 0;
       }
 
       this.characterService.store();
@@ -118,7 +129,7 @@ export class CharacterPage {
   onSoulsChange(event: Event, soul: Soul): void {
     const target = event.target as HTMLInputElement;
     const checked = target.checked;
-    const collectedSouls = this.character().collectedSouls;
+    const collectedSouls = (this.character().collectedSouls ??= []);
     // Reset the disabledSouls when enabling / disabling souls.
     // We don't want the game to be in a wrong state
     this.character().disabledSoulPowers = [];

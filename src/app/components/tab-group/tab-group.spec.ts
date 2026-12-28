@@ -99,6 +99,45 @@ describe('TabGroup', () => {
     });
   });
 
+  describe('import errors', () => {
+    const upload = (name: string, content: string) =>
+      group.onFileUpload({ item: () => new File([content], name) } as unknown as FileList);
+
+    it.each([
+      ['save.json', '{}', 'number of the save slot'],
+      ['0 (1).json', '{}', 'number of the save slot'],
+      ['100.json', '{}', 'number of the save slot'],
+      ['0.json', 'not json', 'not a readable save file'],
+      ['0.json', '{"version":18', 'not a readable save file'],
+      ['0.json', '[]', 'does not contain a character'],
+      ['0.json', '{"version":18}', '"inventory" list is missing']
+    ])('reports %s containing %s and keeps the character', async (name, content, message) => {
+      const before = character.$character.value;
+      await upload(name, content);
+      expect(group.importError()).toContain(message);
+      expect(character.$character.value).toBe(before);
+    });
+
+    it('ignores a cancelled file dialog and clears the error on success', async () => {
+      await upload('save.json', '{}');
+      await upload('4.json', character.saveFileText());
+      expect(group.importError()).toBeNull();
+      expect(character.$index.value).toBe(4);
+      await group.onFileUpload({ item: () => null } as unknown as FileList);
+      expect(group.importError()).toBeNull();
+    });
+  });
+
+  describe('warning', () => {
+    it('depends on the save version', () => {
+      expect(group.warning()).toContain('old save version 12');
+      character.$character.next({ ...character.$character.value, version: 18 });
+      expect(group.warning()).toBeNull();
+      character.$character.next({ ...character.$character.value, version: 19 });
+      expect(group.warning()).toContain('save version 19');
+    });
+  });
+
   describe('export', () => {
     let downloads: { name: string; blob: Blob }[];
 

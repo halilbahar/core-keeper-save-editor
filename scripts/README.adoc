@@ -46,6 +46,8 @@ A cooked food is only its two ingredients, stored in the item's `variation` (`pr
 It is not part of `deploy.py` yet.
 `pouches.py` writes `out/pouches/pouch-data.json` (deploy.py copies it to `src/app/data/pouch-data.json`): the 18 pouches with their size and accepted category tags, and for every item of the app which of those tags it carries. Tags are decoded like `ObjectCategoryTagsCD.ConvertToList` (a list of 4-byte ints, positions in the `ObjectCategoryTag` enum). `data-integrity.spec.ts` checks the result.
 
+`object_names.py` writes `src/app/data/object-names.json` (object ID to internal name) from the game's `ObjectID.json`, by default `local-fixtures/ObjectID.json`. It needs no dump. Run it again after a game update that adds items.
+
 === How it works
 
 To get reliably all the items we have chosen to use the `PugDatabase` file as the starting point.

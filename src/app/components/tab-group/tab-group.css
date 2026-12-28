@@ -23,3 +23,14 @@
     }
   }
 }
+
+.message {
+  @apply mb-4 border-l-4 p-3 text-white;
+  max-width: 60rem;
+  border-color: #e8c170;
+  background-color: #3d260d;
+
+  &.error {
+    border-color: #ff6b6b;
+  }
+}
