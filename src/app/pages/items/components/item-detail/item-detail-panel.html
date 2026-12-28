@@ -56,7 +56,7 @@
           class="appearance-none"
           [value]="this.inventorySlot().amount"
           (change)="this.onAmountChange($event)" />
-        / {{ itemDetail.isStackable ? 999 : itemDetail.initialAmount }}
+        / {{ itemDetail.isStackable ? this.maxStack : itemDetail.initialAmount }}
       </div>
     }
     <button class="mt-4" (click)="this.onDeleteButtonClick()">Remove</button>

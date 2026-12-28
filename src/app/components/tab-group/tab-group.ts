@@ -1,6 +1,8 @@
-import { Component, contentChildren, inject } from '@angular/core';
+import { Component, computed, contentChildren, inject, signal } from '@angular/core';
 
 import { InaccessibleItems } from '~components/dialog/inaccessible-items/inaccessible-items';
+import { Character } from '~models';
+import { CURRENT_SAVE_VERSION, characterProblem, parseSave } from '~save';
 import { CharacterStore, Dialog, TabNavigation } from '~services';
 
 import { Tab } from './tab/tab';
@@ -15,6 +17,23 @@ export class TabGroup {
   private dialogService = inject(Dialog);
 
   readonly tabs = contentChildren(Tab);
+
+  /** Why the last import failed. The character that was open before stays open. */
+  readonly importError = signal<string | null>(null);
+  /** What to know before the current character is used in the game. */
+  readonly warning = computed(() => {
+    if (this.characterService.hasRoundedIds()) {
+      return 'This character was stored by an older version of the editor that damaged its appearance data. Do not export it: import your original save file again.';
+    }
+    const version = this.characterService.character()?.version;
+    if (version === CURRENT_SAVE_VERSION) {
+      return null;
+    }
+    if (version > CURRENT_SAVE_VERSION) {
+      return `This character has save version ${version}, but the editor was made for version ${CURRENT_SAVE_VERSION}. The game may have changed its format: keep a backup.`;
+    }
+    return `This character has the old save version ${version ?? '(unknown)'}. The current game should convert it when it loads the file, but that has not been tested with files from this editor. To be safe, create the character in the game and import its save.`;
+  });
 
   constructor() {
     const tabService = inject(TabNavigation);
@@ -34,21 +53,36 @@ export class TabGroup {
 
   /**
    * Import the x.json file with this on file upload event handler.
-   * This finds out what x is.
+   * This finds out what x is. A file that can't be used only sets `importError`.
    */
-  onFileUpload(files: FileList): void {
+  async onFileUpload(files: FileList): Promise<void> {
     const file = files.item(0);
-    const filename = file.name;
-    const regex = /(\d{1,2})\.json/;
-    const match = filename.match(regex);
-    const index = +match[1];
+    if (!file) {
+      return;
+    }
+    this.importError.set(null);
+    const match = file.name.match(/^(\d{1,2})\.json$/i);
+    if (!match) {
+      this.importError.set(
+        `"${file.name}" was not imported: the name has to be the number of the save slot, like 0.json. Rename the file and try again.`
+      );
+      return;
+    }
 
-    this.readFile(file).then(characterString => {
-      // The json is invalid when the user consumed an amber larva or giant mushroom. This happens because the int duration field gets the value Infinity.
-      const character = JSON.parse(characterString.replace(/Infinity/g, '"%Infinity%"'));
-      this.characterService.setCharacter(character, index);
-      this.characterService.store();
-    });
+    let character: Character;
+    try {
+      character = parseSave<Character>(await this.readFile(file));
+    } catch {
+      this.importError.set(`"${file.name}" was not imported: it is not a readable save file.`);
+      return;
+    }
+    const problem = characterProblem(character);
+    if (problem) {
+      this.importError.set(`"${file.name}" was not imported: ${problem}.`);
+      return;
+    }
+    this.characterService.setCharacter(character, +match[1]);
+    this.characterService.store();
   }
 
   /**
@@ -88,9 +122,8 @@ export class TabGroup {
    * Create a invisible a tag and click on it so the user can download the file
    */
   private save(): void {
-    const character = this.characterService.$character.value;
     const index = this.characterService.$index.value;
-    const blob = new Blob([JSON.stringify(character).replace(/"%Infinity%"/g, 'Infinity')], {
+    const blob = new Blob([this.characterService.saveFileText()], {
       type: 'application/octet-stream'
     });
     const link = document.createElement('a');
@@ -110,7 +143,7 @@ export class TabGroup {
       const reader = new FileReader();
       reader.readAsText(file, 'UTF-8');
       reader.onload = evt => resolve(evt.target.result as string);
-      reader.onerror = () => reject();
+      reader.onerror = () => reject(reader.error);
     });
   }
 }

@@ -14,10 +14,11 @@ import {
   TalentTable,
   availablePoints,
   canToggleTalent,
-  createDefaultAux,
+  createPetAux,
   getPetName,
   getPetSkin,
   getPetTalents,
+  hasPetName,
   levelFromXp,
   parseAux,
   resetTalents,
@@ -26,14 +27,18 @@ import {
   setPetSkin,
   setPetTalents,
   setTalent,
+  supportsLegacyPets,
   talentEffectValue,
+  talentId,
   toggleTalent,
+  usesPetAddresses,
   xpForLevel
 } from '~pets';
 import { CharacterStore, ConditionCatalog, SelectedItem } from '~services';
 
 interface TalentView {
-  id: number;
+  /** Undefined for a talent the editor does not know. */
+  id?: number;
   icon: string | null;
   active: boolean;
   locked?: boolean;
@@ -128,6 +133,16 @@ export class PetsPage {
   readonly skin = computed(() => getPetSkin(this.aux()));
   readonly entries = computed(() => getPetTalents(this.aux()));
 
+  readonly canRename = computed(() => hasPetName(this.aux()));
+  /** False for a pet in the old format in a save the game does not convert any more: changing it would not help. */
+  private readonly isUsableFormat = computed(
+    () =>
+      usesPetAddresses(this.aux()) || supportsLegacyPets(this.characterService.character().version)
+  );
+  /** An unknown skin (new in the game or modded) is kept, it could not be chosen again. */
+  readonly canChooseSkin = computed(() => this.isUsableFormat() && this.skin() !== undefined);
+  readonly canReplaceTalents = computed(() => this.isUsableFormat() && this.entries().length > 0);
+
   readonly level = computed(() => levelFromXp(this.xp(), PetLevelData));
   readonly points = computed(() => availablePoints(this.xp(), this.entries(), PetLevelData));
   readonly hasSpent = computed(() => this.entries().some(entry => entry.Points > 0));
@@ -136,7 +151,7 @@ export class PetsPage {
     const entries = this.entries();
     const editing = this.editing();
     return entries.map((entry, i) => ({
-      ...this.talentView(entry.Talent),
+      ...this.entryView(entry, i),
       active: entry.Points > 0,
       // Row still locked: not clickable even with points left
       locked: editing == null && entry.Points === 0 && !canToggleTalent(entries, i, 1)
@@ -153,14 +168,19 @@ export class PetsPage {
 
   constructor() {
     // Pets added from the item list have no (or empty) aux data. Store it right away so the rolled talents stay stable.
+    // Not in current saves: pets get their data when they are added, and looking at a save must not change it.
     effect(() => {
       const slot = this.slotIndex();
-      if (slot == null || this.entries().length > 0) {
+      if (
+        slot == null ||
+        this.entries().length > 0 ||
+        !supportsLegacyPets(this.characterService.character().version)
+      ) {
         return;
       }
       untracked(() => {
-        const pet = this.pet();
-        this.save(createDefaultAux(pet.talentPool, pet.skinCount));
+        const { version } = this.characterService.character();
+        this.save(createPetAux(this.petId(), this.pet(), version));
       });
     });
   }
@@ -170,6 +190,9 @@ export class PetsPage {
   }
 
   onNameChange(event: Event): void {
+    if (!this.canRename()) {
+      return;
+    }
     const aux = this.aux();
     setPetName(aux, (event.target as HTMLInputElement).value);
     this.save(aux);
@@ -185,8 +208,11 @@ export class PetsPage {
   }
 
   onSkinSelect(skin: number): void {
+    if (!this.canChooseSkin()) {
+      return;
+    }
     const aux = this.aux();
-    setPetSkin(aux, skin);
+    setPetSkin(aux, skin, this.petId());
     this.save(aux);
   }
 
@@ -199,11 +225,17 @@ export class PetsPage {
   }
 
   onToggleEdit(): void {
+    if (!this.canReplaceTalents()) {
+      return;
+    }
     this.editing.set(this.editing() == null ? 0 : null);
   }
 
-  onPick(talentId: number): void {
-    this.commitTalents(setTalent(this.entries(), this.editing(), talentId));
+  onPick(id: number): void {
+    if (!this.canReplaceTalents()) {
+      return;
+    }
+    this.commitTalents(setTalent(this.entries(), this.editing(), id));
   }
 
   onReset(): void {
@@ -214,6 +246,21 @@ export class PetsPage {
     const aux = this.aux();
     setPetTalents(aux, entries);
     this.save(aux);
+  }
+
+  private entryView(entry: PetTalentEntry, index: number): TalentView {
+    const id = talentId(entry);
+    if (id !== undefined) {
+      return this.talentView(id);
+    }
+    return {
+      icon: null,
+      active: false,
+      tooltip: {
+        name: `Talent ${index + 1}`,
+        description: 'The editor does not know this talent.'
+      }
+    };
   }
 
   private talentView(id: number): TalentView {

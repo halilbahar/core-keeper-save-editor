@@ -8,10 +8,17 @@
   <div class="p-2 nav-item" (click)="this.export()"><span>Export</span></div>
 </div>
 
+@if (this.importError(); as error) {
+  <p class="message error" role="alert">{{ error }}</p>
+}
+@if (this.warning(); as warning) {
+  <p class="message" role="status">{{ warning }}</p>
+}
+
 <input
   type="file"
   accept=".json"
   class="hidden"
-  (change)="this.onFileUpload(fileUpload.files)"
+  (change)="this.onFileUpload(fileUpload.files); fileUpload.value = ''"
   #fileUpload />
 <ng-content />

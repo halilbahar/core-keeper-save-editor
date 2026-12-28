@@ -1,7 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
 import { PetLevelData } from '~data';
-import { PET_SLOT, getPetName, getPetSkin, getPetTalents, parseAux, xpForLevel } from '~pets';
+import {
+  PET_SLOT,
+  getPetName,
+  getPetSkin,
+  getPetTalents,
+  parseAux,
+  talentId,
+  xpForLevel
+} from '~pets';
 import { CharacterStore, SelectedItem } from '~services';
 
 import { PetsPage } from './pets-page';
@@ -210,6 +218,76 @@ describe('PetsPage', () => {
       component.onToggleEdit();
       component.onSlotClick(0);
       expect(component.hasSpent()).toBe(false);
+    });
+  });
+
+  describe('current saves (version 17 and up)', () => {
+    const talent = (points: number) =>
+      `{"petTalentID":{"m_low":366007764819022775,"m_high":-2542137796346993397},"Points":${points}}`;
+    const data = (points: number) =>
+      `{"prefabs":[{"prefabHash":1145011307,"types":[{"stableTypeHash":3595814863308092300,"data":[${JSON.stringify(
+        '{"skinID":{"m_low":-2574724458469510420,"m_high":-4242194837827793256}}'
+      )}]},{"stableTypeHash":9074756815463791098,"data":[${JSON.stringify(talent(points))},${JSON.stringify(talent(0))}]}]},` +
+      `{"prefabHash":2811915185,"types":[{"stableTypeHash":9923282613123898873,"data":[""]}]}]}`;
+
+    beforeEach(() => {
+      character().version = 18;
+      character().inventoryAuxData[PET_SLOT] = { index: 1, data: data(0) };
+    });
+
+    it('reads talents and spends points, keeping the IDs exact', () => {
+      create();
+      expect(component.entries()).toHaveLength(2);
+      component.onLevelChange(PetLevelData.maxLevel);
+      component.onSlotClick(0);
+      expect(character().inventoryAuxData[PET_SLOT]).toEqual({ index: 1, data: data(1) });
+      component.onReset();
+      expect(character().inventoryAuxData[PET_SLOT].data).toBe(data(0));
+    });
+
+    it('shows and replaces skin and talents', () => {
+      character().inventory[PET_SLOT].objectID = 1261;
+      create();
+      expect(component.skin()).toBe(4);
+      expect(component.list()[0].skin).toBe(4);
+      expect(component.slots()[0].tooltip.name).not.toMatch(/^(Talent 1|\?)$/);
+      component.onSkinSelect(3);
+      expect(component.skin()).toBe(3);
+      component.onToggleEdit();
+      component.onPick(31);
+      expect(talentId(component.entries()[0])).toBe(31);
+      component.onPick(28);
+      component.onSkinSelect(4);
+      expect(character().inventoryAuxData[PET_SLOT].data).toBe(data(0));
+    });
+
+    it('keeps an unknown skin and says so', () => {
+      const unknown = data(0).replace('-2574724458469510420', '-2574724458469510421');
+      character().inventoryAuxData[PET_SLOT].data = unknown;
+      const fixture = TestBed.createComponent(PetsPage);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain("skin can't be changed here");
+      fixture.componentInstance.onSkinSelect(3);
+      expect(character().inventoryAuxData[PET_SLOT].data).toBe(unknown);
+    });
+
+    it('does not edit old-format data the game would not convert', () => {
+      character().version = 12;
+      create();
+      character().inventoryAuxData[PET_SLOT].data = '';
+      characterService.resetInventoryAux(PET_SLOT);
+      character().version = 18;
+      characterService.notifyChanged();
+      expect(component.canChooseSkin()).toBe(false);
+      expect(component.canReplaceTalents()).toBe(false);
+    });
+
+    it('never writes old-format data into a pet without data', () => {
+      character().inventoryAuxData[PET_SLOT].data = '';
+      create();
+      component.onNameChange({ target: { value: 'Rex' } } as unknown as Event);
+      expect(component.canRename()).toBe(false);
+      expect(character().inventoryAuxData[PET_SLOT].data).toBe('');
     });
   });
 

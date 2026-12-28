@@ -1,18 +1,20 @@
-import { Service } from '@angular/core';
+import { Service, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject } from 'rxjs';
 
 import { PetData } from '~data';
 import { Bag } from '~enums';
 import { Character, InventorySlot } from '~models';
-import { PetTable, createDefaultAux, getPetSkin, parseAux, serializeAux } from '~pets';
+import { PetTable, createPetAux, getPetSkin, parseAux, serializeAux } from '~pets';
+import { POUCH_CONTENT_CAPACITY, PouchPlan, planPouchChanges, pouchNumber } from '~pouches';
 import {
-  INVENTORY_SIZE,
-  POUCH_CONTENT_CAPACITY,
-  PouchPlan,
-  planPouchChanges,
-  pouchNumber
-} from '~pouches';
+  SaveLayout,
+  collapseLayout,
+  emptyAux,
+  expandLayout,
+  parseSave,
+  stringifySave
+} from '~save';
 
 // eslint-disable-next-line no-restricted-imports
 import DefaultCharacter from '../../assets/default_character.json';
@@ -20,9 +22,16 @@ import DefaultCharacter from '../../assets/default_character.json';
 export interface InventorySnapshot {
   inventory: InventorySlot[];
   inventoryAuxData?: { index: number; data: string }[];
+  inventoryObjectNames?: string[];
   lockedObjects?: boolean[];
   bag: Bag;
 }
+
+const STORAGE_CHARACTER = 'core-keeper-save-editor.character';
+const STORAGE_INDEX = 'core-keeper-save-editor.index';
+/** Marks a stored character as lossless. Earlier editor versions rounded large numbers and did not set it. */
+const STORAGE_FORMAT = 'core-keeper-save-editor.format';
+const LOSSLESS_FORMAT = '2';
 
 const EMPTY_SLOT = { objectID: 0, amount: 0, variation: 0, variationUpdateCount: 0 };
 
@@ -37,12 +46,25 @@ export class CharacterStore {
   readonly index = toSignal(this.$index, { requireSync: true });
   readonly bag = toSignal(this.$bag, { requireSync: true });
 
+  /** The character comes from an editor version that rounded its IDs; only a new import can bring them back. */
+  readonly hasRoundedIds = signal(false);
+
+  /** Shape of the file the character came from, so an export only contains what was really changed. */
+  private layout: SaveLayout;
+
   constructor() {
-    const characerJsonInStorage = localStorage.getItem('core-keeper-save-editor.character');
-    const characterIndexInStorage = localStorage.getItem('core-keeper-save-editor.index');
+    const characerJsonInStorage = localStorage.getItem(STORAGE_CHARACTER);
+    const characterIndexInStorage = localStorage.getItem(STORAGE_INDEX);
     if (characerJsonInStorage != null && characterIndexInStorage != null) {
-      const character = JSON.parse(characerJsonInStorage) as Character;
+      const isLossless = localStorage.getItem(STORAGE_FORMAT) === LOSSLESS_FORMAT;
+      // Earlier versions stored Infinity as this string
+      const text = isLossless
+        ? characerJsonInStorage
+        : characerJsonInStorage.replace(/"%Infinity%"/g, 'Infinity');
+      const character = parseSave<Character>(text);
       this.setCharacter(character, +characterIndexInStorage);
+      // Only the new customization block has IDs large enough to be rounded
+      this.hasRoundedIds.set(!isLossless && character.characterCustomizationNew != null);
     } else {
       this.setCharacter(this.getDefaultCharacterWithRandomGUID(), 0);
     }
@@ -52,53 +74,13 @@ export class CharacterStore {
    * Set the current Character which the application will edit and the index how the file was encrypted
    */
   setCharacter(character: Character, index: number): void {
-    // Older saves and the default character have fewer slots than the pet (83) and pouch (up to 129) slots need.
-    // The aux data and locked flags are positional, so they grow with the inventory when the save has them.
-    while (character.inventory.length < INVENTORY_SIZE) {
-      character.inventory.push({ objectID: 0, amount: 0, variation: 0, variationUpdateCount: 0 });
-    }
-    while (character.inventoryAuxData && character.inventoryAuxData.length < INVENTORY_SIZE) {
-      character.inventoryAuxData.push({ index: 0, data: '' });
-    }
-    while (character.lockedObjects && character.lockedObjects.length < INVENTORY_SIZE) {
-      character.lockedObjects.push(false);
-    }
+    this.layout = expandLayout(character);
+    this.hasRoundedIds.set(false);
     this.$character.next(character);
     this.$index.next(index);
     const objectID = character.inventory[58].objectID;
     const bag = objectID in Bag ? objectID : Bag.None;
     this.$bag.next(bag);
-
-    // Skill are added later to the file, when earned the first xp
-    // Create them if they dont exist
-    for (let i = 0; i < 12; i++) {
-      const skill = character.skills.find(skill => skill.skillID === i);
-      if (skill == null) {
-        character.skills.push({ skillID: i, value: 0 });
-        character.skillTalentTreeDatas.push({
-          skillTreeID: i,
-          points: [0, 0, 0, 0, 0, 0, 0]
-        });
-      } else {
-        const skillTree = character.skillTalentTreeDatas.find(talent => talent.skillTreeID === i);
-        // If nothing was skilled, the skillTree is not initialized so we create one
-        if (skillTree == null) {
-          character.skillTalentTreeDatas.push({
-            skillTreeID: i,
-            points: [0, 0, 0, 0, 0, 0, 0]
-          });
-        } else {
-          // If you only level up the first talent, the other ones are not created, fill them up
-          for (let i = skillTree.points.length; i < 7; i++) {
-            skillTree.points[i] = 0;
-          }
-        }
-      }
-    }
-
-    // And afterwards sort them so it looks like the game ui when rendering them in a loop
-    character.skills.sort((a, b) => a.skillID - b.skillID);
-    character.skillTalentTreeDatas.sort((a, b) => a.skillTreeID - b.skillTreeID);
   }
 
   /**
@@ -106,11 +88,18 @@ export class CharacterStore {
    * This value will be loaded when you load the site again (constructor of this service)
    */
   store(): void {
-    const character = this.$character.value;
-    const characterJson = JSON.stringify(character);
-    const characterIndex = this.$index.value;
-    localStorage.setItem('core-keeper-save-editor.character', characterJson);
-    localStorage.setItem('core-keeper-save-editor.index', characterIndex + '');
+    localStorage.setItem(STORAGE_CHARACTER, this.saveFileText());
+    localStorage.setItem(STORAGE_INDEX, this.$index.value + '');
+    if (this.hasRoundedIds()) {
+      localStorage.removeItem(STORAGE_FORMAT);
+    } else {
+      localStorage.setItem(STORAGE_FORMAT, LOSSLESS_FORMAT);
+    }
+  }
+
+  /** The current character as the content of a save file. */
+  saveFileText(): string {
+    return stringifySave(collapseLayout(this.$character.value, this.layout));
   }
 
   /** Tells subscribers (inventory, pets page...) that the character was changed in place. */
@@ -137,25 +126,36 @@ export class CharacterStore {
   }
 
   /**
-   * inventoryAuxData and lockedObjects are positional (list index = inventory slot). Moves them along with the items when two slots swap.
+   * inventoryAuxData, inventoryObjectNames and lockedObjects are positional (list index = inventory slot). Moves them along with the
+   * items when two slots swap.
    */
   swapInventoryAux(a: number, b: number): void {
     const aux = this.auxAt(Math.max(a, b));
-    [aux[a].data, aux[b].data] = [aux[b].data, aux[a].data];
-    const locked = this.$character.value.lockedObjects;
+    [aux[a], aux[b]] = [aux[b], aux[a]];
+    const { inventoryObjectNames: names, lockedObjects: locked } = this.$character.value;
+    if (names) {
+      [names[a], names[b]] = [names[b], names[a]];
+    }
     if (locked) {
       [locked[a], locked[b]] = [!!locked[b], !!locked[a]];
     }
   }
 
-  /** Sets the aux data of a slot. A new pet gets the aux data of a fresh pet, anything else gets none. */
+  /**
+   * Sets the aux data of a slot whose item was replaced. A new pet gets the aux data of a fresh pet, anything else gets
+   * none. The name of the old item goes too, `collapseLayout` fills in the new one.
+   */
   resetInventoryAux(slot: number): void {
     const objectID = this.$character.value.inventory[slot].objectID;
     const pet = (PetData as unknown as PetTable)[objectID];
-    this.auxAt(slot)[slot].data = pet
-      ? serializeAux(createDefaultAux(pet.talentPool, pet.skinCount))
-      : '';
-    const locked = this.$character.value.lockedObjects;
+    this.auxAt(slot)[slot] = {
+      index: 0,
+      data: pet ? serializeAux(createPetAux(objectID, pet, this.$character.value.version)) : ''
+    };
+    const { inventoryObjectNames: names, lockedObjects: locked } = this.$character.value;
+    if (names) {
+      names[slot] = '';
+    }
     if (locked) {
       locked[slot] = false;
     }
@@ -165,7 +165,7 @@ export class CharacterStore {
     const character = this.$character.value;
     const aux = (character.inventoryAuxData ??= []);
     while (aux.length <= slot) {
-      aux.push({ index: 0, data: '' });
+      aux.push(emptyAux());
     }
     return aux;
   }
@@ -209,8 +209,15 @@ export class CharacterStore {
 
   /** Copy of everything a drop can change, for `restore`. */
   snapshot(): InventorySnapshot {
-    const { inventory, inventoryAuxData, lockedObjects } = this.$character.value;
-    return structuredClone({ inventory, inventoryAuxData, lockedObjects, bag: this.$bag.value });
+    const { inventory, inventoryAuxData, inventoryObjectNames, lockedObjects } =
+      this.$character.value;
+    return structuredClone({
+      inventory,
+      inventoryAuxData,
+      inventoryObjectNames,
+      lockedObjects,
+      bag: this.$bag.value
+    });
   }
 
   /** Puts a snapshot back (in place, so slot objects held by the UI stay valid), stores and notifies. */
@@ -220,6 +227,9 @@ export class CharacterStore {
     saved.inventory.forEach((slot, i) => Object.assign(character.inventory[i], slot));
     character.inventoryAuxData = saved.inventoryAuxData;
     character.lockedObjects = saved.lockedObjects;
+    if (saved.inventoryObjectNames) {
+      character.inventoryObjectNames = saved.inventoryObjectNames;
+    }
     if (saved.inventoryAuxData === undefined) {
       delete character.inventoryAuxData;
     }
@@ -289,7 +299,7 @@ export class CharacterStore {
    * @returns default character with random guid
    */
   private getDefaultCharacterWithRandomGUID(): Character {
-    const defaultCharacter = JSON.parse(JSON.stringify(DefaultCharacter)) as Character;
+    const defaultCharacter = structuredClone(DefaultCharacter) as unknown as Character;
     // defaultCharacter.characterGuid = crypto.randomUUID().replace(/-/g, '');
     defaultCharacter.characterGuid = this.uuidv4().replace(/-/g, '');
     return defaultCharacter;

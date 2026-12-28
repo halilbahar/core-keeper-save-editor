@@ -102,14 +102,26 @@ describe('ItemDetailPanel', () => {
       }
     });
 
-    it('allows stackable items up to 999 only', () => {
+    it('allows stackable items up to the 9999 of the game only, and stores them', () => {
       const item = stackable();
       place(2, item.objectID, 10);
       selected.setSelectedItem(2);
-      component.onAmountChange(amountEvent('999'));
-      expect(character.$character.value.inventory[2].amount).toBe(999);
-      component.onAmountChange(amountEvent('1000'));
-      expect(character.$character.value.inventory[2].amount).toBe(999);
+      component.onAmountChange(amountEvent('9999'));
+      expect(character.$character.value.inventory[2].amount).toBe(9999);
+      const stored = JSON.parse(localStorage.getItem('core-keeper-save-editor.character'));
+      expect(stored.inventory[2].amount).toBe(9999);
+      component.onAmountChange(amountEvent('10000'));
+      expect(character.$character.value.inventory[2].amount).toBe(9999);
+    });
+
+    it('accepts the size of a stack that is already larger', () => {
+      const item = stackable();
+      place(2, item.objectID, 12000);
+      selected.setSelectedItem(2);
+      component.onAmountChange(amountEvent('12000'));
+      expect(character.$character.value.inventory[2].amount).toBe(12000);
+      component.onAmountChange(amountEvent('12001'));
+      expect(character.$character.value.inventory[2].amount).toBe(12000);
     });
   });
 

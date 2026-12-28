@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 
 import { Card } from '~components/card/card';
+import { Skill } from '~models';
 import { Talent } from '~pages/skill-page/components/talent/talent';
 import { CharacterStore, SkillTalents } from '~services';
 
@@ -47,8 +48,8 @@ export class TalentTree {
   readonly pointsToSpend = computed(() => {
     const allowed = this.pointsForLevel();
     const spent = this.points().reduce((sum, point) => sum + point, 0);
-    // More spent than the level allows: the effect below resets the tree
-    return spent > allowed ? allowed : allowed - spent;
+    // The game can have given more points than this formula, see the effect below
+    return Math.max(0, allowed - spent);
   });
 
   readonly blocked = computed(() => {
@@ -63,9 +64,17 @@ export class TalentTree {
   });
 
   constructor() {
+    // Lowering a level below its spent points resets the tree. Only then: real saves have trees with more points than
+    // `pointsForLevel` knows of, and just looking at one must not change it.
+    let last: { skills: Skill[]; id: number; level: number } | undefined;
     effect(() => {
       const tree = this.selectedSkillTalentTree();
-      if (tree && this.points().reduce((sum, point) => sum + point, 0) > this.pointsForLevel()) {
+      const { skills } = this.characterService.character();
+      const [id, level] = [this.selectedSkillId(), this.selectedSkillLevel()];
+      const wasLowered = last?.skills === skills && last.id === id && level < last.level;
+      last = { skills, id, level };
+      const spent = this.points().reduce((sum, point) => sum + point, 0);
+      if (tree && wasLowered && spent > this.pointsForLevel()) {
         this.resetPoints();
       }
     });

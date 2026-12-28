@@ -113,3 +113,7 @@
     object-fit: contain;
   }
 }
+
+.talent .unknown {
+  @apply flex h-full items-center justify-center text-xl;
+}
